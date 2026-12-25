@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muziekquiz</title>
+<style>
+:root{--bg:#17132b;--card:#231d3f;--line:#40376b;--ink:#f6f1e7;--dim:#b8aed6;--acc:#ffc145;--ok:#5ed6a0;--bad:#ff8c7a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:24px 16px 60px}
+h1{font-size:2rem;line-height:1.15;margin:0 0 8px}h2{font-size:1.2rem;margin:0 0 12px}
+p{margin:0 0 12px}.dim{color:var(--dim)}small{color:var(--dim)}a{color:var(--acc)}
+.card{background:var(--card);border-radius:14px;padding:18px;margin:16px 0}
+label{display:block;margin:0 0 14px}label>span{display:block;margin-bottom:4px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:46px}
+button{background:transparent;border:1px solid var(--line);border-radius:9px;padding:10px 16px;min-height:46px;cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#241a00;font-weight:700}
+button.on{background:var(--ok);border-color:var(--ok);color:#06301e;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.grid{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+code{background:var(--bg);padding:3px 7px;border-radius:6px;word-break:break-all}
+#msg{background:var(--bad);color:#3a0d05;border-radius:9px;padding:10px 14px;margin-bottom:14px}#msg:empty{display:none}
+.bar{height:10px;background:var(--bg);border-radius:9px;overflow:hidden;margin:16px 0}.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.answer{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.answer img{width:150px;border-radius:9px}.answer>div{flex:1;min-width:200px}
+.year{font-size:2.6rem;font-weight:800;color:var(--acc);line-height:1.1}
+.player{border-top:1px solid var(--line);padding:12px 0}.player b{flex:1 1 100%}.player input{width:110px}
+table{width:100%;border-collapse:collapse}td{padding:8px 0;border-top:1px solid var(--line)}td:last-child{text-align:right;font-weight:700}
+.wrong{border-color:var(--bad);color:var(--bad)}
+</style></head><body><main><div id="msg" role="alert"></div><div id="app"></div></main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const msg=t=>{$('#msg').textContent=t||'';if(t)scrollTo(0,0)};
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem('mq_'+k))??d}catch{return d}},set:(k,v)=>localStorage.setItem('mq_'+k,JSON.stringify(v))};
+const REDIRECT=location.origin+location.pathname;
+const SCOPES='playlist-read-private playlist-read-collaborative streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state';
+// Koppelt een actie aan een knop; toont fouten en voorkomt dubbelklikken.
+const on=(sel,fn)=>{const b=$(sel);if(b)b.onclick=async()=>{msg();b.disabled=true;try{await fn()}catch(e){msg(e.message)}finally{b.disabled=false}}};
+
+/* ---------- Inloggen (PKCE, geen geheime sleutel nodig) ---------- */
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const rnd=()=>b64(crypto.getRandomValues(new Uint8Array(48)));
+async function login(){
+  const verifier=rnd(),state=rnd();store.set('pkce',{verifier,state});
+  const challenge=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:store.get('client'),response_type:'code',redirect_uri:REDIRECT,scope:SCOPES,state,code_challenge_method:'S256',code_challenge:challenge});
+}
+async function tokenCall(body){
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:store.get('client'),...body})});
+  if(!r.ok){if(r.status<500)store.set('token',null);throw Error('Inloggen bij Spotify is niet gelukt. Ververs de pagina en log opnieuw in.')}
+  const t=await r.json();
+  store.set('token',{access:t.access_token,refresh:t.refresh_token||store.get('token')?.refresh,exp:Date.now()+(t.expires_in-60)*1000});
+}
+let refreshing;
+async function token(){
+  const t=store.get('token');if(!t)throw Error('Je bent uitgelogd. Ververs de pagina.');
+  if(Date.now()>t.exp)await(refreshing??=tokenCall({grant_type:'refresh_token',refresh_token:t.refresh}).finally(()=>refreshing=null));
+  return store.get('token').access;
+}
+async function api(path,method='GET',body,tries=2){
+  const r=await fetch(path.startsWith('http')?path:'https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+await token(),...(body&&{'Content-Type':'application/json'})},body:body&&JSON.stringify(body)});
+  if(r.status===429&&tries){await new Promise(f=>setTimeout(f,1000*Math.min(10,+r.headers.get('Retry-After')||2)));return api(path,method,body,tries-1)}
+  if(!r.ok){const e=await r.json().catch(()=>({}));const x=Error(`Spotify gaf een fout (${r.status}): ${e.error?.message||'onbekend'}`);x.status=r.status;throw x}
+  const t=await r.text();try{return t?JSON.parse(t):null}catch{return null}
+}
+
+/* ---------- Afspelen ---------- */
+let player,browserDevice,timer,anim;
+window.onSpotifyWebPlaybackSDKReady=()=>{
+  player=new Spotify.Player({name:'Muziekquiz',getOAuthToken:cb=>token().then(cb).catch(e=>msg(e.message)),volume:.8});
+  player.addListener('ready',({device_id})=>{browserDevice=device_id});
+  player.addListener('not_ready',()=>{browserDevice=null});
+  player.addListener('account_error',()=>msg('Afspelen lukt alleen met Spotify Premium.'));
+  player.addListener('initialization_error',()=>msg('Afspelen lukt niet in deze browser. Kies bij "Geluid via" een ander apparaat.'));
+  player.addListener('autoplay_failed',()=>msg('Je browser hield het geluid tegen. Tik nog eens op Speel af.'));
+  player.connect();
+};
+const loadSdk=()=>{const s=document.createElement('script');s.src='https://sdk.scdn.co/spotify-player.js';document.head.append(s)};
+const dev=()=>{const d=S.device==='browser'?browserDevice:S.device;if(!d)throw Error('De speler is nog niet klaar. Wacht een paar tellen en probeer het opnieuw.');return d};
+async function play(){
+  clearTimeout(timer);
+  if(S.device==='browser')player?.activateElement?.();
+  const t=cur(),r=S.round;
+  r.pos??=S.start==='begin'?0:Math.floor(t.ms*(.2+Math.random()*.4));
+  await api('/me/player/play?device_id='+encodeURIComponent(dev()),'PUT',{uris:[t.uri],position_ms:r.pos});
+  if(S.round!==r)return stop();
+  const bar=$('.bar i');
+  if(S.secs){timer=setTimeout(()=>stop().catch(e=>msg(e.message)),S.secs*1000);
+    if(bar){anim?.cancel();anim=bar.animate([{width:'0'},{width:'100%'}],{duration:S.secs*1000})}}
+}
+async function stop(){
+  clearTimeout(timer);anim?.cancel();
+  if(S.device==='browser')return player?.pause();
+  // 403 betekent dat er al niets meer speelde.
+  try{await api('/me/player/pause?device_id='+encodeURIComponent(S.device),'PUT')}catch(e){if(e.status!==403&&e.status!==404)throw e}
+}
+
+/* ---------- Gegevens ---------- */
+const clean=t=>t.replace(/\s+-\s+.*$/,'').replace(/\s*[\(\[](feat|ft|with|met|remaster|live|\d{4}|radio|single|from|van)\b.*?[\)\]]/gi,'').trim()||t;
+const norm=s=>clean(String(s)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/^(the|de|het) /,'').trim();
+function similar(a,b){
+  a=norm(a);b=norm(b);if(!a||!b)return false;if(a===b)return true;
+  let p=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(p[j]+1,n[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=n}
+  return 1-p[b.length]/Math.max(a.length,b.length)>=.8;
+}
+const key=(t,a)=>norm(t)+'|'+norm(a);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+async function pages(path){const out=[];while(path){const p=await api(path);out.push(...p.items);path=p.next}return out}
+async function tracks(id){
+  let list;
+  try{list=await pages(`/playlists/${id}/items?limit=50`)}
+  catch(e){if(![403,404].includes(e.status))throw e;
+    try{list=await pages(`/playlists/${id}/tracks?limit=50`)}catch(e2){throw Error('Deze lijst mag de app niet lezen. Kopieer hem in Spotify naar een eigen afspeellijst en probeer die. ('+e2.message+')')}}
+  const seen=new Set();
+  return list.map(x=>x.item||x.track).filter(t=>t?.type==='track'&&t.id&&!t.is_local).map(t=>({uri:t.uri,ms:t.duration_ms,title:t.name,artists:t.artists.map(a=>a.name),album:t.album.name,img:t.album.images?.[0]?.url,spYear:+(t.album.release_date||'').slice(0,4)||null}))
+    .filter(t=>{const k=key(t.title,t.artists[0]);return !seen.has(k)&&seen.add(k)});
+}
+// Zoekt het oorspronkelijke jaar bij MusicBrainz: Spotify geeft bij remasters het jaar van de heruitgave.
+async function findYear(t){
+  const saved=store.get('years',{})[key(t.title,t.artists[0])];
+  if(saved){t.year=saved;return}
+  t.year=t.spYear;
+  try{
+    const q=s=>'"'+s.replace(/["\\]/g,' ')+'"';
+    const r=await fetch('https://musicbrainz.org/ws/2/recording?fmt=json&limit=50&query='+encodeURIComponent(`recording:${q(clean(t.title))} AND artist:${q(t.artists[0])}`),{signal:AbortSignal.timeout(8000)});
+    if(!r.ok)return;
+    const ys=(await r.json()).recordings.filter(x=>norm(x.title)===norm(t.title)&&x['artist-credit']?.some(a=>norm(a.name)===norm(t.artists[0]))).map(x=>+(x['first-release-date']||'').slice(0,4)).filter(y=>y>1900);
+    if(ys.length&&!t.edited)t.year=Math.min(...ys,t.spYear||9999);
+  }catch{}
+}
+const mmss=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
+function bonus(t){
+  const own=store.get('bonus',{})[key(t.title,t.artists[0])];
+  if(own)return{q:own.vraag,a:own.antwoord};
+  const albums=[...new Set(S.all.map(x=>x.album))].filter(a=>a!==t.album);
+  if(albums.length>=3&&!norm(t.album).includes(norm(t.title)))return{q:'Op welk album staat dit nummer?',a:t.album,opts:shuffle([t.album,...shuffle(albums).slice(0,3)])};
+  const off=shuffle([-95,-60,-30,35,65,100]).map(s=>t.ms+s*1000).filter(m=>m>30000).slice(0,3);
+  return{q:'Hoe lang duurt dit nummer?',a:mmss(t.ms),opts:shuffle([t.ms,...off]).map(mmss)};
+}
+
+/* ---------- Schermen ---------- */
+let S={};
+const cur=()=>S.quiz[S.i];
+const yearPts=(g,y)=>{if(!g||!y)return 0;const d=Math.abs(g-y);return d===0?3:d<=2?2:d<=5?1:0};
+const roundPts=(e,y)=>(e.title?1:0)+(e.artist?1:0)+yearPts(e.year,y)+(e.bonus?1:0);
+const total=n=>S.log.reduce((s,r)=>s+roundPts(r.e[n],r.t.year),0);
+
+function setup(){
+  app.innerHTML=`<h1>Muziekquiz</h1><p class="dim">Raad titel, artiest en jaartal van nummers uit je eigen afspeellijsten.</p>
+  <div class="card"><h2>Eenmalig koppelen met Spotify</h2><ol>
+  <li>Ga naar <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, log in en maak een app aan.</li>
+  <li>Vul bij Redirect URI precies dit in:<br><code>${esc(REDIRECT)}</code></li>
+  <li>Vink <b>Web API</b> en <b>Web Playback SDK</b> aan en sla op.</li>
+  <li>Kopieer de Client ID en plak hem hieronder. De Client Secret heb je niet nodig.</li></ol>
+  <label><span>Client ID</span><input id="cid" autocomplete="off" value="${esc(store.get('client',''))}"></label>
+  <button class="main" id="go">Inloggen met Spotify</button></div>`;
+  on('#go',async()=>{const v=$('#cid').value.trim();if(!/^[0-9a-f]{32}$/i.test(v))throw Error('Dat is geen geldige Client ID. Het zijn 32 letters en cijfers.');store.set('client',v);await login()});
+}
+async function home(){
+  app.innerHTML='<p>Afspeellijsten laden…</p>';
+  const lists=(await pages('/me/playlists?limit=50')).filter(Boolean),o=store.get('opts',{});
+  const opt=(v,t,c)=>`<option value="${esc(v)}" ${String(v)===String(c)?'selected':''}>${esc(t)}</option>`;
+  app.innerHTML=`<h1>Nieuwe quiz</h1><div class="card">
+  <label><span>Afspeellijst</span><select id="list">${lists.map(l=>opt(l.id,l.name,o.list)).join('')}</select></label>
+  <div class="grid">
+  <label><span>Speelwijze</span><select id="mode">${opt('group','Groep: antwoorden op papier',o.mode)+opt('solo','Alleen: antwoorden intypen',o.mode)}</select></label>
+  <label><span>Aantal nummers</span><input id="n" type="number" min="1" max="100" value="${esc(o.n||10)}"></label>
+  <label><span>Lengte fragment</span><select id="secs">${[[5,'5 seconden'],[10,'10 seconden'],[20,'20 seconden'],[30,'30 seconden'],[0,'Heel nummer']].map(x=>opt(...x,o.secs??20)).join('')}</select></label>
+  <label><span>Begin bij</span><select id="start">${opt('begin','Het begin',o.start)+opt('random','Ergens halverwege',o.start)}</select></label></div>
+  <label id="pl"><span>Spelers of teams, met komma's ertussen</span><input id="names" value="${esc(o.names||'Team 1, Team 2')}"></label>
+  <label><span>Geluid via</span><select id="dev"><option value="browser">Deze browser</option></select></label>
+  <div class="row"><button class="main" id="go">Start de quiz</button><button id="ref">Zoek apparaten</button></div>
+  <p style="margin-top:12px"><small>Speel je via de Spotify-app op je telefoon of tv? Dan staat de titel daar in beeld. Open Spotify op dat apparaat en tik op Zoek apparaten.</small></p></div>
+  <details class="card"><summary>Eigen bonusvragen (${Object.keys(store.get('bonus',{})).length} opgeslagen)</summary>
+  <p class="dim" style="margin-top:12px">Nummers zonder eigen vraag krijgen automatisch een vraag over het album of de lengte. Plak hier eigen vragen in deze vorm:</p>
+  <p><code>[{"titel":"…","artiest":"…","vraag":"…","antwoord":"…"}]</code></p>
+  <label><span>Bonusvragen</span><textarea id="bq" rows="5"></textarea></label><div class="row"><button id="imp">Toevoegen</button><button id="clr">Alles wissen</button></div></details>
+  <button id="out">Uitloggen</button>`;
+  const sync=()=>{$('#pl').hidden=$('#mode').value==='solo'};$('#mode').onchange=sync;sync();
+  on('#ref',async()=>{const d=(await api('/me/player/devices')).devices.filter(x=>x.id&&!x.is_restricted&&x.id!==browserDevice);
+    $('#dev').innerHTML='<option value="browser">Deze browser</option>'+d.map(x=>opt(x.id,x.name)).join('');if(!d.length)msg('Geen andere apparaten gevonden. Open Spotify op het apparaat, speel kort iets af en zoek opnieuw.')});
+  on('#imp',()=>{let a;try{a=JSON.parse($('#bq').value)}catch{}
+    if(!Array.isArray(a)||!a.length||!a.every(x=>x?.titel&&x.artiest&&x.vraag&&x.antwoord))throw Error('Deze tekst klopt niet. Elke vraag heeft een titel, artiest, vraag en antwoord nodig.');
+    const b=store.get('bonus',{});a.forEach(x=>b[key(x.titel,x.artiest)]={vraag:x.vraag,antwoord:x.antwoord});store.set('bonus',b);$('#bq').value='';$('summary').textContent=`Eigen bonusvragen (${Object.keys(b).length} opgeslagen)`});
+  on('#clr',()=>{if(confirm('Alle eigen bonusvragen wissen?')){store.set('bonus',{});$('summary').textContent='Eigen bonusvragen (0 opgeslagen)'}});
+  on('#out',()=>{store.set('token',null);player?.disconnect();setup()});
+  on('#go',async()=>{
+    if(!$('#list').value)throw Error('Je hebt nog geen afspeellijst. Maak er eerst een in Spotify.');
+    const v=Object.fromEntries(['list','mode','n','secs','start','names'].map(k=>[k,$('#'+k).value]));store.set('opts',v);
+    const names=v.mode==='solo'?['Jij']:[...new Set(v.names.split(',').map(s=>s.trim()).filter(Boolean))];
+    if(!names.length)throw Error('Vul minstens één speler in.');
+    const device=$('#dev').value;
+    if(device==='browser')player?.activateElement?.();
+    const all=await tracks(v.list);if(!all.length)throw Error('In deze lijst staan geen nummers die ik kan gebruiken.');
+    S={mode:v.mode,names,device,secs:+v.secs,start:v.start,all,quiz:shuffle(all).slice(0,Math.max(1,+v.n||10)),i:0,log:[]};newRound();
+  });
+}
+function newRound(){
+  const t=cur();S.round={e:Object.fromEntries(S.names.map(n=>[n,{}])),t,b:bonus(t),ready:findYear(t)};
+  const solo=S.mode==='solo';
+  app.innerHTML=`<p class="dim">Nummer ${S.i+1} van ${S.quiz.length}</p><h1>Welk nummer is dit?</h1>
+  <div class="card"><div class="row"><button class="main" id="play">Speel af</button><button id="stop">Stop</button></div>${S.secs?'<div class="bar"><i></i></div>':''}
+  ${solo?`<div style="margin-top:16px"><label><span>Titel</span><input id="gt" autocomplete="off"></label><label><span>Artiest</span><input id="ga" autocomplete="off"></label><label><span>Jaartal</span><input id="gy" type="number" inputmode="numeric"></label></div>`:'<p style="margin-top:16px">Schrijf titel, artiest en jaartal op.</p>'}
+  <button class="main" id="next">Naar de bonusvraag</button></div>`;
+  on('#play',play);on('#stop',stop);
+  on('#next',()=>{if(solo){const e=S.round.e.Jij,g=$('#gt').value,a=$('#ga').value;e.title=similar(g,t.title);e.artist=t.artists.some(x=>similar(a,x));e.year=+$('#gy').value||null;e.said=[g,a].filter(Boolean).join(', ')}bonusScreen()});
+}
+function bonusScreen(){
+  const b=S.round.b,solo=S.mode==='solo';
+  app.innerHTML=`<p class="dim">Nummer ${S.i+1}, bonusvraag</p><h1>${esc(b.q)}</h1><div class="card">
+  ${b.opts?`<div class="row" id="opts">${b.opts.map((o,i)=>solo?`<button data-i="${i}">${esc(o)}</button>`:`<p style="width:100%;margin:0"><b>${'ABCD'[i]}</b> ${esc(o)}</p>`).join('')}</div>`:'<p>Bedenk of noteer je antwoord.</p>'}
+  <div class="row" style="margin-top:16px"><button id="play">Speel nog eens</button><button class="main" id="show">Toon het antwoord</button></div></div>`;
+  app.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{S.round.e.Jij.bonus=b.opts[x.dataset.i]===b.a;app.querySelectorAll('[data-i]').forEach(y=>y.classList.toggle('on',y===x))});
+  on('#play',play);on('#show',async()=>{await S.round.ready;reveal()});
+}
+function reveal(){
+  const r=S.round,t=r.t;if(!S.log.includes(r))S.log.push(r);
+  app.innerHTML=`<div class="card answer">${t.img?`<img src="${esc(t.img)}" alt="Albumhoes">`:''}<div><div class="year" id="yr"></div><h1>${esc(t.title)}</h1><p>${esc(t.artists.join(', '))}</p><p class="dim">Bonus: ${esc(r.b.a)}</p></div></div>
+  <div class="card"><h2>Wie had het goed?</h2>${S.names.map((n,i)=>`<div class="player row"><b>${esc(n)} <span class="dim" data-p="${i}"></span>${r.e[n].said?`<br><small>Jouw antwoord: ${esc(r.e[n].said)}</small>`:''}</b>
+  ${[['title','Titel'],['artist','Artiest'],['bonus','Bonus']].map(([k,l])=>`<button data-n="${i}" data-k="${k}">${l}</button>`).join('')}<input type="number" inputmode="numeric" placeholder="Jaartal" aria-label="Jaartal van ${esc(n)}" data-y="${i}" value="${r.e[n].year||''}"></div>`).join('')}
+  <p><small>Jaartal: precies goed is 3 punten, 1 of 2 jaar ernaast 2, tot 5 jaar ernaast 1.</small></p></div>
+  <div class="row"><button class="main" id="next">${S.i+1<S.quiz.length?'Volgende nummer':'Naar de uitslag'}</button><button id="play">Speel af</button><button id="fix">Jaartal klopt niet</button></div>`;
+  const paint=()=>{$('#yr').textContent=t.year||'Jaar onbekend';
+    S.names.forEach((n,i)=>app.querySelector(`[data-p="${i}"]`).textContent=`+${roundPts(r.e[n],t.year)}, totaal ${total(n)}`);
+    app.querySelectorAll('[data-k]').forEach(b=>{const v=!!r.e[S.names[b.dataset.n]][b.dataset.k];b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)})};
+  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const e=r.e[S.names[b.dataset.n]];e[b.dataset.k]=!e[b.dataset.k];paint()});
+  app.querySelectorAll('[data-y]').forEach(x=>x.oninput=()=>{r.e[S.names[x.dataset.y]].year=+x.value||null;paint()});
+  on('#play',play);
+  on('#fix',()=>{const y=+prompt('Wat is het juiste jaartal?',t.year||'');if(y>1000&&y<2200){t.year=y;t.edited=true;const s=store.get('years',{});s[key(t.title,t.artists[0])]=y;store.set('years',s);paint()}});
+  on('#next',async()=>{await stop().catch(()=>{});if(++S.i<S.quiz.length)newRound();else end()});
+  paint();
+}
+function end(){
+  const rank=S.names.map(n=>[n,total(n)]).sort((a,b)=>b[1]-a[1]),win=rank.filter(x=>x[1]===rank[0][1]);
+  app.innerHTML=`<h1>${S.mode==='solo'?`Je hebt ${rank[0][1]} van de ${S.log.length*6} punten`:win.length>1?`Gelijkspel: ${esc(win.map(x=>x[0]).join(' en '))}`:`${esc(rank[0][0])} wint`}</h1>
+  <div class="card"><table>${rank.map(x=>`<tr><td>${esc(x[0])}</td><td>${x[1]}</td></tr>`).join('')}</table></div>
+  <div class="card"><h2>Gespeelde nummers</h2><table>${S.log.map(r=>`<tr><td>${esc(r.t.title)}<br><small>${esc(r.t.artists.join(', '))}</small></td><td>${r.t.year||'?'}</td></tr>`).join('')}</table></div><button class="main" id="again">Nieuwe quiz</button>`;
+  on('#again',home);
+}
+(async()=>{
+  const q=new URLSearchParams(location.search);
+  try{
+    if(q.has('code')||q.has('error')){
+      history.replaceState(null,'',REDIRECT);const p=store.get('pkce');store.set('pkce',null);
+      if(q.has('error'))throw Error('Inloggen is geannuleerd.');
+      if(!p||p.state!==q.get('state'))throw Error('Het inloggen klopte niet. Probeer het opnieuw.');
+      await tokenCall({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,code_verifier:p.verifier});
+    }
+    if(store.get('token')){loadSdk();await home()}else setup();
+  }catch(e){setup();msg(e.message)}
+})();
+</script></body></html>
