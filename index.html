@@ -79,8 +79,8 @@ summary::after{content:"";width:8px;height:8px;border:solid var(--dim);border-wi
 .players{display:flex;gap:8px;overflow-x:auto;margin:16px -16px 0;padding:2px 16px;scrollbar-width:none}.players div{flex:1 0 auto;min-width:84px;background:var(--fill);border-radius:16px;padding:8px 14px;text-align:center;transition:background .3s}
 .players span{display:block;font-size:.86rem;color:var(--dim);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:auto}.players b{font-size:1.25rem;font-variant-numeric:tabular-nums}
 .players .turn{background:#fff3ea;color:#4a0f26}.players .turn span{color:inherit;font-weight:600}
-.ask{text-align:center;animation:rise .45s var(--ease)}.ask p{margin-bottom:4px}.ask h1{font-size:1.75rem;margin-bottom:16px}.ask input{text-align:center;font-size:1.15rem}
-.peek{border-radius:16px;margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;color:var(--dim)}.peek.open{background:#fff3ea;color:#4a0f26;font-weight:600;transform:none}
+.ask{text-align:center}.ask p{margin-bottom:4px}.ask h1{font-size:1.75rem;margin-bottom:16px}.ask input{text-align:center;font-size:1.15rem}
+.shown{font-size:1.45rem;font-weight:700;letter-spacing:-.015em;line-height:1.2;background:#fff3ea;color:#4a0f26;border-radius:18px;padding:16px;margin:0!important;overflow-wrap:anywhere;animation:pop .5s var(--ease)}@keyframes pop{from{opacity:0;transform:scale(.88)}}
 .judge{margin-top:10px;flex-wrap:nowrap}.judge button{flex:1;min-height:60px;font-size:1.12rem;font-weight:600;border-radius:18px}.yes{background:var(--ok);color:#04301c}.no{background:#ff8674;color:#3d0b04}
 .stage>i{flex:0 0 28px;height:28px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font-style:normal;font-size:.86rem;font-weight:600}.stage>span{color:var(--dim)}.stage.now>span{color:var(--ink);font-weight:600}
 .stage.now>i{background:var(--acc);color:#2f1c00}.stage.hit>i{background:var(--ok);color:#04301c}.stage.miss>i{background:rgba(255,134,116,.25);color:var(--bad)}
@@ -292,13 +292,15 @@ function segment(id){
 /* ---------- Schermen ---------- */
 let S={};
 const cur=()=>S.round.t;
-// Vier stappen per nummer; samen 10 punten.
+// Vier stappen per nummer, samen 8 punten. Wie ze alle vier goed heeft, krijgt er 2 bij.
+const BONUS=2;
 const STEPS=[
-  {name:'Artiest',ask:'Wie is de artiest?',pts:1,get:t=>t.artists.join(', '),ok:(g,t)=>t.artists.some(a=>similar(g,a))},
+  {name:'Artiest',ask:'Wie is de artiest?',pts:3,get:t=>t.artists.join(', '),ok:(g,t)=>t.artists.some(a=>similar(g,a))},
   {name:'Titel',ask:'Hoe heet het nummer?',pts:2,get:t=>t.title,ok:(g,t)=>similar(g,t.title)},
-  {name:'Album',ask:'Op welk album staat het?',pts:3,get:t=>t.album,ok:(g,t)=>similar(g,t.album)||similar(g,t.album.replace(/\s*[\(\[].*$/,''))},
-  {name:'Jaartal',ask:'Uit welk jaar komt het?',pts:4,get:t=>String(t.year||'Onbekend'),ok:(g,t)=>+g===t.year}];
-const roundPts=(r,p)=>r.won.reduce((s,w,i)=>s+(w===p?STEPS[i].pts:0),0);
+  {name:'Album',ask:'Op welk album staat het?',pts:1,get:t=>t.album,ok:(g,t)=>similar(g,t.album)||similar(g,t.album.replace(/\s*[\(\[].*$/,''))},
+  {name:'Jaartal',ask:'Uit welk jaar komt het?',pts:2,get:t=>String(t.year||'Onbekend'),ok:(g,t)=>+g===t.year}];
+const allBy=r=>r.won.length===STEPS.length&&r.won[0]!==null&&r.won.every(w=>w===r.won[0]);
+const roundPts=(r,p)=>r.won.reduce((s,w,i)=>s+(w===p?STEPS[i].pts:0),allBy(r)&&r.won[0]===p?BONUS:0);
 const total=p=>S.log.reduce((s,r)=>s+roundPts(r,p),0);
 
 function setup(){
@@ -341,7 +343,7 @@ async function home(){
     const f=[...app.querySelectorAll('[data-name]')],v=f.map(x=>nameOf(x).toLowerCase()),dup=v.map((n,i)=>!!n&&v.indexOf(n)!==v.lastIndexOf(n));
     f.forEach((x,i)=>{x.closest('.r').classList.toggle('bad',dup[i]);x.setAttribute('aria-invalid',dup[i])});
     const ok=v.every(Boolean)&&!dup.includes(true);$('#go').disabled=!ok;
-    $('#hint').textContent=dup.includes(true)?`De naam ${nameOf(f[dup.indexOf(true)])} komt vaker voor. Geef iedereen een eigen naam.`:!ok?(v.length>1?'Vul alle namen in om te starten.':'Vul je naam in om te starten.'):v.length===1?'Je speelt alleen. Je typt je antwoorden en de quiz kijkt ze na.':'Om de beurt raden. Fout? Dan mag de volgende speler het proberen.';
+    $('#hint').textContent=dup.includes(true)?`De naam ${nameOf(f[dup.indexOf(true)])} komt vaker voor. Geef iedereen een eigen naam.`:!ok?(v.length>1?'Vul alle namen in om te starten.':'Vul je naam in om te starten.'):v.length===1?'Je speelt alleen. Je typt je antwoorden en de quiz kijkt ze na.':'Goed? Dan mag je door. Fout? Dan gaat de volgende vraag naar de volgende speler.';
     return ok};
   const sync=()=>{
     const n=+$('#count').value,solo=n===1;$('#decl').hidden=$('#list').value!=='random';
@@ -376,7 +378,7 @@ async function home(){
 async function nextRound(){
   const p=S.next||pick();S.next=null;const t=await p;
   if(!t)return end();
-  S.i++;S.last=S.queue?.length===0;S.round={t,step:0,turn:(S.i-1)%S.names.length,wrong:0,won:[],undo:[]};
+  S.i++;S.last=S.queue?.length===0;S.round={t,step:0,turn:(S.i-1)%S.names.length,open:false,won:[],undo:[]};
   if(S.i===1)S.began=Date.now();
   S.next=pick();S.next.catch(()=>{});newRound();
 }
@@ -402,28 +404,25 @@ function question(){
   q.innerHTML=`${solo?'':`<div class="players">${S.names.map((n,i)=>`<div class="${i===r.turn?'turn':''}"><span>${esc(n)}</span><b>${total(i)}</b></div>`).join('')}</div>`}
   <div class="card ask"><p class="dim">${solo?`Voor ${st.pts} ${st.pts===1?'punt':'punten'}`:`${esc(S.names[r.turn])} is aan de beurt, voor ${st.pts} ${st.pts===1?'punt':'punten'}`}</p><h1>${st.ask}</h1>
   ${solo?`<form id="f"><input id="g" aria-label="${st.name}" autocomplete="off" enterkeyhint="done" ${r.step===3?'type="number" inputmode="numeric"':'autocapitalize="words"'}><button class="main wide" style="margin-top:12px">Controleer</button></form>`
-  :`<button class="wide peek" id="peek"><span>Houd vast om te spieken</span></button><div class="row judge"><button class="no" id="no">Fout</button><button class="yes" id="yes">Goed</button></div>`}</div>
-  <div class="card list">${STEPS.map((x,i)=>{const done=i<r.step,w=r.won[i];return`<div class="r stage ${done?(w===null?'miss':'hit'):i===r.step?'now':''}"><i>${done?(w===null?'✕':'✓'):x.pts}</i><span>${x.name}</span>${done?`<div><b>${esc(x.get(t))}</b><small>${w===null?'Niemand':solo?`+${x.pts}`:`${esc(S.names[w])} +${x.pts}`}</small></div>`:''}</div>`}).join('')}</div>
+  :r.open?`<p class="shown">${esc(st.get(t))}</p><div class="row judge"><button class="no" id="no">Fout</button><button class="yes" id="yes">Goed</button></div>`
+  :'<button class="main wide" id="show">Toon het antwoord</button>'}</div>
+  <div class="card list">${STEPS.map((x,i)=>{const done=i<r.step,w=r.won[i];return`<div class="r stage ${done?(w===null?'miss':'hit'):i===r.step?'now':''}"><i>${done?(w===null?'✕':'✓'):i+1}</i><span>${x.name}</span>${done?`<div><b>${esc(x.get(t))}</b><small>${w===null?'Fout':solo?`+${x.pts}`:`${esc(S.names[w])} +${x.pts}`}</small></div>`:''}</div>`}).join('')}</div>
   ${r.undo.length?'<div class="mid"><button class="link" id="undo">Vorige antwoord terugdraaien</button></div>':''}`;
   const answer=ok=>{
-    r.undo.push({step:r.step,turn:r.turn,wrong:r.wrong,won:[...r.won]});
-    if(ok){r.won.push(r.turn);r.step++;r.wrong=0}
-    else{r.turn=(r.turn+1)%S.names.length;if(++r.wrong>=S.names.length){r.won.push(null);r.step++;r.wrong=0}}
+    r.undo.push({step:r.step,turn:r.turn,open:r.open,won:[...r.won]});
+    r.won.push(ok?r.turn:null);r.step++;r.open=false;
+    if(!ok)r.turn=(r.turn+1)%S.names.length;
     question()};
   if(solo){$('#f').onsubmit=e=>{e.preventDefault();const g=$('#g').value.trim();answer(!!g&&st.ok(g,t));$('#g')?.focus()}}
-  else{
-    $('#yes').onclick=()=>answer(true);$('#no').onclick=()=>answer(false);
-    const p=$('#peek'),show=v=>{p.classList.toggle('open',v);p.firstChild.textContent=v?st.get(t):'Houd vast om te spieken'};
-    p.onpointerdown=()=>show(true);p.onpointerup=p.onpointerleave=p.onpointercancel=p.onblur=()=>show(false);
-    p.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();show(true)}};p.onkeyup=()=>show(false);p.oncontextmenu=e=>e.preventDefault();
-  }
+  else if(r.open){$('#yes').onclick=()=>answer(true);$('#no').onclick=()=>answer(false)}
+  else $('#show').onclick=()=>{r.open=true;question()};
   bindUndo();
 }
 function bindUndo(){const b=$('#undo');if(b)b.onclick=()=>{const r=S.round;Object.assign(r,r.undo.pop());if($('#q'))question();else{S.log.pop();newRound()}}}
 function reveal(){
   const r=S.round,t=r.t,final=timeUp(),solo=S.mode==='solo';
   app.innerHTML=`<div class="answer">${t.img?`<img src="${esc(t.img)}" alt="Albumhoes van ${esc(t.album)}">`:''}<div class="year" id="yr"></div><h1>${esc(t.title)}</h1><p style="margin-bottom:2px">${esc(t.artists.join(', '))}</p><p class="dim">${esc(t.album)}</p></div>
-  <div class="card list">${STEPS.map((x,i)=>{const w=r.won[i];return`<div class="r stage ${w===null?'miss':'hit'}"><i>${w===null?'✕':'✓'}</i><span>${x.name}</span><div>${w===null?'<small>Niemand</small>':`<b>${solo?'':esc(S.names[w])+' '}+${x.pts}</b>`}</div></div>`}).join('')}</div>
+  <div class="card list">${STEPS.map((x,i)=>{const w=r.won[i];return`<div class="r stage ${w===null?'miss':'hit'}"><i>${w===null?'✕':'✓'}</i><span>${x.name}</span><div>${w===null?'<small>Fout</small>':`<b>${solo?'':esc(S.names[w])+' '}+${x.pts}</b>`}</div></div>`}).join('')}${allBy(r)?`<div class="r stage hit"><i>★</i><span>Alles goed</span><div><b>${solo?'':esc(S.names[r.won[0]])+' '}+${BONUS}</b></div></div>`:''}</div>
   <div class="card"><h2>Stand</h2><table>${S.names.map((n,i)=>[n,roundPts(r,i),total(i)]).sort((a,b)=>b[2]-a[2]).map(x=>`<tr><td>${esc(x[0])}${x[1]?` <small>+${x[1]}</small>`:''}</td><td>${x[2]}</td></tr>`).join('')}</table></div>
   <button class="main wide" id="next">${final?'Naar de uitslag':'Volgende nummer'}</button><div class="row" style="margin-top:10px"><button class="grow" id="play">Speel af</button><button class="grow" id="fix">Jaartal klopt niet</button></div>
   <div class="mid"><button class="link" id="undo">Vorige antwoord terugdraaien</button><button class="link" id="quit">Stop het spel</button></div>`;
