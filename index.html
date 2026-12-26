@@ -29,6 +29,7 @@ button:active{transform:scale(.96)}button:disabled{opacity:.55;cursor:default}
 button.main{background:linear-gradient(#ffd57e,#ffbd42);color:#2f1c00;font-weight:600;box-shadow:0 8px 24px rgba(255,176,50,.22),inset 0 1px 0 rgba(255,255,255,.5)}
 button.wide{width:100%;min-height:54px;font-size:1.06rem;margin-top:4px}
 button.on{background:var(--ok);color:#04301c;font-weight:600}
+button.main:disabled{background:var(--fill);color:var(--dim);box-shadow:none;opacity:1}
 button.link{background:none;color:var(--acc);padding:11px 8px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row>.grow{flex:1 1 140px;padding:11px 8px;white-space:nowrap;font-size:.97rem}
@@ -40,6 +41,7 @@ code{background:var(--fill);padding:3px 8px;border-radius:7px;word-break:break-a
 .r+.r::before,#names .r::before{content:"";position:absolute;top:0;left:18px;right:0;height:.5px;background:var(--line)}
 .r>span{margin:0;flex:0 0 auto}.r select,.r input{flex:1;min-width:0;width:auto;background-color:transparent;text-align:right;text-align-last:right;color:var(--dim)}
 .r input{padding-right:12px}.r input:focus{color:var(--ink)}
+.bad>span,.bad input,.bad input:focus{color:var(--bad)}
 .stack{display:block;padding:12px 18px 14px}.stack>span{display:block;margin-bottom:9px}
 .seg{display:flex;background:rgba(0,0,0,.26);border-radius:13px;padding:3px;position:relative}
 .seg i{position:absolute;top:3px;bottom:3px;left:3px;border-radius:10px;background:rgba(255,240,245,.24);box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .4s var(--ease)}
@@ -310,15 +312,15 @@ function setup(){
 async function home(){
   app.innerHTML=hero()+'<p class="mid dim">Afspeellijsten laden…</p>';
   const lists=(await pages('/me/playlists?limit=50')).filter(Boolean),o=store.get('opts',{});
-  const names=Array.isArray(o.names)&&o.names.length?o.names:['Speler 1','Speler 2'];
+  const names=Array.isArray(o.names)&&o.names.length?o.names.map(n=>/^(Speler|Team) \d+$/.test(n)?'':n):['',''];
   const opt=(v,t,c)=>`<option value="${esc(v)}" ${String(v)===String(c)?'selected':''}>${esc(t)}</option>`;
   app.innerHTML=`${hero('idle')}<h1 class="mid">Muziekquiz</h1><p id="est" class="dim mid"></p>
   <div class="card list"><label class="r"><span>Muziek uit</span><select id="list">${opt('random','Verrassing, zonder afspeellijst',o.list)}<optgroup label="Jouw afspeellijsten">${lists.map(l=>opt(l.id,l.name,o.list)).join('')}</optgroup></select></label>
   <label class="r" id="decl"><span>Periode</span><select id="decade">${opt('','Alle jaren',o.decade)+Object.keys(ARTISTS).map(d=>opt(d,d<2000?`Jaren ${d%100}`:`${d} tot ${+d+9}`,o.decade)).join('')}</select></label>
   <label class="r"><span>Speeltijd</span><select id="mins">${[5,10,15,20,30,45,60,90].map(m=>opt(m,m+' minuten',o.mins||20)).join('')}</select></label>
   <div class="r stack"><span>Moeilijkheid</span><select id="level">${Object.entries(LEVELS).map(([k,l])=>opt(k,l.label,o.level||'normal')).join('')}</select></div></div>
-  <div class="card list"><div class="r stack"><span>Speelwijze</span><select id="mode">${opt('group','Samen',o.mode)+opt('solo','Alleen',o.mode)}</select><small id="how" style="margin-top:9px"></small></div>
-  <div id="pl"><div class="r"><span>Spelers of teams</span><select id="count" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n=>opt(n,n,names.length)).join('')}</select><div class="step"><button type="button" data-d="-1" aria-label="Minder spelers">−</button><b id="cnt" aria-live="polite"></b><button type="button" data-d="1" aria-label="Meer spelers">+</button></div></div><div id="names"></div></div></div>
+  <div class="card list"><div id="pl"><div class="r"><span>Spelers of teams</span><select id="count" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n=>opt(n,n,names.length)).join('')}</select><div class="step"><button type="button" data-d="-1" aria-label="Minder spelers">−</button><b id="cnt" aria-live="polite"></b><button type="button" data-d="1" aria-label="Meer spelers">+</button></div></div><div id="names"></div></div></div>
+  <p class="foot mid" id="hint" aria-live="polite"></p>
   <button class="main wide" id="go">Start de quiz</button>
   <div class="card list"><label class="r"><span>Geluid via</span><select id="dev"><option value="browser">Dit apparaat</option></select></label>
   <div class="r"><button class="link" id="ref" style="margin-left:-8px">Zoek apparaten</button></div></div>
@@ -331,17 +333,25 @@ async function home(){
   <p><code>[{"titel":"…","artiest":"…","vraag":"…","antwoord":"…"}]</code></p>
   <label><span>Bonusvragen</span><textarea id="bq" rows="5"></textarea></label><div class="row"><button id="imp">Toevoegen</button><button id="clr">Alles wissen</button></div></div></details>
   <div class="mid"><button class="link" id="out">Uitloggen</button></div>`;
-  segment('level');segment('mode');
+  segment('level');
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const c=$('#count');c.value=Math.min(10,Math.max(1,+c.value+ +b.dataset.d));c.dispatchEvent(new Event('change'))});
   const conf=()=>{const L=LEVELS[$('#level').value],s=$('#secs').value,b=$('#start').value;return{secs:s==='auto'?L.secs:+s,start:b==='auto'?L.start:b}};
+  // Starten kan pas als elke speler een eigen naam heeft.
+  const nameOf=x=>x.value.trim().replace(/\s+/g,' ');
+  const check=()=>{
+    const f=[...app.querySelectorAll('[data-name]')],v=f.map(x=>nameOf(x).toLowerCase()),dup=v.map((n,i)=>!!n&&v.indexOf(n)!==v.lastIndexOf(n));
+    f.forEach((x,i)=>{x.closest('.r').classList.toggle('bad',dup[i]);x.setAttribute('aria-invalid',dup[i])});
+    const ok=v.every(Boolean)&&!dup.includes(true);$('#go').disabled=!ok;
+    $('#hint').textContent=dup.includes(true)?`De naam ${nameOf(f[dup.indexOf(true)])} komt vaker voor. Geef iedereen een eigen naam.`:!ok?(v.length>1?'Vul alle namen in om te starten.':'Vul je naam in om te starten.'):v.length===1?'Je speelt alleen. Je typt je antwoorden en de quiz kijkt ze na.':'Iedereen schrijft de antwoorden op. Daarna vink je aan wie het goed had.';
+    return ok};
   const sync=()=>{
-    const solo=$('#mode').value==='solo',n=+$('#count').value;$('#pl').hidden=solo;$('#decl').hidden=$('#list').value!=='random';
+    const n=+$('#count').value,solo=n===1;$('#decl').hidden=$('#list').value!=='random';
     app.querySelectorAll('[data-name]').forEach((x,i)=>names[i]=x.value);
-    if(app.querySelectorAll('[data-name]').length!==n)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<label class="r"><span>Naam ${i+1}</span><input data-name autocomplete="off" maxlength="30" value="${esc(names[i]??'Speler '+(i+1))}"></label>`).join('');
+    if(app.querySelectorAll('[data-name]').length!==n)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<label class="r"><span>Naam ${i+1}</span><input data-name autocomplete="off" maxlength="30" autocapitalize="words" enterkeyhint="done" placeholder="Vul een naam in" value="${esc(names[i]??'')}"></label>`).join('');
     $('#cnt').textContent=n;app.querySelector('[data-d="-1"]').disabled=n<2;app.querySelector('[data-d="1"]').disabled=n>9;
-    $('#how').textContent=solo?'Je typt je antwoorden en de quiz kijkt ze na.':'Iedereen schrijft de antwoorden op. Daarna vink je aan wie het goed had.';
-    const c=conf(),q=Math.max(1,Math.round($('#mins').value*60/roundSecs(c.secs,$('#mode').value,n)));
-    $('#est').textContent=`Ongeveer ${q} ${q===1?'nummer':'nummers'}, ${c.secs?c.secs+' seconden per fragment':'helemaal afgespeeld'}`};
+    const c=conf(),q=Math.max(1,Math.round($('#mins').value*60/roundSecs(c.secs,solo?'solo':'group',n)));
+    $('#est').textContent=`Ongeveer ${q} ${q===1?'nummer':'nummers'}, ${c.secs?c.secs+' seconden per fragment':'helemaal afgespeeld'}`;check()};
+  $('#names').oninput=()=>check();
   app.querySelectorAll('select').forEach(x=>x.addEventListener('change',sync));sync();
   on('#ref',async()=>{const d=await otherDevices();
     $('#dev').innerHTML='<option value="browser">Dit apparaat</option>'+d.map(x=>opt(x.id,x.name)).join('');if(!d.length)msg('Geen andere apparaten gevonden. Open Spotify op het apparaat, speel kort iets af en zoek opnieuw.')});
@@ -351,9 +361,9 @@ async function home(){
   on('#clr',()=>{if(confirm('Alle eigen bonusvragen wissen?')){store.set('bonus',{});$('#bsum').textContent='Eigen bonusvragen (0 opgeslagen)'}});
   on('#out',()=>{store.set('token',null);player?.disconnect();setup()});
   on('#go',async()=>{
-    const v=Object.fromEntries(['list','decade','mode','level','mins'].map(k=>[k,$('#'+k).value])),solo=v.mode==='solo';
-    const entered=[...app.querySelectorAll('[data-name]')].map((x,i)=>x.value.trim()||'Speler '+(i+1));
-    if(!solo&&new Set(entered.map(n=>n.toLowerCase())).size<entered.length)throw Error('Twee spelers hebben dezelfde naam. Geef iedereen een eigen naam.');
+    const v=Object.fromEntries(['list','decade','level','mins'].map(k=>[k,$('#'+k).value]));
+    if(!check())return;
+    const entered=[...app.querySelectorAll('[data-name]')].map(nameOf);
     store.set('opts',{...v,secs2:$('#secs').value,start2:$('#start').value,names:entered});
     const device=$('#dev').value,c=conf();
     if(device==='browser')player?.activateElement?.();
@@ -361,7 +371,7 @@ async function home(){
     try{
       const random=v.list==='random',all=random?[]:await tracks(v.list);
       if(!random&&!all.length)throw Error('In deze lijst staan geen nummers die ik kan gebruiken.');
-      S={mode:v.mode,names:solo?['Jij']:entered,device,...c,level:v.level,decade:v.decade,all,queue:random?null:shuffle(byLevel(all,v.level)),usedArtists:new Set(),usedKeys:new Set(),i:0,log:[],mins:+v.mins,
+      S={mode:entered.length===1?'solo':'group',names:entered,device,...c,level:v.level,decade:v.decade,all,queue:random?null:shuffle(byLevel(all,v.level)),usedArtists:new Set(),usedKeys:new Set(),i:0,log:[],mins:+v.mins,
         note:!random&&v.level!=='normal'&&!hasPop(all)?'Spotify geeft geen bekendheid door voor deze lijst. De moeilijkheid bepaalt nu alleen het fragment.':''};
       S.began=Date.now();await nextRound();
     }finally{const b=$('#go');if(b)b.textContent='Start de quiz'}
@@ -388,14 +398,14 @@ function newRound(){
     $('#swd').innerHTML=[{id:'browser',name:'Dit apparaat'},...d].map(x=>`<option value="${esc(x.id)}" ${x.id===S.device?'selected':''}>${esc(x.name)}</option>`).join('');$('#swl').hidden=false;
     if(!d.length)msg('Geen andere apparaten gevonden. Open Spotify op het apparaat, speel kort iets af en tik nog eens op Ander apparaat.')});
   $('#swd').onchange=async e=>{const v=e.target.value;await stop().catch(()=>{});S.device=v};
-  on('#next',()=>{if(solo){const e=S.round.e.Jij,g=$('#gt').value,a=$('#ga').value;e.title=similar(g,t.title);e.artist=t.artists.some(x=>similar(a,x));e.year=+$('#gy').value||null;e.said=[g,a].filter(Boolean).join(', ')}bonusScreen()});
+  on('#next',()=>{if(solo){const e=S.round.e[S.names[0]],g=$('#gt').value,a=$('#ga').value;e.title=similar(g,t.title);e.artist=t.artists.some(x=>similar(a,x));e.year=+$('#gy').value||null;e.said=[g,a].filter(Boolean).join(', ')}bonusScreen()});
 }
 function bonusScreen(){
   const b=S.round.b,solo=S.mode==='solo';
   app.innerHTML=`${hero('small')}<p class="dim mid" style="margin-bottom:2px">Bonusvraag</p><h1 class="mid">${esc(b.q)}</h1><div class="card">
   ${b.opts?`<div class="grid" id="opts">${b.opts.map((o,i)=>solo?`<button data-i="${i}">${esc(o)}</button>`:`<p style="margin:0;background:var(--fill);border-radius:16px;padding:12px 16px"><b>${'ABCD'[i]}</b> ${esc(o)}</p>`).join('')}</div>`:'<p class="mid" style="margin:0">Bedenk of noteer je antwoord.</p>'}
   </div><button class="main wide" id="show">Toon het antwoord</button><button class="wide" id="play" style="margin-top:10px">Speel nog eens</button>`;
-  app.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{S.round.e.Jij.bonus=b.opts[x.dataset.i]===b.a;app.querySelectorAll('[data-i]').forEach(y=>y.classList.toggle('on',y===x))});
+  app.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{S.round.e[S.names[0]].bonus=b.opts[x.dataset.i]===b.a;app.querySelectorAll('[data-i]').forEach(y=>y.classList.toggle('on',y===x))});
   on('#play',play);on('#show',reveal);
 }
 function reveal(){
