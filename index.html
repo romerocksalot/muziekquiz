@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muziekquiz"><meta name="theme-color" content="#2a0a18">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icoon-180.png"><link rel="icon" href="icoon-180.png">
 <title>Muziekquiz</title>
 <style>
-:root{--bg:#17132b;--card:#231d3f;--line:#40376b;--ink:#f6f1e7;--dim:#b8aed6;--acc:#ffc145;--ok:#5ed6a0;--bad:#ff8c7a}
+:root{--bg:#2a0a18;--card:#3d1226;--line:#7a3552;--ink:#fbf1ea;--dim:#dfb6c5;--acc:#ffc145;--ok:#5ed6a0;--bad:#ff8c7a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
-main{max-width:720px;margin:auto;padding:24px 16px 60px}
+main{max-width:720px;margin:auto;padding:calc(24px + env(safe-area-inset-top)) 16px calc(60px + env(safe-area-inset-bottom))}[hidden]{display:none!important}
 h1{font-size:2rem;line-height:1.15;margin:0 0 8px}h2{font-size:1.2rem;margin:0 0 12px}
 p{margin:0 0 12px}.dim{color:var(--dim)}small{color:var(--dim)}a{color:var(--acc)}
 .card{background:var(--card);border-radius:14px;padding:18px;margin:16px 0}
@@ -109,22 +111,26 @@ function similar(a,b){
 const key=(t,a)=>norm(t)+'|'+norm(a);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 async function pages(path){const out=[];while(path){const p=await api(path);out.push(...p.items);path=p.next}return out}
+const usable=t=>t?.type==='track'&&t.id&&!t.is_local;
+const toTrack=t=>({uri:t.uri,ms:t.duration_ms,title:t.name,artists:t.artists.map(a=>a.name),album:t.album.name,img:t.album.images?.[0]?.url,pop:t.popularity,spYear:+(t.album.release_date||'').slice(0,4)||null});
 async function tracks(id){
   let list;
   try{list=await pages(`/playlists/${id}/items?limit=50`)}
   catch(e){if(![403,404].includes(e.status))throw e;
     try{list=await pages(`/playlists/${id}/tracks?limit=50`)}catch(e2){throw Error('Deze lijst mag de app niet lezen. Kopieer hem in Spotify naar een eigen afspeellijst en probeer die. ('+e2.message+')')}}
   const seen=new Set();
-  return list.map(x=>x.item||x.track).filter(t=>t?.type==='track'&&t.id&&!t.is_local).map(t=>({uri:t.uri,ms:t.duration_ms,title:t.name,artists:t.artists.map(a=>a.name),album:t.album.name,img:t.album.images?.[0]?.url,spYear:+(t.album.release_date||'').slice(0,4)||null}))
+  return list.map(x=>x.item||x.track).filter(usable).map(toTrack)
     .filter(t=>{const k=key(t.title,t.artists[0]);return !seen.has(k)&&seen.add(k)});
 }
 // Zoekt het oorspronkelijke jaar bij MusicBrainz: Spotify geeft bij remasters het jaar van de heruitgave.
+let mbNext=0;
 async function findYear(t){
   const saved=store.get('years',{})[key(t.title,t.artists[0])];
   if(saved){t.year=saved;return}
   t.year=t.spYear;
   try{
     const q=s=>'"'+s.replace(/["\\]/g,' ')+'"';
+    const wait=Math.max(0,mbNext-Date.now());mbNext=Date.now()+wait+1100;await new Promise(f=>setTimeout(f,wait));
     const r=await fetch('https://musicbrainz.org/ws/2/recording?fmt=json&limit=50&query='+encodeURIComponent(`recording:${q(clean(t.title))} AND artist:${q(t.artists[0])}`),{signal:AbortSignal.timeout(8000)});
     if(!r.ok)return;
     const ys=(await r.json()).recordings.filter(x=>norm(x.title)===norm(t.title)&&x['artist-credit']?.some(a=>norm(a.name)===norm(t.artists[0]))).map(x=>+(x['first-release-date']||'').slice(0,4)).filter(y=>y>1900);
@@ -141,15 +147,59 @@ function bonus(t){
   return{q:'Hoe lang duurt dit nummer?',a:mmss(t.ms),opts:shuffle([t.ms,...off]).map(mmss)};
 }
 
+/* ---------- Nummers kiezen ---------- */
+const LEVELS={easy:{label:'Makkelijk',secs:30,start:'random'},normal:{label:'Gemiddeld',secs:20,start:'begin'},hard:{label:'Moeilijk',secs:8,start:'begin'}};
+const ARTISTS={
+1960:'The Beatles|The Rolling Stones|Elvis Presley|The Beach Boys|The Kinks|The Who|Bob Dylan|Simon & Garfunkel|Aretha Franklin|Otis Redding|The Supremes|Marvin Gaye|Jimi Hendrix|The Doors|The Monkees|Nancy Sinatra|Dusty Springfield|Roy Orbison|Golden Earring|Boudewijn de Groot|Shocking Blue|The Mamas & The Papas|Creedence Clearwater Revival|Sam Cooke',
+1970:'ABBA|Queen|David Bowie|Fleetwood Mac|Bee Gees|Elton John|Led Zeppelin|Pink Floyd|Eagles|Stevie Wonder|Donna Summer|Boney M.|Bob Marley & The Wailers|Blondie|Rod Stewart|Earth, Wind & Fire|Gloria Gaynor|Chic|Village People|Billy Joel|T. Rex|Electric Light Orchestra|Supertramp|Golden Earring|Earth and Fire|Rob de Nijs|Dolly Parton|Meat Loaf',
+1980:"Michael Jackson|Madonna|Prince|U2|Whitney Houston|George Michael|Wham!|Duran Duran|Depeche Mode|The Cure|Eurythmics|a-ha|Toto|Bon Jovi|Guns N' Roses|Phil Collins|Cyndi Lauper|Tina Turner|Bruce Springsteen|The Police|Simple Minds|Tears For Fears|Pet Shop Boys|Doe Maar|Het Goede Doel|Klein Orkest|André Hazes|Frank Boeijen Groep|Survivor|Kim Wilde|Dire Straits|Rick Astley",
+1990:'Nirvana|Oasis|Blur|Spice Girls|Backstreet Boys|Britney Spears|Red Hot Chili Peppers|R.E.M.|Radiohead|The Cranberries|Alanis Morissette|Mariah Carey|Céline Dion|TLC|Fugees|2Pac|The Prodigy|Faithless|Robbie Williams|No Doubt|Green Day|Shania Twain|Aqua|Vengaboys|2 Unlimited|Ace of Base|Marco Borsato|Acda en de Munnik|BLØF|De Dijk|Anouk|Lenny Kravitz|Roxette',
+2000:"Beyoncé|Eminem|Coldplay|Amy Winehouse|Rihanna|Justin Timberlake|Shakira|The Killers|Arctic Monkeys|Franz Ferdinand|OutKast|50 Cent|Usher|Nelly Furtado|Gorillaz|Linkin Park|Evanescence|Avril Lavigne|P!nk|Kelly Clarkson|Black Eyed Peas|Lady Gaga|Muse|Kings of Leon|Tiësto|Ilse DeLange|Guus Meeuwis|Krezip|Within Temptation|Racoon|Nickelback|Keane|Alicia Keys",
+2010:"Adele|Ed Sheeran|Bruno Mars|Taylor Swift|Katy Perry|Justin Bieber|Drake|Avicii|Calvin Harris|David Guetta|Imagine Dragons|Sia|Pharrell Williams|Sam Smith|Lorde|Hozier|Mumford & Sons|Ariana Grande|The Weeknd|Ellie Goulding|Twenty One Pilots|Martin Garrix|Kensington|Nielson|Davina Michelle|Snelle|Maan|Lana Del Rey|One Direction|Clean Bandit|Major Lazer|Billie Eilish",
+2020:"Dua Lipa|Harry Styles|Olivia Rodrigo|Miley Cyrus|Billie Eilish|The Weeknd|Doja Cat|Taylor Swift|Sabrina Carpenter|Chappell Roan|SZA|Teddy Swims|Benson Boone|Måneskin|Glass Animals|Rosé|Lizzo|Lil Nas X|Froukje|S10|Goldband|FLEMMING|Suzan & Freek|Roxy Dekker|Joost|Claude|MEROL"};
+// Bekendheid is alleen bruikbaar als Spotify die ook echt meestuurt.
+const hasPop=l=>l.some(t=>t.pop>0);
+function byLevel(list,level){
+  if(level==='normal'||list.length<8||!hasPop(list))return list;
+  const s=[...list].sort((a,b)=>(b.pop||0)-(a.pop||0)),h=Math.ceil(s.length/2);
+  return level==='easy'?s.slice(0,h):s.slice(-h);
+}
+async function randomTrack(){
+  let spare,err;
+  for(let n=0;n<6;n++){
+    const decs=S.decade?[S.decade]:Object.keys(ARTISTS),d=decs[Math.floor(Math.random()*decs.length)];
+    let names=ARTISTS[d].split('|').filter(a=>!S.usedArtists.has(a));
+    if(!names.length){ARTISTS[d].split('|').forEach(a=>S.usedArtists.delete(a));names=ARTISTS[d].split('|')}
+    const a=names[Math.floor(Math.random()*names.length)];S.usedArtists.add(a);
+    const find=async off=>((await api('/search?'+new URLSearchParams({q:`artist:"${a}"`,type:'track',limit:10,offset:off}))).tracks?.items||[]).filter(usable).map(toTrack).filter(t=>t.artists.some(x=>norm(x)===norm(a))&&!/\b(live|remix|karaoke|instrumental|demo|commentary)\b/i.test(t.title)&&!S.usedKeys.has(key(t.title,t.artists[0])));
+    let l;
+    try{l=await find(S.level==='hard'?10:0);if(!l.length&&S.level==='hard')l=await find(0)}catch(e){if(e.status===401||e.status===403)throw e;err=e;continue}
+    if(!l.length)continue;
+    S.all.push(...l);
+    const t=(S.level==='easy'?l.slice(0,3):l)[Math.floor(Math.random()*Math.min(l.length,S.level==='easy'?3:l.length))];
+    await findYear(t);
+    if(S.decade&&t.year&&Math.floor(t.year/10)*10!==+S.decade){spare??=t;continue}
+    spare=t;break;
+  }
+  if(!spare)throw err||Error('Ik kon geen nummer vinden. Probeer het nog eens.');
+  S.usedKeys.add(key(spare.title,spare.artists[0]));return spare;
+}
+async function pick(){
+  if(!S.queue)return randomTrack();
+  const t=S.queue.shift();if(!t)return null;
+  await findYear(t);return t;
+}
+const roundSecs=(secs,mode,n)=>(secs||90)*1.5+(mode==='solo'?30:40+8*n);
+
 /* ---------- Schermen ---------- */
 let S={};
-const cur=()=>S.quiz[S.i];
+const cur=()=>S.round.t;
 const yearPts=(g,y)=>{if(!g||!y)return 0;const d=Math.abs(g-y);return d===0?3:d<=2?2:d<=5?1:0};
 const roundPts=(e,y)=>(e.title?1:0)+(e.artist?1:0)+yearPts(e.year,y)+(e.bonus?1:0);
 const total=n=>S.log.reduce((s,r)=>s+roundPts(r.e[n],r.t.year),0);
 
 function setup(){
-  app.innerHTML=`<h1>Muziekquiz</h1><p class="dim">Raad titel, artiest en jaartal van nummers uit je eigen afspeellijsten.</p>
+  app.innerHTML=`<h1>Muziekquiz</h1><p class="dim">Raad titel, artiest en jaartal van nummers uit je afspeellijsten, of laat je verrassen.</p>
   <div class="card"><h2>Eenmalig koppelen met Spotify</h2><ol>
   <li>Ga naar <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, log in en maak een app aan.</li>
   <li>Vul bij Redirect URI precies dit in:<br><code>${esc(REDIRECT)}</code></li>
@@ -162,15 +212,19 @@ function setup(){
 async function home(){
   app.innerHTML='<p>Afspeellijsten laden…</p>';
   const lists=(await pages('/me/playlists?limit=50')).filter(Boolean),o=store.get('opts',{});
+  const names=Array.isArray(o.names)&&o.names.length?o.names:['Speler 1','Speler 2'];
   const opt=(v,t,c)=>`<option value="${esc(v)}" ${String(v)===String(c)?'selected':''}>${esc(t)}</option>`;
   app.innerHTML=`<h1>Nieuwe quiz</h1><div class="card">
-  <label><span>Afspeellijst</span><select id="list">${lists.map(l=>opt(l.id,l.name,o.list)).join('')}</select></label>
+  <label><span>Muziek uit</span><select id="list">${opt('random','Verrassing, zonder afspeellijst',o.list)}<optgroup label="Jouw afspeellijsten">${lists.map(l=>opt(l.id,l.name,o.list)).join('')}</optgroup></select></label>
+  <label id="decl"><span>Periode</span><select id="decade">${opt('','Alle jaren',o.decade)+Object.keys(ARTISTS).map(d=>opt(d,d<2000?`Jaren ${d%100}`:`${d} tot ${+d+9}`,o.decade)).join('')}</select></label>
   <div class="grid">
   <label><span>Speelwijze</span><select id="mode">${opt('group','Groep: antwoorden op papier',o.mode)+opt('solo','Alleen: antwoorden intypen',o.mode)}</select></label>
-  <label><span>Aantal nummers</span><input id="n" type="number" min="1" max="100" value="${esc(o.n||10)}"></label>
-  <label><span>Lengte fragment</span><select id="secs">${[[5,'5 seconden'],[10,'10 seconden'],[20,'20 seconden'],[30,'30 seconden'],[0,'Heel nummer']].map(x=>opt(...x,o.secs??20)).join('')}</select></label>
-  <label><span>Begin bij</span><select id="start">${opt('begin','Het begin',o.start)+opt('random','Ergens halverwege',o.start)}</select></label></div>
-  <label id="pl"><span>Spelers of teams, met komma's ertussen</span><input id="names" value="${esc(o.names||'Team 1, Team 2')}"></label>
+  <label><span>Moeilijkheid</span><select id="level">${Object.entries(LEVELS).map(([k,l])=>opt(k,l.label,o.level||'normal')).join('')}</select></label>
+  <label><span>Speeltijd</span><select id="mins">${[5,10,15,20,30,45,60,90].map(m=>opt(m,m+' minuten',o.mins||20)).join('')}</select></label>
+  <label><span>Lengte fragment</span><select id="secs">${[['auto','Past bij moeilijkheid'],[5,'5 seconden'],[10,'10 seconden'],[20,'20 seconden'],[30,'30 seconden'],[0,'Heel nummer']].map(x=>opt(...x,o.secs2??'auto')).join('')}</select></label>
+  <label><span>Begin bij</span><select id="start">${opt('auto','Past bij moeilijkheid',o.start2)+opt('begin','Het begin',o.start2)+opt('random','Ergens halverwege',o.start2)}</select></label></div>
+  <div id="pl"><label><span>Aantal spelers of teams</span><select id="count">${[1,2,3,4,5,6,7,8,9,10].map(n=>opt(n,n,names.length)).join('')}</select></label><div class="grid" id="names"></div></div>
+  <p id="est" class="dim"></p>
   <label><span>Geluid via</span><select id="dev"><option value="browser">Deze browser</option></select></label>
   <div class="row"><button class="main" id="go">Start de quiz</button><button id="ref">Zoek apparaten</button></div>
   <p style="margin-top:12px"><small>Speel je via de Spotify-app op je telefoon of tv? Dan staat de titel daar in beeld. Open Spotify op dat apparaat en tik op Zoek apparaten.</small></p></div>
@@ -179,7 +233,14 @@ async function home(){
   <p><code>[{"titel":"…","artiest":"…","vraag":"…","antwoord":"…"}]</code></p>
   <label><span>Bonusvragen</span><textarea id="bq" rows="5"></textarea></label><div class="row"><button id="imp">Toevoegen</button><button id="clr">Alles wissen</button></div></details>
   <button id="out">Uitloggen</button>`;
-  const sync=()=>{$('#pl').hidden=$('#mode').value==='solo'};$('#mode').onchange=sync;sync();
+  const conf=()=>{const L=LEVELS[$('#level').value],s=$('#secs').value,b=$('#start').value;return{secs:s==='auto'?L.secs:+s,start:b==='auto'?L.start:b}};
+  const sync=()=>{
+    const solo=$('#mode').value==='solo',n=+$('#count').value;$('#pl').hidden=solo;$('#decl').hidden=$('#list').value!=='random';
+    app.querySelectorAll('[data-name]').forEach((x,i)=>names[i]=x.value);
+    if(app.querySelectorAll('[data-name]').length!==n)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<label><span>Naam ${i+1}</span><input data-name autocomplete="off" maxlength="30" value="${esc(names[i]??'Speler '+(i+1))}"></label>`).join('');
+    const c=conf(),q=Math.max(1,Math.round($('#mins').value*60/roundSecs(c.secs,$('#mode').value,n)));
+    $('#est').textContent=`Dat zijn ongeveer ${q} nummers, met ${c.secs?'fragmenten van '+c.secs+' seconden':'hele nummers'}. De klok bepaalt wanneer het spel stopt.`};
+  app.querySelectorAll('select').forEach(x=>x.addEventListener('change',sync));sync();
   on('#ref',async()=>{const d=(await api('/me/player/devices')).devices.filter(x=>x.id&&!x.is_restricted&&x.id!==browserDevice);
     $('#dev').innerHTML='<option value="browser">Deze browser</option>'+d.map(x=>opt(x.id,x.name)).join('');if(!d.length)msg('Geen andere apparaten gevonden. Open Spotify op het apparaat, speel kort iets af en zoek opnieuw.')});
   on('#imp',()=>{let a;try{a=JSON.parse($('#bq').value)}catch{}
@@ -188,20 +249,35 @@ async function home(){
   on('#clr',()=>{if(confirm('Alle eigen bonusvragen wissen?')){store.set('bonus',{});$('summary').textContent='Eigen bonusvragen (0 opgeslagen)'}});
   on('#out',()=>{store.set('token',null);player?.disconnect();setup()});
   on('#go',async()=>{
-    if(!$('#list').value)throw Error('Je hebt nog geen afspeellijst. Maak er eerst een in Spotify.');
-    const v=Object.fromEntries(['list','mode','n','secs','start','names'].map(k=>[k,$('#'+k).value]));store.set('opts',v);
-    const names=v.mode==='solo'?['Jij']:[...new Set(v.names.split(',').map(s=>s.trim()).filter(Boolean))];
-    if(!names.length)throw Error('Vul minstens één speler in.');
-    const device=$('#dev').value;
+    const v=Object.fromEntries(['list','decade','mode','level','mins'].map(k=>[k,$('#'+k).value])),solo=v.mode==='solo';
+    const entered=[...app.querySelectorAll('[data-name]')].map((x,i)=>x.value.trim()||'Speler '+(i+1));
+    if(!solo&&new Set(entered.map(n=>n.toLowerCase())).size<entered.length)throw Error('Twee spelers hebben dezelfde naam. Geef iedereen een eigen naam.');
+    store.set('opts',{...v,secs2:$('#secs').value,start2:$('#start').value,names:entered});
+    const device=$('#dev').value,c=conf();
     if(device==='browser')player?.activateElement?.();
-    const all=await tracks(v.list);if(!all.length)throw Error('In deze lijst staan geen nummers die ik kan gebruiken.');
-    S={mode:v.mode,names,device,secs:+v.secs,start:v.start,all,quiz:shuffle(all).slice(0,Math.max(1,+v.n||10)),i:0,log:[]};newRound();
+    $('#go').textContent='Nummers zoeken…';
+    try{
+      const random=v.list==='random',all=random?[]:await tracks(v.list);
+      if(!random&&!all.length)throw Error('In deze lijst staan geen nummers die ik kan gebruiken.');
+      S={mode:v.mode,names:solo?['Jij']:entered,device,...c,level:v.level,decade:v.decade,all,queue:random?null:shuffle(byLevel(all,v.level)),usedArtists:new Set(),usedKeys:new Set(),i:0,log:[],mins:+v.mins,
+        note:!random&&v.level!=='normal'&&!hasPop(all)?'Spotify geeft geen bekendheid door voor deze lijst. De moeilijkheid bepaalt nu alleen het fragment.':''};
+      S.began=Date.now();await nextRound();
+    }finally{const b=$('#go');if(b)b.textContent='Start de quiz'}
   });
 }
+// Het volgende nummer wordt alvast opgezocht terwijl jullie spelen.
+async function nextRound(){
+  const p=S.next||pick();S.next=null;const t=await p;
+  if(!t)return end();
+  S.i++;S.last=S.queue?.length===0;S.round={e:Object.fromEntries(S.names.map(n=>[n,{}])),t};S.round.b=bonus(t);
+  if(S.i===1)S.began=Date.now();
+  S.next=pick();S.next.catch(()=>{});newRound();
+}
+const left=()=>S.began+S.mins*60000-Date.now();
+const timeUp=()=>S.last||left()<(Date.now()-S.began)/S.i/2;
 function newRound(){
-  const t=cur();S.round={e:Object.fromEntries(S.names.map(n=>[n,{}])),t,b:bonus(t),ready:findYear(t)};
-  const solo=S.mode==='solo';
-  app.innerHTML=`<p class="dim">Nummer ${S.i+1} van ${S.quiz.length}</p><h1>Welk nummer is dit?</h1>
+  const t=cur(),solo=S.mode==='solo',m=Math.max(1,Math.round(left()/60000));
+  app.innerHTML=`<p class="dim">Nummer ${S.i}, nog ongeveer ${m} ${m===1?'minuut':'minuten'}</p><h1>Welk nummer is dit?</h1>${S.note&&S.i===1?`<p class="dim">${S.note}</p>`:''}
   <div class="card"><div class="row"><button class="main" id="play">Speel af</button><button id="stop">Stop</button></div>${S.secs?'<div class="bar"><i></i></div>':''}
   ${solo?`<div style="margin-top:16px"><label><span>Titel</span><input id="gt" autocomplete="off"></label><label><span>Artiest</span><input id="ga" autocomplete="off"></label><label><span>Jaartal</span><input id="gy" type="number" inputmode="numeric"></label></div>`:'<p style="margin-top:16px">Schrijf titel, artiest en jaartal op.</p>'}
   <button class="main" id="next">Naar de bonusvraag</button></div>`;
@@ -210,19 +286,19 @@ function newRound(){
 }
 function bonusScreen(){
   const b=S.round.b,solo=S.mode==='solo';
-  app.innerHTML=`<p class="dim">Nummer ${S.i+1}, bonusvraag</p><h1>${esc(b.q)}</h1><div class="card">
+  app.innerHTML=`<p class="dim">Nummer ${S.i}, bonusvraag</p><h1>${esc(b.q)}</h1><div class="card">
   ${b.opts?`<div class="row" id="opts">${b.opts.map((o,i)=>solo?`<button data-i="${i}">${esc(o)}</button>`:`<p style="width:100%;margin:0"><b>${'ABCD'[i]}</b> ${esc(o)}</p>`).join('')}</div>`:'<p>Bedenk of noteer je antwoord.</p>'}
   <div class="row" style="margin-top:16px"><button id="play">Speel nog eens</button><button class="main" id="show">Toon het antwoord</button></div></div>`;
   app.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{S.round.e.Jij.bonus=b.opts[x.dataset.i]===b.a;app.querySelectorAll('[data-i]').forEach(y=>y.classList.toggle('on',y===x))});
-  on('#play',play);on('#show',async()=>{await S.round.ready;reveal()});
+  on('#play',play);on('#show',reveal);
 }
 function reveal(){
-  const r=S.round,t=r.t;if(!S.log.includes(r))S.log.push(r);
+  const r=S.round,t=r.t;if(!S.log.includes(r))S.log.push(r);const final=timeUp();
   app.innerHTML=`<div class="card answer">${t.img?`<img src="${esc(t.img)}" alt="Albumhoes">`:''}<div><div class="year" id="yr"></div><h1>${esc(t.title)}</h1><p>${esc(t.artists.join(', '))}</p><p class="dim">Bonus: ${esc(r.b.a)}</p></div></div>
   <div class="card"><h2>Wie had het goed?</h2>${S.names.map((n,i)=>`<div class="player row"><b>${esc(n)} <span class="dim" data-p="${i}"></span>${r.e[n].said?`<br><small>Jouw antwoord: ${esc(r.e[n].said)}</small>`:''}</b>
   ${[['title','Titel'],['artist','Artiest'],['bonus','Bonus']].map(([k,l])=>`<button data-n="${i}" data-k="${k}">${l}</button>`).join('')}<input type="number" inputmode="numeric" placeholder="Jaartal" aria-label="Jaartal van ${esc(n)}" data-y="${i}" value="${r.e[n].year||''}"></div>`).join('')}
   <p><small>Jaartal: precies goed is 3 punten, 1 of 2 jaar ernaast 2, tot 5 jaar ernaast 1.</small></p></div>
-  <div class="row"><button class="main" id="next">${S.i+1<S.quiz.length?'Volgende nummer':'Naar de uitslag'}</button><button id="play">Speel af</button><button id="fix">Jaartal klopt niet</button></div>`;
+  <div class="row"><button class="main" id="next">${final?'Naar de uitslag':'Volgende nummer'}</button><button id="play">Speel af</button><button id="fix">Jaartal klopt niet</button><button id="quit">Stop het spel</button></div>`;
   const paint=()=>{$('#yr').textContent=t.year||'Jaar onbekend';
     S.names.forEach((n,i)=>app.querySelector(`[data-p="${i}"]`).textContent=`+${roundPts(r.e[n],t.year)}, totaal ${total(n)}`);
     app.querySelectorAll('[data-k]').forEach(b=>{const v=!!r.e[S.names[b.dataset.n]][b.dataset.k];b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)})};
@@ -230,7 +306,8 @@ function reveal(){
   app.querySelectorAll('[data-y]').forEach(x=>x.oninput=()=>{r.e[S.names[x.dataset.y]].year=+x.value||null;paint()});
   on('#play',play);
   on('#fix',()=>{const y=+prompt('Wat is het juiste jaartal?',t.year||'');if(y>1000&&y<2200){t.year=y;t.edited=true;const s=store.get('years',{});s[key(t.title,t.artists[0])]=y;store.set('years',s);paint()}});
-  on('#next',async()=>{await stop().catch(()=>{});if(++S.i<S.quiz.length)newRound();else end()});
+  on('#next',async()=>{await stop().catch(()=>{});if(final)end();else await nextRound()});
+  on('#quit',async()=>{if(confirm('Nu stoppen en de uitslag bekijken?')){await stop().catch(()=>{});end()}});
   paint();
 }
 function end(){
