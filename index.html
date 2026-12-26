@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://thomasbakkeren.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-26.16">
+<meta name="version" content="2026-12-26.17">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -93,7 +93,7 @@ html.game main{height:100dvh;display:flex;flex-direction:column;padding-top:calc
 html.game #app{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;justify-content:center}html.game #app>*{flex:none;margin-top:0;margin-bottom:0}
 html.game #msg{position:fixed;left:16px;right:16px;max-width:588px;margin:auto}
 html.game .card{margin:0;padding:16px}html.game p{margin-bottom:0}
-html.game #app>.show{flex:1 1 0;max-height:max(47dvh,320px);display:flex;gap:12px;align-items:stretch}.left{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}.left .hero{flex:1 1 0;width:100%;aspect-ratio:auto;min-height:84px;margin:6px 0 0}
+html.game #app>.show{flex:1 1 0;max-height:max(47dvh,320px);display:flex;flex-direction:column;align-items:center}.show .hero{flex:1 1 0;width:100%;aspect-ratio:auto;min-height:84px;margin:0}
 .status{align-self:stretch;flex-wrap:wrap;gap:4px 10px!important;min-height:36px}#ttl{font-weight:600;color:var(--ink);font-size:1.05rem}
 .ctl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:26px}.ctl #sec{justify-self:end;color:var(--dim);font-variant-numeric:tabular-nums;font-weight:500}
 #play{width:76px;height:76px;padding:0;border-radius:50%;color:#2f1c00;background:radial-gradient(100% 80% at 50% 112%,rgba(255,244,200,.85),transparent 62%),linear-gradient(#ffe09a,#ffc04a 50%,#f9ab2b);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.9),inset 0 -1.5px 1px rgba(160,84,0,.35),0 12px 28px rgba(255,170,40,.32),0 3px 8px rgba(15,0,7,.3)}#play:disabled{opacity:1}
@@ -101,7 +101,7 @@ html.game #app>.show{flex:1 1 0;max-height:max(47dvh,320px);display:flex;gap:12p
 .ringy{position:absolute;inset:-7px;width:90px;height:90px;transform:rotate(-90deg);fill:none;stroke-width:3.5;stroke-linecap:round}.ringy circle:first-child{stroke:rgba(255,255,255,.16)}#ring{stroke:#fff;stroke-dasharray:1 2;stroke-dashoffset:1}
 .wait .ringy{animation:spin1 1s linear infinite}.wait .ringy circle:first-child{stroke:#fff;stroke-dasharray:60 200}@keyframes spin1{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
 #rep{width:50px;height:50px;min-height:0;padding:13px;border-radius:50%;justify-self:start}#rep svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#rep:disabled{opacity:.35}
-html.game .ask{position:relative}.back:not([hidden])+p{min-height:34px;margin-top:-2px}.players.many div{position:relative;padding-right:15px}.players.many em{position:absolute;right:3px;top:50%;margin-top:-.62em;font-size:.5rem}.clock.fin:not(:has(em)){padding-left:14px}
+html.game .ask{position:relative}.back:not([hidden])+p{min-height:34px;margin-top:-2px}.clock.fin:not(:has(em)){padding-left:14px}
 #q{display:flex;flex-direction:column;gap:12px}
 .back{position:absolute!important;left:12px;top:12px;width:36px;height:36px;min-height:0;padding:8px;color:var(--ink);z-index:2}.back svg{display:block;width:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.game #app>.media{flex:1 1 0;min-height:84px;max-height:min(46dvh,340px);animation:none}
@@ -116,13 +116,13 @@ html.game #app>.media{flex:1 1 0;min-height:84px;max-height:min(46dvh,340px);ani
 .stage{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;min-width:0}.stage>i{flex:none!important;width:28px}.stage>span{font-size:.84rem}
 .stage>b{font-size:.76rem;font-weight:600;line-height:1.2;max-width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.stage.miss>b.who{color:var(--dim);font-weight:400}
 .steps>p{grid-column:1/-1;text-align:center;font-size:.88rem;color:var(--acc);font-weight:600;padding-top:4px}
-.players{display:flex;flex-direction:column;gap:6px;width:clamp(122px,34vw,190px)}.players.many{display:grid;grid-template-columns:1fr 1fr;align-content:start;width:clamp(178px,48vw,300px);gap:5px}.players div{display:flex;align-items:center;gap:5px;min-width:0;min-height:36px;padding:4px 11px;border-radius:13px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.07));box-shadow:inset 0 1px .5px rgba(255,255,255,.35),0 6px 14px rgba(15,0,7,.2)}.players.many div{padding:4px 17px 4px 8px;min-height:32px}
-.players span{flex:1;min-width:0;font-size:.88rem;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players b{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px}.players div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 5px;min-width:0;padding:6px 8px 5px;border-radius:15px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.07));box-shadow:inset 0 1px .5px rgba(255,255,255,.35),0 6px 14px rgba(15,0,7,.2)}
+.players span{flex:0 0 100%;min-width:0;text-align:center;font-size:.84rem;line-height:1.25;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players b{order:1;font-size:1.3rem;line-height:1.2;font-variant-numeric:tabular-nums}
 .shown{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 html.game .ask h1{font-size:1.55rem;margin-bottom:12px}html.game .judge{margin:12px 0 0}html.game .judge i{width:72px;height:72px}html.game .judge button{gap:5px}
 .hat{width:1.35em;height:1.35em;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vertical-align:-.3em;flex:none}.hat circle{stroke:none}
 button.joker{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:10px;font-weight:600;color:#fff;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0) 52%),linear-gradient(#a05cf0,#6a2bc4);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1.5px 1px rgba(40,0,90,.4),0 10px 26px rgba(120,50,220,.35)}
-.players em{font-size:.66rem;line-height:1;color:#c9a0ff}.players .turn em{color:#7a35d6}
+.players em{order:2;font-size:.66rem;line-height:1;color:#c9a0ff}.players .turn em{color:#7a35d6}
 .jk{text-align:center}.jk h1{margin:8px 0!important}.jk .main{margin-top:14px}.jk .link{margin-top:4px}.bighat{width:68px;height:68px;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:1.75rem;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0) 52%),linear-gradient(#a05cf0,#6a2bc4);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),0 12px 26px rgba(100,40,200,.45);animation:pop .5s var(--ease)}
 .jt{display:inline-flex;align-items:center;gap:8px;color:#d9bdff;font-weight:600}
 .dots{display:flex;justify-content:center;gap:5px}.dots i{flex:0 1 28px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.8rem;font-weight:600;background:var(--fill);color:var(--dim)}.dots .now{background:var(--acc);color:#2f1c00}.dots .hit{background:linear-gradient(#4be07a,#1fae4f)}.dots .miss{background:linear-gradient(#ff6a60,#e2302b)}.dots svg{width:100%;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
@@ -131,7 +131,7 @@ button.joker{display:flex;align-items:center;justify-content:center;gap:9px;marg
 /* Telefoon op zijn kant: twee kolommen */
 @media(orientation:landscape) and (max-height:560px){html.game main{max-width:940px}
 html.game #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:auto;column-gap:20px;align-content:center}html.game #app>*{grid-column:1}html.game #app>#q,html.game #app>.right{grid-column:2}html.game #app>#q{grid-row:1/span 6;align-self:center}
-html.game #app>.show{height:56dvh;max-height:none;min-height:0}html.game #app>.media{height:50dvh;grid-row:1/span 2}html.game #app>.info{grid-row:3/span 2}}
+html.game #app>.show{height:36dvh;max-height:none;min-height:0}html.game #app>.media{height:50dvh;grid-row:1/span 2}html.game #app>.info{grid-row:3/span 2}}
 /* Beurten en stappen */
 .players .turn{background:linear-gradient(#fff,#ffe6da);color:#4a0f26}.players .turn span{color:inherit;font-weight:600}
 .ask{text-align:center}.ask p{margin-bottom:4px}.ask h1{font-size:1.75rem;margin-bottom:16px}.ask input{text-align:center;font-size:1.15rem}
@@ -545,7 +545,7 @@ async function home(){
   gameScreen(false);fit();
   app.innerHTML=hero()+'<p class="mid dim">Afspeellijsten laden…</p>';
   const lists=(await pages('/me/playlists?limit=50')).filter(Boolean),o=store.get('opts',{});
-  const names=Array.isArray(o.names)&&o.names.length?o.names.map(n=>/^(Speler|Team) \d+$/.test(n)?'':n):['',''];
+  const names=Array.isArray(o.names)&&o.names.length?o.names.slice(0,4).map(n=>/^(Speler|Team) \d+$/.test(n)?'':n):['',''];
   const opt=(v,t,c)=>`<option value="${esc(v)}" ${String(v)===String(c)?'selected':''}>${esc(t)}</option>`;
   const g=saved(),pts=g&&(S={log:g.log,names:g.names,round:null},g.names.map((n,i)=>[n,total(i)]).sort((a,b)=>b[1]-a[1]));
   app.innerHTML=`${hero('idle')}<h1 class="mid">Grijsgedraaid</h1>${g?`<div class="card" id="saved"><h2>Verder met jullie spel?</h2><p class="dim">Ronde ${Math.ceil(g.i/g.names.length)}${g.log.at(-1).finale?', de laatste':g.mins?`, nog ${Math.floor(Math.max(0,g.left)/60000)}:${String(Math.floor(Math.max(0,g.left)/1000)%60).padStart(2,'0')} te gaan`:''}. ${esc(pts.slice(0,4).map(x=>x.join(' ')).join(', '))}${pts.length>4?' en meer':''}</p><button class="main wide" id="goon">Verder spelen</button><button class="link wide2" id="drop">Weggooien</button></div>`:''}
@@ -554,7 +554,7 @@ async function home(){
   <div class="r stack" id="genl"><span>Genres</span><div class="chips" role="group" aria-label="Genres"><button type="button" data-g="">Alles</button>${Object.entries(GENRES).map(([k,l])=>`<button type="button" data-g="${k}">${esc(l)}</button>`).join('')}</div></div>
   <div class="r stack"><span>Speeltijd</span><select id="mins" hidden>${[5,10,15,20,30,45,60,90,0].map(m=>opt(m,m,o.mins||20)).join('')}</select><div class="chips" role="group" aria-label="Speeltijd">${[5,10,15,20,30,45,60,90,0].map(m=>`<button type="button" data-m="${m}">${m?m+' min':'Onbeperkt'}</button>`).join('')}</div><p id="est" class="sub" aria-live="polite"></p></div>
   <div class="r stack"><span>Moeilijkheid</span><select id="level" hidden>${Object.entries(LEVELS).map(([k,l])=>opt(k,l.label,o.level||'normal')).join('')}</select><div class="chips" role="group" aria-label="Moeilijkheid">${Object.entries(LEVELS).map(([k,l])=>`<button type="button" data-l="${k}">${l.label}</button>`).join('')}</div></div></div>
-  <div class="card list"><div id="pl"><div class="r"><span>Teams</span><select id="count" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n=>opt(n,n,names.length)).join('')}</select><div class="step"><button type="button" data-d="-1" aria-label="Minder teams">−</button><b id="cnt" aria-live="polite"></b><button type="button" data-d="1" aria-label="Meer teams">+</button></div></div><div id="names"></div></div></div>
+  <div class="card list"><div id="pl"><div class="r"><span>Teams</span><select id="count" hidden>${[1,2,3,4].map(n=>opt(n,n,names.length)).join('')}</select><div class="step"><button type="button" data-d="-1" aria-label="Minder teams">−</button><b id="cnt" aria-live="polite"></b><button type="button" data-d="1" aria-label="Meer teams">+</button></div></div><div id="names"></div></div></div>
   <div class="card list"><label class="r" id="devl" hidden><span>Geluid via</span><select id="dev"><option value="browser">Dit apparaat</option></select></label>
   <div class="r"><button class="link" id="out" style="margin:0 auto">Uitloggen</button></div></div>
   <p class="foot">In de Spotify-app op je telefoon of tv staat de titel in beeld. Leg dat scherm dus even weg.</p>
@@ -564,7 +564,7 @@ async function home(){
   <p class="foot mid" id="hint" aria-live="polite"></p>
   <button class="main wide" id="go">Start spel</button>`;
   scrollTo(0,0);
-  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const c=$('#count');c.value=Math.min(10,Math.max(1,+c.value+ +b.dataset.d));c.dispatchEvent(new Event('change'))});
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const c=$('#count');c.value=Math.min(4,Math.max(1,+c.value+ +b.dataset.d));c.dispatchEvent(new Event('change'))});
   const conf=()=>{const L=LEVELS[$('#level').value],s=$('#secs').value,b=$('#start').value;return{secs:s==='auto'?L.secs:+s,start:b==='auto'?L.start:b}};
   on('#goon',()=>{if(g.device==='browser')player?.activateElement?.();resume(g)});on('#drop',()=>{forget();$('#saved').remove()});
   // Je kunt meerdere periodes en genres tegelijk kiezen; een genre dat daar niet bij bestond, valt weg.
@@ -593,7 +593,7 @@ async function home(){
     const n=+$('#count').value,solo=n===1;$('#decl').hidden=$('#genl').hidden=$('#list').value!=='random';paint();
     app.querySelectorAll('[data-name]').forEach((x,i)=>names[i]=x.value);
     if(app.querySelectorAll('[data-name]').length!==n)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<input data-name aria-label="Naam team ${i+1}" autocomplete="off" maxlength="30" autocapitalize="words" enterkeyhint="done" placeholder="Naam team ${i+1}" value="${esc(names[i]??'')}">`).join('');
-    $('#cnt').textContent=n;app.querySelector('[data-d="-1"]').disabled=n<2;app.querySelector('[data-d="1"]').disabled=n>9;
+    $('#cnt').textContent=n;app.querySelector('[data-d="-1"]').disabled=n<2;app.querySelector('[data-d="1"]').disabled=n>3;
     const c=conf(),q=Math.max(1,Math.round($('#mins').value*60/roundSecs(c.secs,solo?'solo':'group',n))),rd=$('#mins').value*60<roundSecs(c.secs,'group',n)*n*1.3?1:Math.max(2,Math.round(q/n));
     const long=c.secs?c.secs+' seconden per fragment':'helemaal afgespeeld';
     $('#est').textContent=+$('#mins').value?(solo?`Ongeveer ${q} ${q===1?'nummer':'nummers'}, ${long}`:rd===1?`1 ronde met ${n} nummers, ${long}`:`Ongeveer ${rd} rondes, samen ${rd*n} nummers, ${long}`):`Zonder klok, ${long}. Na elk nummer kunnen jullie stoppen.`;check()};
@@ -693,7 +693,7 @@ function newRound(){S.log.push(S.round);stage(roundName());clock();question()}
 function stage(title,joker){
   gameScreen(true);
   const f=S.round.finale,badge=joker?'':f?`<span class="clock fin">${S.round.dbl?'<em>×2</em>Slotronde':'Laatste ronde'}</span>`:!S.mins?'':`<span class="clock" id="clock" role="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="9.5" pathLength="1"/></svg><b></b></span>`;
-  app.innerHTML=`<div class="show"><div class="left"><div class="status"><span id="ttl">${title}</span>${badge}</div>${hero('small')}<div class="plate" id="turn" role="status" hidden></div></div><div class="players ${S.names.length>5?'many':''}" id="scores" aria-label="Stand"></div></div>
+  app.innerHTML=`<div class="players" id="scores" aria-label="Stand"></div><div class="show">${hero('small')}<div class="plate" id="turn" role="status" hidden></div></div><div class="status"><span id="ttl">${title}</span>${badge}</div>
   <div class="ctl" id="ctl"><span id="sec">${S.secs?'':'Heel nummer'}</span><button id="play" aria-label="Speel af"><svg class="ringy" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="39"/>${S.secs?'<circle id="ring" cx="42" cy="42" r="39" pathLength="1"/>':''}</svg><svg class="ic pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.200 5.300v13.400L19 12z"/></svg><svg class="ic st" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.500" y="6.500" width="11" height="11" rx="1.500"/></svg></button><button id="rep" aria-label="Opnieuw vanaf het begin" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.600 8.200A7.600 7.600 0 1 0 19.600 12M19.200 4v4.500h-4.500"/></svg></button></div>
   <label id="swl" hidden><span>Geluid via</span><select id="swd"></select></label><div id="q"></div>`;
   // Alleen als afspelen mislukt, kun je hier een ander apparaat kiezen.
