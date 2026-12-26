@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://thomasbakkeren.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-26.3">
+<meta name="version" content="2026-12-26.4">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -192,9 +192,12 @@ async function play(){
   if(id!==run){if(!wantPlay)await pause();return}
   playing(true);
   const bar=$('.bar i');
-  if(S.secs){timer=setTimeout(()=>stop().catch(e=>msg(e.message)),S.secs*1000);
+  if(!S.secs)unlock(r);
+  if(S.secs){timer=setTimeout(()=>{unlock(r);stop().catch(e=>msg(e.message))},S.secs*1000);
     if(bar){anim?.cancel();anim=bar.animate([{width:'0'},{width:'100%'}],{duration:S.secs*1000})}}
 }
+// Het antwoord mag pas in beeld als het fragment is afgelopen; bij een heel nummer zodra het speelt.
+function unlock(r){r.heard=true;const b=S.round===r&&$('#show,#f button');if(b)b.disabled=false}
 async function stop(){playing(false);run++;wantPlay=false;clearTimeout(timer);anim?.cancel();await pause()}
 async function pause(){
   if(S.device==='browser')return player?.pause();
@@ -518,7 +521,7 @@ function newRound(){
   <button class="main wide" id="play">Speel af</button>${S.secs?'<div class="bar"><i></i></div>':''}
   <label id="swl" hidden style="margin-top:14px"><span>Geluid via</span><select id="swd"></select></label><div id="q"></div>`;
   // Alleen als afspelen mislukt, kun je hier een ander apparaat kiezen.
-  on('#play',async()=>{try{await play()}catch(e){await offerDevices().catch(()=>{});throw e}});
+  on('#play',async()=>{const r=S.round;try{await play()}catch(e){unlock(r);await offerDevices().catch(()=>{});throw e}});
   $('#swd').onchange=async e=>{const v=e.target.value;await stop().catch(()=>{});S.device=v};
   scrollTo(0,0);question();
 }
@@ -531,9 +534,9 @@ function question(){
   if(!st)return reveal();
   q.innerHTML=`${solo?'':`<div class="players">${S.names.map((n,i)=>`<div class="${i===r.turn?'turn':''}"><span>${esc(n)}</span><b>${total(i)}</b></div>`).join('')}</div>`}
   <div class="card ask"><p class="dim">${solo?`Voor ${st.pts} ${st.pts===1?'punt':'punten'}`:`${esc(S.names[r.turn])} is aan de beurt, voor ${st.pts} ${st.pts===1?'punt':'punten'}`}</p><h1>${st.ask}</h1>
-  ${solo?`<form id="f"><input id="g" aria-label="${st.name}" autocomplete="off" enterkeyhint="done" ${r.step===3?'type="number" inputmode="numeric"':'autocapitalize="words"'}><button class="main wide" style="margin-top:12px">Controleer</button></form>`
+  ${solo?`<form id="f"><input id="g" aria-label="${st.name}" autocomplete="off" enterkeyhint="done" ${r.step===3?'type="number" inputmode="numeric"':'autocapitalize="words"'}><button class="main wide" style="margin-top:12px" ${r.heard?'':'disabled'}>Controleer</button></form>`
   :r.open?`<p class="shown">${esc(st.get(t))}</p><div class="row judge"><button class="no" id="no"><i>${CROSS}</i>Fout</button><button class="yes" id="yes"><i>${CHECK}</i>Goed</button></div>`
-  :'<button class="main wide" id="show">Toon het antwoord</button>'}</div>
+  :`<button class="main wide" id="show" ${r.heard?'':'disabled'}>Toon het antwoord</button>`}</div>
   <div class="card list">${STEPS.map((x,i)=>{const done=i<r.step,w=r.won[i];return`<div class="r stage ${done?(w===null?'miss':'hit'):i===r.step?'now':''}"><i>${done?(w===null?CROSS:CHECK):i+1}</i><span>${x.name}</span>${done?`<div><b>${esc(x.get(t))}</b><small>${w===null?'Fout':solo?`+${x.pts}`:`${esc(S.names[w])} +${x.pts}`}</small></div>`:''}</div>`}).join('')}</div>
   ${r.undo.length?'<div class="mid"><button class="link" id="undo">Vorige antwoord terugdraaien</button></div>':''}`;
   const answer=ok=>{
