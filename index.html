@@ -69,10 +69,11 @@ async function api(path,method='GET',body,tries=2){
 }
 
 /* ---------- Afspelen ---------- */
-let player,browserDevice,timer,anim;
+let player,browserDevice,timer,anim,run=0,wantPlay=false;
+const readyCbs=[],sleep=ms=>new Promise(f=>setTimeout(f,ms));
 window.onSpotifyWebPlaybackSDKReady=()=>{
   player=new Spotify.Player({name:'Muziekquiz',getOAuthToken:cb=>token().then(cb).catch(e=>msg(e.message)),volume:.8});
-  player.addListener('ready',({device_id})=>{browserDevice=device_id});
+  player.addListener('ready',({device_id})=>{browserDevice=device_id;readyCbs.splice(0).forEach(f=>f())});
   player.addListener('not_ready',()=>{browserDevice=null});
   player.addListener('account_error',()=>msg('Afspelen lukt alleen met Spotify Premium.'));
   player.addListener('initialization_error',()=>msg('Afspelen lukt niet in deze browser. Kies bij "Geluid via" een ander apparaat.'));
@@ -80,24 +81,46 @@ window.onSpotifyWebPlaybackSDKReady=()=>{
   player.connect();
 };
 const loadSdk=()=>{const s=document.createElement('script');s.src='https://sdk.scdn.co/spotify-player.js';document.head.append(s)};
-const dev=()=>{const d=S.device==='browser'?browserDevice:S.device;if(!d)throw Error('De speler is nog niet klaar. Wacht een paar tellen en probeer het opnieuw.');return d};
+// Meldt de speler in deze browser (opnieuw) aan bij Spotify en wacht tot hij klaar is.
+async function reconnect(){
+  browserDevice=null;
+  const ready=new Promise((ok,no)=>{readyCbs.push(ok);setTimeout(()=>no(Error('De speler krijgt geen verbinding met Spotify. Controleer je internet, of tik op Ander apparaat.')),10000)});
+  ready.catch(()=>{});
+  if(player){player.disconnect();player.connect()}
+  await ready;
+}
+async function startTrack(body,id){
+  for(let n=0;id===run;n++){
+    try{
+      if(S.device==='browser'&&(!browserDevice||n===2))await reconnect();
+      if(id!==run)return;
+      return await api('/me/player/play?device_id='+encodeURIComponent(S.device==='browser'?browserDevice:S.device),'PUT',body);
+    }catch(e){
+      if(e.status!==404)throw e;
+      if(n===4)throw Error(S.device==='browser'?'Spotify kan de speler op dit apparaat niet vinden. Tik nog eens op Speel af, of kies Ander apparaat.':'Spotify kan het gekozen apparaat niet vinden. Open Spotify daar, speel kort iets af en tik op Ander apparaat.');
+      await sleep(1000);
+    }
+  }
+}
 async function play(){
-  clearTimeout(timer);
+  clearTimeout(timer);const id=++run;wantPlay=true;
   if(S.device==='browser')player?.activateElement?.();
-  const t=cur(),r=S.round;
+  const t=cur(),r=S.round,b=$('#play'),label=b?.textContent;
   r.pos??=S.start==='begin'?0:Math.floor(t.ms*(.2+Math.random()*.4));
-  await api('/me/player/play?device_id='+encodeURIComponent(dev()),'PUT',{uris:[t.uri],position_ms:r.pos});
-  if(S.round!==r)return stop();
+  const slow=setTimeout(()=>{if(b)b.textContent='Verbinden…'},1000);
+  try{await startTrack({uris:[t.uri],position_ms:r.pos},id)}finally{clearTimeout(slow);if(b)b.textContent=label}
+  if(id!==run){if(!wantPlay)await pause();return}
   const bar=$('.bar i');
   if(S.secs){timer=setTimeout(()=>stop().catch(e=>msg(e.message)),S.secs*1000);
     if(bar){anim?.cancel();anim=bar.animate([{width:'0'},{width:'100%'}],{duration:S.secs*1000})}}
 }
-async function stop(){
-  clearTimeout(timer);anim?.cancel();
+async function stop(){run++;wantPlay=false;clearTimeout(timer);anim?.cancel();await pause()}
+async function pause(){
   if(S.device==='browser')return player?.pause();
   // 403 betekent dat er al niets meer speelde.
   try{await api('/me/player/pause?device_id='+encodeURIComponent(S.device),'PUT')}catch(e){if(e.status!==403&&e.status!==404)throw e}
 }
+const otherDevices=async()=>(await api('/me/player/devices')).devices.filter(x=>x.id&&!x.is_restricted&&x.id!==browserDevice);
 
 /* ---------- Gegevens ---------- */
 const clean=t=>t.replace(/\s+-\s+.*$/,'').replace(/\s*[\(\[](feat|ft|with|met|remaster|live|\d{4}|radio|single|from|van)\b.*?[\)\]]/gi,'').trim()||t;
@@ -241,7 +264,7 @@ async function home(){
     const c=conf(),q=Math.max(1,Math.round($('#mins').value*60/roundSecs(c.secs,$('#mode').value,n)));
     $('#est').textContent=`Dat zijn ongeveer ${q} nummers, met ${c.secs?'fragmenten van '+c.secs+' seconden':'hele nummers'}. De klok bepaalt wanneer het spel stopt.`};
   app.querySelectorAll('select').forEach(x=>x.addEventListener('change',sync));sync();
-  on('#ref',async()=>{const d=(await api('/me/player/devices')).devices.filter(x=>x.id&&!x.is_restricted&&x.id!==browserDevice);
+  on('#ref',async()=>{const d=await otherDevices();
     $('#dev').innerHTML='<option value="browser">Deze browser</option>'+d.map(x=>opt(x.id,x.name)).join('');if(!d.length)msg('Geen andere apparaten gevonden. Open Spotify op het apparaat, speel kort iets af en zoek opnieuw.')});
   on('#imp',()=>{let a;try{a=JSON.parse($('#bq').value)}catch{}
     if(!Array.isArray(a)||!a.length||!a.every(x=>x?.titel&&x.artiest&&x.vraag&&x.antwoord))throw Error('Deze tekst klopt niet. Elke vraag heeft een titel, artiest, vraag en antwoord nodig.');
@@ -278,10 +301,14 @@ const timeUp=()=>S.last||left()<(Date.now()-S.began)/S.i/2;
 function newRound(){
   const t=cur(),solo=S.mode==='solo',m=Math.max(1,Math.round(left()/60000));
   app.innerHTML=`<p class="dim">Nummer ${S.i}, nog ongeveer ${m} ${m===1?'minuut':'minuten'}</p><h1>Welk nummer is dit?</h1>${S.note&&S.i===1?`<p class="dim">${S.note}</p>`:''}
-  <div class="card"><div class="row"><button class="main" id="play">Speel af</button><button id="stop">Stop</button></div>${S.secs?'<div class="bar"><i></i></div>':''}
+  <div class="card"><div class="row"><button class="main" id="play">Speel af</button><button id="stop">Stop</button><button id="sw">Ander apparaat</button></div><label id="swl" hidden style="margin-top:14px"><span>Geluid via</span><select id="swd"></select></label>${S.secs?'<div class="bar"><i></i></div>':''}
   ${solo?`<div style="margin-top:16px"><label><span>Titel</span><input id="gt" autocomplete="off"></label><label><span>Artiest</span><input id="ga" autocomplete="off"></label><label><span>Jaartal</span><input id="gy" type="number" inputmode="numeric"></label></div>`:'<p style="margin-top:16px">Schrijf titel, artiest en jaartal op.</p>'}
   <button class="main" id="next">Naar de bonusvraag</button></div>`;
   on('#play',play);on('#stop',stop);
+  on('#sw',async()=>{const d=await otherDevices();
+    $('#swd').innerHTML=[{id:'browser',name:'Dit apparaat'},...d].map(x=>`<option value="${esc(x.id)}" ${x.id===S.device?'selected':''}>${esc(x.name)}</option>`).join('');$('#swl').hidden=false;
+    if(!d.length)msg('Geen andere apparaten gevonden. Open Spotify op het apparaat, speel kort iets af en tik nog eens op Ander apparaat.')});
+  $('#swd').onchange=async e=>{const v=e.target.value;await stop().catch(()=>{});S.device=v};
   on('#next',()=>{if(solo){const e=S.round.e.Jij,g=$('#gt').value,a=$('#ga').value;e.title=similar(g,t.title);e.artist=t.artists.some(x=>similar(a,x));e.year=+$('#gy').value||null;e.said=[g,a].filter(Boolean).join(', ')}bonusScreen()});
 }
 function bonusScreen(){
