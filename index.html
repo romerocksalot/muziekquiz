@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://thomasbakkeren.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-26.14">
+<meta name="version" content="2026-12-26.15">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -596,8 +596,7 @@ async function home(){
     try{
       const random=v.list==='random',all=random?[]:await tracks(v.list);
       if(!random&&!all.length)throw Error('In deze lijst staan geen nummers die ik kan gebruiken.');
-      S={mode:entered.length===1?'solo':'group',names:entered,device,...c,level:v.level,decades,genres,queue:random?null:freshFirst(shuffle(byLevel(all,v.level))),rank:entered.map((_,i)=>i),jokers:new Set(),usedArtists:new Set(recent().slice(-60).map(k=>k.split('|')[1]).flatMap(a=>BYNORM.get(a)||[])),usedKeys:new Set(),i:0,log:[],mins:+v.mins,
-        note:!random&&v.level!=='normal'&&!hasPop(all)?'Spotify geeft geen bekendheid door voor deze lijst. De moeilijkheid bepaalt nu alleen het fragment.':''};
+      S={mode:entered.length===1?'solo':'group',names:entered,device,...c,level:v.level,decades,genres,queue:random?null:freshFirst(shuffle(byLevel(all,v.level))),rank:entered.map((_,i)=>i),jokers:new Set(),usedArtists:new Set(recent().slice(-60).map(k=>k.split('|')[1]).flatMap(a=>BYNORM.get(a)||[])),usedKeys:new Set(),i:0,log:[],mins:+v.mins};
       S.began=Date.now();await nextRound();
     }finally{const b=$('#go');if(b)b.textContent='Start spel'}
   });
@@ -607,8 +606,8 @@ async function home(){
 // Na elke stap wordt het spel op dit apparaat bewaard, zodat je verder kunt als de app is afgesloten.
 function save(){
   if(!S.round||S.over||!S.log?.length)return;
-  const{names,mode,device,secs,start,level,decades,genres,mins,note,i,last,wantFinale,rank}=S;
-  try{store.set('game',JSON.parse(JSON.stringify({v:1,at:Date.now(),left:S.mins?left():0,names,mode,device,secs,start,level,decades,genres,mins,note,i,last,wantFinale,rank,log:S.log,
+  const{names,mode,device,secs,start,level,decades,genres,mins,i,last,wantFinale,rank}=S;
+  try{store.set('game',JSON.parse(JSON.stringify({v:1,at:Date.now(),left:S.mins?left():0,names,mode,device,secs,start,level,decades,genres,mins,i,last,wantFinale,rank,log:S.log,
     queue:S.queue&&[...(S.pending?[S.pending]:[]),...S.queue].slice(0,400),jokers:[...S.jokers],usedArtists:[...S.usedArtists],usedKeys:[...S.usedKeys]},(k,v)=>['media','now','sub'].includes(k)?undefined:v)))}catch{}
 }
 const forget=()=>store.set('game',null);
@@ -673,7 +672,7 @@ function newRound(){S.log.push(S.round);stage(`Nummer ${S.i}`);clock();question(
 // Het speelscherm: grammofoon, statusregel, afspeelknop en daaronder de vraag.
 function stage(title,joker){
   gameScreen(true);
-  app.innerHTML=`${hero('small')}<div class="plate" id="turn" role="status" hidden></div><div class="status"><button class="back" id="undo" aria-label="Vorige antwoord terugdraaien" hidden><svg viewBox="0 0 24 24"><path d="M8.5 5 4 9.5 8.5 14M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg></button><span id="ttl">${title}</span>${joker?'':S.round.finale?'<span class="clock fin"><em>×2</em>Slotronde '+S.round.finale+'/'+S.names.length+'</span>':!S.mins?'':`<span class="clock" id="clock" role="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="9.5" pathLength="1"/></svg><b></b></span>`}</div>${!joker&&S.note&&S.i===1?`<p class="dim mid">${S.note}</p>`:''}
+  app.innerHTML=`${hero('small')}<div class="plate" id="turn" role="status" hidden></div><div class="status"><button class="back" id="undo" aria-label="Vorige antwoord terugdraaien" hidden><svg viewBox="0 0 24 24"><path d="M8.5 5 4 9.5 8.5 14M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg></button><span id="ttl">${title}</span>${joker?'':S.round.finale?'<span class="clock fin"><em>×2</em>Slotronde '+S.round.finale+'/'+S.names.length+'</span>':!S.mins?'':`<span class="clock" id="clock" role="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="9.5" pathLength="1"/></svg><b></b></span>`}</div>
   <button class="main wide" id="play">Speel af</button>${S.secs?'<div class="bar"><i></i></div>':''}
   <label id="swl" hidden style="margin-top:14px"><span>Geluid via</span><select id="swd"></select></label><div id="q"></div>`;
   // Alleen als afspelen mislukt, kun je hier een ander apparaat kiezen.
