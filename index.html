@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://thomasbakkeren.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-26.8">
+<meta name="version" content="2026-12-26.9">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -498,7 +498,7 @@ async function home(){
   <div class="r stack"><span>Moeilijkheid</span><select id="level" hidden>${Object.entries(LEVELS).map(([k,l])=>opt(k,l.label,o.level||'normal')).join('')}</select><div class="chips" role="group" aria-label="Moeilijkheid">${Object.entries(LEVELS).map(([k,l])=>`<button type="button" data-l="${k}">${l.label}</button>`).join('')}</div></div></div>
   <div class="card list"><div id="pl"><div class="r"><span>Teams</span><select id="count" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n=>opt(n,n,names.length)).join('')}</select><div class="step"><button type="button" data-d="-1" aria-label="Minder teams">−</button><b id="cnt" aria-live="polite"></b><button type="button" data-d="1" aria-label="Meer teams">+</button></div></div><div id="names"></div></div></div>
   <div class="card list"><label class="r"><span>Geluid via</span><select id="dev"><option value="browser">Dit apparaat</option></select></label>
-  <div class="r"><button class="link" id="ref" style="margin-left:-8px">Zoek apparaten</button><button class="link" id="out" style="margin:0 10px 0 auto">Uitloggen</button></div></div>
+  <div class="r"><button class="link" id="ref" style="margin-left:-8px">Zoek apparaten</button><button class="link" id="out" style="margin:0 10px 0 auto">Uitloggen</button></div><p id="devmsg" class="sub" style="padding:0 18px 14px;margin:0" role="status" hidden></p></div>
   <p class="foot">In de Spotify-app op je telefoon of tv staat de titel in beeld. Leg dat scherm dus even weg.</p>
   <details class="card list"><summary>Fragment aanpassen</summary>
   <label class="r"><span>Lengte</span><select id="secs">${[['auto','Past bij moeilijkheid'],[5,'5 seconden'],[10,'10 seconden'],[20,'20 seconden'],[30,'30 seconden'],[0,'Heel nummer']].map(x=>opt(...x,o.secs2??'auto')).join('')}</select></label>
@@ -539,8 +539,17 @@ async function home(){
     $('#est').textContent=`Ongeveer ${q} ${q===1?'nummer':'nummers'}, ${c.secs?c.secs+' seconden per fragment':'helemaal afgespeeld'}`;check()};
   $('#names').oninput=()=>check();
   app.querySelectorAll('select').forEach(x=>x.addEventListener('change',sync));sync();
-  on('#ref',async()=>{const d=await otherDevices();
-    $('#dev').innerHTML='<option value="browser">Dit apparaat</option>'+d.map(x=>opt(x.id,x.name)).join('');if(!d.length)msg('Geen andere apparaten gevonden. Open Spotify op het apparaat, speel kort iets af en zoek opnieuw.')});
+  // De uitkomst staat pal onder de knop; bovenaan de pagina zou je hem missen.
+  on('#ref',async()=>{
+    const b=$('#ref'),say=t=>{const m=$('#devmsg');if(m){m.textContent=t;m.hidden=false}};b.textContent='Zoeken…';
+    try{
+      const all=(await api('/me/player/devices')).devices.filter(x=>!x.id||x.id!==browserDevice),d=all.filter(x=>x.id&&!x.is_restricted),no=all.filter(x=>x.is_restricted).map(x=>x.name);
+      if(!$('#dev'))return;
+      $('#dev').innerHTML='<option value="browser">Dit apparaat</option>'+d.map(x=>opt(x.id,x.name)).join('');
+      say((d.length?`Gevonden: ${d.map(x=>x.name).join(', ')}. Kies hierboven bij Geluid via.`:'Geen apparaten gevonden die deze app kan bedienen.')
+        +(no.length?` ${no.join(', ')} mag deze app van Spotify niet bedienen.`:'')
+        +' Sonos werkt hier niet rechtstreeks: laat Dit apparaat staan en kies je Sonos via AirPlay in het bedieningspaneel.');
+    }catch(e){say(e.message)}finally{if(b.isConnected)b.textContent='Zoek apparaten'}});
   on('#out',()=>{store.set('token',null);player?.disconnect();setup()});
   on('#go',async()=>{
     const v=Object.fromEntries(['list','level','mins'].map(k=>[k,$('#'+k).value]));
