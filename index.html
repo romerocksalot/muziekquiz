@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muziekquiz"><meta name="theme-color" content="#8f173b">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://thomasbakkeren.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-26.1">
-<title>Muziekquiz</title>
+<meta name="version" content="2026-12-26.2">
+<title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -40,6 +40,8 @@ button.link{background:none;box-shadow:none;color:var(--acc);padding:11px 8px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row>.grow{flex:1 1 140px;padding:11px 8px;white-space:nowrap;font-size:.97rem}
 .grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.grid button{border-radius:16px}
 code{background:var(--fill);padding:3px 8px;border-radius:7px;word-break:break-all;font-size:.88em}li{margin-bottom:8px}ol{padding-left:22px}
+.sub{margin:11px 0 0;font-size:.86rem;color:var(--dim)}
+.r select:focus-visible,.r input:focus-visible{outline:none;background-color:rgba(255,255,255,.08)}
 /* Gegroepeerde lijst, zoals in Instellingen */
 .list{padding:0;overflow:hidden}
 .r{display:flex;align-items:center;gap:12px;min-height:54px;margin:0;padding:5px 8px 5px 18px;position:relative}
@@ -152,7 +154,7 @@ async function api(path,method='GET',body,tries=2){
 let player,browserDevice,timer,anim,run=0,wantPlay=false;
 const readyCbs=[],sleep=ms=>new Promise(f=>setTimeout(f,ms));
 window.onSpotifyWebPlaybackSDKReady=()=>{
-  player=new Spotify.Player({name:'Muziekquiz',getOAuthToken:cb=>token().then(cb).catch(e=>msg(e.message)),volume:.8});
+  player=new Spotify.Player({name:'Grijsgedraaid',getOAuthToken:cb=>token().then(cb).catch(e=>msg(e.message)),volume:.8});
   player.addListener('ready',({device_id})=>{browserDevice=device_id;readyCbs.splice(0).forEach(f=>f())});
   player.addListener('not_ready',()=>{browserDevice=null});
   player.addListener('account_error',()=>msg('Afspelen lukt alleen met Spotify Premium.'));
@@ -325,7 +327,7 @@ function byLevel(list,level){
 async function randomTrack(){
   let spare,err;
   for(let n=0;n<8;n++){
-    const decs=S.decade?[S.decade]:Object.keys(ARTISTS).filter(d=>artistsFor(d,S.genres).length),d=decs[Math.floor(Math.random()*decs.length)];
+    const decs=(S.decades.length?S.decades:Object.keys(ARTISTS)).filter(d=>artistsFor(d,S.genres).length),d=decs[Math.floor(Math.random()*decs.length)];
     const pool=artistsFor(d,S.genres);let names=pool.filter(a=>!S.usedArtists.has(a));
     if(!names.length){pool.forEach(a=>S.usedArtists.delete(a));names=pool}
     const a=names[Math.floor(Math.random()*names.length)];S.usedArtists.add(a);
@@ -338,7 +340,7 @@ async function randomTrack(){
     S.all.push(...l);
     const t=(S.level==='easy'?l.slice(0,3):l)[Math.floor(Math.random()*Math.min(l.length,S.level==='easy'?3:l.length))];
     await findYear(t);
-    if(S.decade&&t.year&&!inPeriod(t.year,S.decade)){spare??=t;continue}
+    if(S.decades.length&&t.year&&!S.decades.some(p=>inPeriod(t.year,p))){spare??=t;continue}
     spare=t;break;
   }
   if(!spare)throw err||Error('Ik kon geen nummer vinden. Probeer het nog eens.');
@@ -426,7 +428,7 @@ const roundPts=(r,p)=>r.won.reduce((s,w,i)=>s+(w===p?STEPS[i].pts:0),allBy(r)&&r
 const total=p=>S.log.reduce((s,r)=>s+roundPts(r,p),0);
 
 function setup(){
-  playing(false);app.innerHTML=`${hero('idle')}<h1 class="mid">Muziekquiz</h1><p class="dim mid">Raad titel, artiest en jaartal van nummers uit je afspeellijsten, of laat je verrassen.</p>
+  playing(false);app.innerHTML=`${hero('idle')}<h1 class="mid">Grijsgedraaid</h1><p class="dim mid">Raad titel, artiest en jaartal van nummers uit je afspeellijsten, of laat je verrassen.</p>
   <div class="card"><h2>Eenmalig koppelen met Spotify</h2><ol>
   <li>Ga naar <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, log in en maak een app aan.</li>
   <li>Vul bij Redirect URI precies dit in:<br><code>${esc(REDIRECT)}</code></li>
@@ -441,11 +443,11 @@ async function home(){
   const lists=(await pages('/me/playlists?limit=50')).filter(Boolean),o=store.get('opts',{});
   const names=Array.isArray(o.names)&&o.names.length?o.names.map(n=>/^(Speler|Team) \d+$/.test(n)?'':n):['',''];
   const opt=(v,t,c)=>`<option value="${esc(v)}" ${String(v)===String(c)?'selected':''}>${esc(t)}</option>`;
-  app.innerHTML=`${hero('idle')}<h1 class="mid">Muziekquiz</h1><p id="est" class="dim mid"></p>
+  app.innerHTML=`${hero('idle')}<h1 class="mid">Grijsgedraaid</h1>
   <div class="card list"><label class="r"><span>Muziek uit</span><select id="list">${opt('random','Verrassing, zonder afspeellijst',o.list)}<optgroup label="Jouw afspeellijsten">${lists.map(l=>opt(l.id,l.name,o.list)).join('')}</optgroup></select></label>
-  <label class="r" id="decl"><span>Periode</span><select id="decade">${opt('','Alle jaren',o.decade)+Object.keys(ARTISTS).map(d=>opt(d,d==='1950'?'Voor 1960':d<2000?`Jaren ${d%100}`:`${d} tot ${+d+9}`,o.decade)).join('')}</select></label>
+  <div class="r stack" id="decl"><span>Periode</span><div class="chips" role="group" aria-label="Periode"><button type="button" data-p="">Alles</button>${Object.keys(ARTISTS).map(d=>`<button type="button" data-p="${d}">${d==='1950'?'Voor 1960':'Jaren '+d.slice(2)}</button>`).join('')}</div></div>
   <div class="r stack" id="genl"><span>Genres</span><div class="chips" role="group" aria-label="Genres"><button type="button" data-g="">Alles</button>${Object.entries(GENRES).map(([k,l])=>`<button type="button" data-g="${k}">${esc(l)}</button>`).join('')}</div></div>
-  <label class="r"><span>Speeltijd</span><select id="mins">${[5,10,15,20,30,45,60,90].map(m=>opt(m,m+' minuten',o.mins||20)).join('')}</select></label>
+  <div class="r stack"><span>Speeltijd</span><select id="mins" hidden>${[5,10,15,20,30,45,60,90].map(m=>opt(m,m,o.mins||20)).join('')}</select><div class="chips" role="group" aria-label="Speeltijd">${[5,10,15,20,30,45,60,90].map(m=>`<button type="button" data-m="${m}">${m} min</button>`).join('')}</div><p id="est" class="sub" aria-live="polite"></p></div>
   <div class="r stack"><span>Moeilijkheid</span><select id="level">${Object.entries(LEVELS).map(([k,l])=>opt(k,l.label,o.level||'normal')).join('')}</select></div></div>
   <div class="card list"><div id="pl"><div class="r"><span>Spelers of teams</span><select id="count" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n=>opt(n,n,names.length)).join('')}</select><div class="step"><button type="button" data-d="-1" aria-label="Minder spelers">−</button><b id="cnt" aria-live="polite"></b><button type="button" data-d="1" aria-label="Meer spelers">+</button></div></div><div id="names"></div></div></div>
   <p class="foot mid" id="hint" aria-live="polite"></p>
@@ -460,12 +462,17 @@ async function home(){
   scrollTo(0,0);segment('level');
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const c=$('#count');c.value=Math.min(10,Math.max(1,+c.value+ +b.dataset.d));c.dispatchEvent(new Event('change'))});
   const conf=()=>{const L=LEVELS[$('#level').value],s=$('#secs').value,b=$('#start').value;return{secs:s==='auto'?L.secs:+s,start:b==='auto'?L.start:b}};
-  // Meerdere genres tegelijk mag; een genre dat in de gekozen periode niet bestond, valt weg.
-  let genres=(o.genres||[]).filter(g=>GENRES[g]);
-  const paintGenres=()=>{
-    const d=$('#decade').value,has=g=>!d||!!ARTISTS[d][g];genres=genres.filter(has);
-    app.querySelectorAll('[data-g]').forEach(b=>{const g=b.dataset.g;b.disabled=!!g&&!has(g);b.setAttribute('aria-pressed',g?genres.includes(g):!genres.length)})};
-  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g;genres=!g?[]:genres.includes(g)?genres.filter(x=>x!==g):[...genres,g];paintGenres()});
+  // Je kunt meerdere periodes en genres tegelijk kiezen; een genre dat daar niet bij bestond, valt weg.
+  let genres=(o.genres||[]).filter(g=>GENRES[g]),decades=(o.decades||[]).filter(d=>ARTISTS[d]);
+  const paint=()=>{
+    const has=g=>!decades.length||decades.some(d=>ARTISTS[d][g]);genres=genres.filter(has);
+    app.querySelectorAll('[data-g]').forEach(b=>{const g=b.dataset.g;b.disabled=!!g&&!has(g);b.setAttribute('aria-pressed',g?genres.includes(g):!genres.length)});
+    app.querySelectorAll('[data-p]').forEach(b=>{const p=b.dataset.p;b.setAttribute('aria-pressed',p?decades.includes(p):!decades.length)});
+    app.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===$('#mins').value))};
+  const toggle=(l,v)=>!v?[]:l.includes(v)?l.filter(x=>x!==v):[...l,v];
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{genres=toggle(genres,b.dataset.g);paint()});
+  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{decades=toggle(decades,b.dataset.p);paint()});
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{$('#mins').value=b.dataset.m;$('#mins').dispatchEvent(new Event('change'))});
   // Starten kan pas als elke speler een eigen naam heeft.
   const nameOf=x=>x.value.trim().replace(/\s+/g,' ');
   const check=()=>{
@@ -475,7 +482,7 @@ async function home(){
     $('#hint').textContent=dup.includes(true)?`De naam ${nameOf(f[dup.indexOf(true)])} komt vaker voor. Geef iedereen een eigen naam.`:!ok?(v.length>1?'Vul alle namen in om te starten.':'Vul je naam in om te starten.'):v.length===1?'Je speelt alleen. Je typt je antwoorden en de quiz kijkt ze na.':'Goed? Dan mag je door. Fout? Dan gaat de volgende vraag naar de volgende speler.';
     return ok};
   const sync=()=>{
-    const n=+$('#count').value,solo=n===1;$('#decl').hidden=$('#genl').hidden=$('#list').value!=='random';paintGenres();
+    const n=+$('#count').value,solo=n===1;$('#decl').hidden=$('#genl').hidden=$('#list').value!=='random';paint();
     app.querySelectorAll('[data-name]').forEach((x,i)=>names[i]=x.value);
     if(app.querySelectorAll('[data-name]').length!==n)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<label class="r"><span>Naam ${i+1}</span><input data-name autocomplete="off" maxlength="30" autocapitalize="words" enterkeyhint="done" placeholder="Vul een naam in" value="${esc(names[i]??'')}"></label>`).join('');
     $('#cnt').textContent=n;app.querySelector('[data-d="-1"]').disabled=n<2;app.querySelector('[data-d="1"]').disabled=n>9;
@@ -487,17 +494,17 @@ async function home(){
     $('#dev').innerHTML='<option value="browser">Dit apparaat</option>'+d.map(x=>opt(x.id,x.name)).join('');if(!d.length)msg('Geen andere apparaten gevonden. Open Spotify op het apparaat, speel kort iets af en zoek opnieuw.')});
   on('#out',()=>{store.set('token',null);player?.disconnect();setup()});
   on('#go',async()=>{
-    const v=Object.fromEntries(['list','decade','level','mins'].map(k=>[k,$('#'+k).value]));
+    const v=Object.fromEntries(['list','level','mins'].map(k=>[k,$('#'+k).value]));
     if(!check())return;
     const entered=[...app.querySelectorAll('[data-name]')].map(nameOf);
-    store.set('opts',{...v,genres,secs2:$('#secs').value,start2:$('#start').value,names:entered});
+    store.set('opts',{...v,genres,decades,secs2:$('#secs').value,start2:$('#start').value,names:entered});
     const device=$('#dev').value,c=conf();
     if(device==='browser')player?.activateElement?.();
     $('#go').textContent='Nummers zoeken…';
     try{
       const random=v.list==='random',all=random?[]:await tracks(v.list);
       if(!random&&!all.length)throw Error('In deze lijst staan geen nummers die ik kan gebruiken.');
-      S={mode:entered.length===1?'solo':'group',names:entered,device,...c,level:v.level,decade:v.decade,genres,all,queue:random?null:shuffle(byLevel(all,v.level)),usedArtists:new Set(),usedKeys:new Set(),i:0,log:[],mins:+v.mins,
+      S={mode:entered.length===1?'solo':'group',names:entered,device,...c,level:v.level,decades,genres,all,queue:random?null:shuffle(byLevel(all,v.level)),usedArtists:new Set(),usedKeys:new Set(),i:0,log:[],mins:+v.mins,
         note:!random&&v.level!=='normal'&&!hasPop(all)?'Spotify geeft geen bekendheid door voor deze lijst. De moeilijkheid bepaalt nu alleen het fragment.':''};
       S.began=Date.now();await nextRound();
     }finally{const b=$('#go');if(b)b.textContent='Start de quiz'}
