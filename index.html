@@ -1,34 +1,84 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muziekquiz"><meta name="theme-color" content="#2a0a18">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muziekquiz"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://thomasbakkeren.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
 <title>Muziekquiz</title>
 <style>
-:root{--bg:#2a0a18;--card:#3d1226;--line:#7a3552;--ink:#fbf1ea;--dim:#dfb6c5;--acc:#ffc145;--ok:#5ed6a0;--bad:#ff8c7a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
-main{max-width:720px;margin:auto;padding:calc(24px + env(safe-area-inset-top)) 16px calc(60px + env(safe-area-inset-bottom))}[hidden]{display:none!important}
-h1{font-size:2rem;line-height:1.15;margin:0 0 8px}h2{font-size:1.2rem;margin:0 0 12px}
-p{margin:0 0 12px}.dim{color:var(--dim)}small{color:var(--dim)}a{color:var(--acc)}
-.card{background:var(--card);border-radius:14px;padding:18px;margin:16px 0}
-label{display:block;margin:0 0 14px}label>span{display:block;margin-bottom:4px}
+:root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;min-height:100dvh;color:var(--ink);font:400 17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 60% at 50% 0,#a11a43 0,#5d1030 42%,transparent 100%),var(--bg)}
+main{max-width:620px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{font-size:2.1rem;font-weight:700;letter-spacing:-.022em;line-height:1.12;margin:0 0 8px;text-wrap:balance}
+h2{font-size:1.18rem;font-weight:600;letter-spacing:-.012em;margin:0 0 10px}
+p{margin:0 0 12px}.dim,small{color:var(--dim)}small{font-size:.82rem;line-height:1.4;display:inline-block}a{color:var(--acc)}
+.mid{text-align:center}.foot{padding:0 16px;font-size:.84rem;color:var(--dim)}
+.card{background:var(--card);border-radius:22px;padding:18px;margin:16px 0;box-shadow:inset 0 .5px 0 rgba(255,255,255,.14)}
+#app>*{animation:rise .55s var(--ease) both}#app>:nth-child(2){animation-delay:.04s}#app>:nth-child(3){animation-delay:.08s}#app>:nth-child(n+4){animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+label{display:block;margin:0 0 14px}label>span{display:block;margin-bottom:6px}
 input,select,textarea,button{font:inherit;color:inherit}
-input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:46px}
-button{background:transparent;border:1px solid var(--line);border-radius:9px;padding:10px 16px;min-height:46px;cursor:pointer}
-button.main{background:var(--acc);border-color:var(--acc);color:#241a00;font-weight:700}
-button.on{background:var(--ok);border-color:var(--ok);color:#06301e;font-weight:600}
-button:disabled{opacity:.5;cursor:default}
+input,select,textarea{width:100%;background:var(--fill);border:0;border-radius:12px;padding:11px 14px;min-height:46px;appearance:none;-webkit-appearance:none}
+input::placeholder{color:var(--dim)}option,optgroup{background:#3a1022;color:#fff8f5}
+select{padding-right:34px;text-overflow:ellipsis;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' fill='none' stroke='%23ffe8f0' stroke-opacity='.6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 5.5 5 2l3.5 3.5M1.5 10.5 5 14l3.5-3.5'/%3E%3C/svg%3E") no-repeat right 13px center}
+button{background:var(--fill);border:0;border-radius:99px;padding:11px 20px;min-height:46px;font-weight:500;cursor:pointer;transition:transform .3s var(--ease),background .25s,color .25s,opacity .25s}
+button:active{transform:scale(.96)}button:disabled{opacity:.55;cursor:default}
+button.main{background:linear-gradient(#ffd57e,#ffbd42);color:#2f1c00;font-weight:600;box-shadow:0 8px 24px rgba(255,176,50,.22),inset 0 1px 0 rgba(255,255,255,.5)}
+button.wide{width:100%;min-height:54px;font-size:1.06rem;margin-top:4px}
+button.on{background:var(--ok);color:#04301c;font-weight:600}
+button.link{background:none;color:var(--acc);padding:11px 8px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.grid{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
-code{background:var(--bg);padding:3px 7px;border-radius:6px;word-break:break-all}
-#msg{background:var(--bad);color:#3a0d05;border-radius:9px;padding:10px 14px;margin-bottom:14px}#msg:empty{display:none}
-.bar{height:10px;background:var(--bg);border-radius:9px;overflow:hidden;margin:16px 0}.bar i{display:block;height:100%;width:0;background:var(--acc)}
-.answer{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.answer img{width:150px;border-radius:9px}.answer>div{flex:1;min-width:200px}
-.year{font-size:2.6rem;font-weight:800;color:var(--acc);line-height:1.1}
-.player{border-top:1px solid var(--line);padding:12px 0}.player b{flex:1 1 100%}.player input{width:110px}
-table{width:100%;border-collapse:collapse}td{padding:8px 0;border-top:1px solid var(--line)}td:last-child{text-align:right;font-weight:700}
-.wrong{border-color:var(--bad);color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row>.grow{flex:1 1 140px;padding:11px 8px;white-space:nowrap;font-size:.97rem}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.grid button{border-radius:16px}
+code{background:var(--fill);padding:3px 8px;border-radius:7px;word-break:break-all;font-size:.88em}li{margin-bottom:8px}ol{padding-left:22px}
+/* Gegroepeerde lijst, zoals in Instellingen */
+.list{padding:0;overflow:hidden}
+.r{display:flex;align-items:center;gap:12px;min-height:54px;margin:0;padding:5px 8px 5px 18px;position:relative}
+.r+.r::before,#names .r::before{content:"";position:absolute;top:0;left:18px;right:0;height:.5px;background:var(--line)}
+.r>span{margin:0;flex:0 0 auto}.r select,.r input{flex:1;min-width:0;width:auto;background-color:transparent;text-align:right;text-align-last:right;color:var(--dim)}
+.r input{padding-right:12px}.r input:focus{color:var(--ink)}
+.stack{display:block;padding:12px 18px 14px}.stack>span{display:block;margin-bottom:9px}
+.seg{display:flex;background:rgba(0,0,0,.26);border-radius:13px;padding:3px;position:relative}
+.seg i{position:absolute;top:3px;bottom:3px;left:3px;border-radius:10px;background:rgba(255,240,245,.24);box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .4s var(--ease)}
+.seg button{flex:1;background:none;border-radius:10px;padding:6px;min-height:40px;position:relative;font-size:.95rem}.seg button[aria-pressed=true]{font-weight:600}
+.step{margin-left:auto;display:flex;align-items:center;gap:4px;padding-right:6px}.step b{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+.step button{width:44px;min-height:40px;padding:0;border-radius:12px;font-size:1.35rem;line-height:1}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:5px 18px}summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .3s var(--ease)}details[open]>summary::after{transform:rotate(45deg)}
+.in{padding:4px 18px 18px}
+#msg{position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:5;background:#ffb3a6;color:#3a0d05;border-radius:16px;padding:12px 16px;margin-bottom:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:rise .4s var(--ease)}#msg:empty{display:none}
+.bar{height:6px;background:rgba(0,0,0,.3);border-radius:9px;overflow:hidden;margin:18px 0 4px}.bar i{display:block;height:100%;width:0;border-radius:9px;background:var(--acc)}
+/* Grammofoon onder de stolp */
+.hero{position:relative;width:min(74vw,42dvh,330px);aspect-ratio:1;margin:-6px auto 6px;cursor:pointer;filter:drop-shadow(0 22px 26px rgba(20,0,8,.5));-webkit-user-select:none;user-select:none}
+.hero.small{width:min(62vw,34dvh,280px)}
+.gram{position:absolute;inset:0}
+.hero img,.hero svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .glow{position:absolute;left:12%;top:4%;width:62%;height:56%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,190,90,.55),transparent);opacity:.25;transition:opacity .8s}
+.spin{animation:spin 6s linear infinite;transform-origin:0 0}@keyframes spin{to{transform:rotate(360deg)}}
+.note{opacity:0;transform-origin:0 0}
+.note path{fill:#ffd98a}.note:nth-child(2n) path{fill:#ffb3c6}
+.hero.idle .note:nth-child(1){animation:note 7s ease-out 1s infinite}
+.playing .hero .note{animation:note 3.2s ease-out calc(var(--i)*.53s) infinite}
+.hero.pop .note{animation:note 2s ease-out calc(var(--i)*.09s) 1 both!important}
+@keyframes note{0%{opacity:0;transform:translate(0,0) scale(.35)}18%{opacity:1}75%{opacity:.9}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--a)) scale(1.15)}}
+.playing .hero .spin{animation-duration:1.8s}
+.playing .hero .glow{animation:glow .95s ease-in-out infinite alternate}@keyframes glow{from{opacity:.4;transform:scale(.94)}to{opacity:.95;transform:scale(1.08)}}
+.playing .hero .gram,.hero.pop .gram{animation:bob .95s ease-in-out infinite alternate;transform-origin:50% 88%}@keyframes bob{from{transform:rotate(-.5deg)}to{transform:rotate(.6deg) scale(1.006)}}
+.hero.pop .gram{animation-duration:.28s}
+.sheen{animation:sheen 7s ease-in-out 1s infinite}@keyframes sheen{0%,60%{transform:translateX(-700px)}100%{transform:translateX(1100px)}}
+/* Antwoord en uitslag */
+.answer{text-align:center;padding-top:6px}.answer img{width:min(60vw,250px);border-radius:16px;box-shadow:0 24px 50px rgba(0,0,0,.5);animation:cover .8s var(--ease) both;margin-bottom:18px}
+@keyframes cover{from{opacity:0;transform:perspective(900px) rotateY(-75deg) scale(.8)}}
+.year{font-size:3.4rem;font-weight:700;letter-spacing:-.04em;line-height:1.05;color:var(--acc);font-variant-numeric:tabular-nums}
+.player{padding:14px 0;border-top:.5px solid var(--line)}.player:first-of-type{border-top:0;padding-top:4px}.player b{flex:1 1 100%;font-weight:600}.player b .dim{font-weight:400;float:right}
+.player button{flex:1 1 74px;padding:8px 10px;min-height:44px}.player input{flex:1 1 96px;width:96px;text-align:center;border-radius:99px}
+table{width:100%;border-collapse:collapse}td{padding:11px 0;border-top:.5px solid var(--line)}tr:first-child td{border-top:0}td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4;animation:none!important}.conf i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:fall linear both}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--a))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.conf{display:none}}
 </style></head><body><main><div id="msg" role="alert"></div><div id="app"></div></main>
 <script>
 'use strict';
@@ -110,11 +160,12 @@ async function play(){
   const slow=setTimeout(()=>{if(b)b.textContent='Verbinden…'},1000);
   try{await startTrack({uris:[t.uri],position_ms:r.pos},id)}finally{clearTimeout(slow);if(b)b.textContent=label}
   if(id!==run){if(!wantPlay)await pause();return}
+  playing(true);
   const bar=$('.bar i');
   if(S.secs){timer=setTimeout(()=>stop().catch(e=>msg(e.message)),S.secs*1000);
     if(bar){anim?.cancel();anim=bar.animate([{width:'0'},{width:'100%'}],{duration:S.secs*1000})}}
 }
-async function stop(){run++;wantPlay=false;clearTimeout(timer);anim?.cancel();await pause()}
+async function stop(){playing(false);run++;wantPlay=false;clearTimeout(timer);anim?.cancel();await pause()}
 async function pause(){
   if(S.device==='browser')return player?.pause();
   // 403 betekent dat er al niets meer speelde.
@@ -214,6 +265,30 @@ async function pick(){
 }
 const roundSecs=(secs,mode,n)=>(secs||90)*1.5+(mode==='solo'?30:40+8*n);
 
+/* ---------- Grammofoon ---------- */
+const NOTE='M0 0c-9-3-20 3-22 12s6 15 15 13 15-9 15-17v-52l30 9v27c-9-3-20 3-22 12s6 15 15 13 15-9 15-17v-62l-46-14z';
+const hero=(cls='')=>`<div class="hero ${cls}" id="hero" aria-hidden="true"><div class="glow"></div><div class="gram"><img src="grammofoon.webp" alt=""><svg viewBox="0 0 1024 1024">
+<g transform="translate(500 600.6) scale(.49 .115)"><g class="spin"><path d="M0 0-90-248A264 264 0 0 1 90-248Z" fill="#fff" fill-opacity=".2"/><path d="M0 0 90 248A264 264 0 0 1-90 248Z" fill="#fff" fill-opacity=".13"/><circle r="100" fill="#ffb02e"/><path d="M0-100A100 100 0 0 1 0 100Z" fill="#d22b57"/><circle r="16" fill="#fff"/></g></g></svg></div>
+<svg viewBox="0 0 1024 1024"><defs><clipPath id="dome"><path d="M181 774V388A331 308 0 0 1 843 388V774A331 70 0 0 1 181 774Z"/></clipPath>
+<linearGradient id="g1" x2="1"><stop stop-color="#fff" stop-opacity=".2"/><stop offset=".12" stop-color="#fff" stop-opacity=".03"/><stop offset=".88" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity=".18"/></linearGradient>
+<linearGradient id="g2" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="g3" x2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<g clip-path="url(#dome)"><g transform="translate(420 330)">${[[-150,-190,-25],[130,-215,20],[-40,-235,12],[240,-120,30],[-190,-60,-35],[60,-190,-14]].map(([x,y,a],i)=>`<g class="note" style="--x:${x}px;--y:${y}px;--a:${a}deg;--i:${i}"><path d="${NOTE}"/></g>`).join('')}</g>
+<g class="sheen"><path d="M0 0H170L20 900H-150Z" fill="url(#g3)"/></g></g>
+<path d="M181 774V388A331 308 0 0 1 843 388V774A331 70 0 0 1 181 774Z" fill="url(#g1)"/><path d="M181 774V388A331 308 0 0 1 843 388V774" fill="none" stroke="#ffe3ea" stroke-opacity=".7" stroke-width="6"/>
+<path d="M181 774A331 70 0 0 0 843 774" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="4"/><path d="M704 163Q793 259 797 418V664" fill="none" stroke="url(#g2)" stroke-width="22" stroke-linecap="round"/>
+<ellipse cx="353" cy="163" rx="54" ry="20" fill="#fff" fill-opacity=".8" transform="rotate(-36 353 163)"/></svg></div>`;
+// Tik op de grammofoon voor een wolk muzieknoten.
+document.addEventListener('click',e=>{const h=e.target.closest?.('#hero');if(!h||h.classList.contains('pop'))return;h.classList.add('pop');setTimeout(()=>h.classList.remove('pop'),2500)});
+const playing=v=>document.body.classList.toggle('playing',v);
+// Maakt van een keuzelijst een schakelaar met knoppen; de keuzelijst bewaart de waarde.
+function segment(id){
+  const s=$('#'+id),d=document.createElement('div'),n=s.options.length;s.hidden=true;d.className='seg';d.setAttribute('role','group');d.setAttribute('aria-label',s.closest('.r').querySelector('span').textContent);
+  d.innerHTML=`<i style="width:calc((100% - 6px)/${n})"></i>`+[...s.options].map(o=>`<button type="button">${esc(o.text)}</button>`).join('');s.after(d);
+  const b=[...d.querySelectorAll('button')],paint=()=>{d.firstChild.style.transform=`translateX(${s.selectedIndex*100}%)`;b.forEach((x,i)=>x.setAttribute('aria-pressed',i===s.selectedIndex))};
+  b.forEach((x,i)=>x.onclick=()=>{s.selectedIndex=i;s.dispatchEvent(new Event('change'))});s.addEventListener('change',paint);paint();
+}
+
 /* ---------- Schermen ---------- */
 let S={};
 const cur=()=>S.round.t;
@@ -222,54 +297,58 @@ const roundPts=(e,y)=>(e.title?1:0)+(e.artist?1:0)+yearPts(e.year,y)+(e.bonus?1:
 const total=n=>S.log.reduce((s,r)=>s+roundPts(r.e[n],r.t.year),0);
 
 function setup(){
-  app.innerHTML=`<h1>Muziekquiz</h1><p class="dim">Raad titel, artiest en jaartal van nummers uit je afspeellijsten, of laat je verrassen.</p>
+  playing(false);app.innerHTML=`${hero('idle')}<h1 class="mid">Muziekquiz</h1><p class="dim mid">Raad titel, artiest en jaartal van nummers uit je afspeellijsten, of laat je verrassen.</p>
   <div class="card"><h2>Eenmalig koppelen met Spotify</h2><ol>
   <li>Ga naar <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, log in en maak een app aan.</li>
   <li>Vul bij Redirect URI precies dit in:<br><code>${esc(REDIRECT)}</code></li>
   <li>Vink <b>Web API</b> en <b>Web Playback SDK</b> aan en sla op.</li>
   <li>Kopieer de Client ID en plak hem hieronder. De Client Secret heb je niet nodig.</li></ol>
   <label><span>Client ID</span><input id="cid" autocomplete="off" value="${esc(store.get('client',''))}"></label>
-  <button class="main" id="go">Inloggen met Spotify</button></div>`;
+  <button class="main wide" id="go">Inloggen met Spotify</button></div>`;
   on('#go',async()=>{const v=$('#cid').value.trim();if(!/^[0-9a-f]{32}$/i.test(v))throw Error('Dat is geen geldige Client ID. Het zijn 32 letters en cijfers.');store.set('client',v);await login()});
 }
 async function home(){
-  app.innerHTML='<p>Afspeellijsten laden…</p>';
+  app.innerHTML=hero()+'<p class="mid dim">Afspeellijsten laden…</p>';
   const lists=(await pages('/me/playlists?limit=50')).filter(Boolean),o=store.get('opts',{});
   const names=Array.isArray(o.names)&&o.names.length?o.names:['Speler 1','Speler 2'];
   const opt=(v,t,c)=>`<option value="${esc(v)}" ${String(v)===String(c)?'selected':''}>${esc(t)}</option>`;
-  app.innerHTML=`<h1>Nieuwe quiz</h1><div class="card">
-  <label><span>Muziek uit</span><select id="list">${opt('random','Verrassing, zonder afspeellijst',o.list)}<optgroup label="Jouw afspeellijsten">${lists.map(l=>opt(l.id,l.name,o.list)).join('')}</optgroup></select></label>
-  <label id="decl"><span>Periode</span><select id="decade">${opt('','Alle jaren',o.decade)+Object.keys(ARTISTS).map(d=>opt(d,d<2000?`Jaren ${d%100}`:`${d} tot ${+d+9}`,o.decade)).join('')}</select></label>
-  <div class="grid">
-  <label><span>Speelwijze</span><select id="mode">${opt('group','Groep: antwoorden op papier',o.mode)+opt('solo','Alleen: antwoorden intypen',o.mode)}</select></label>
-  <label><span>Moeilijkheid</span><select id="level">${Object.entries(LEVELS).map(([k,l])=>opt(k,l.label,o.level||'normal')).join('')}</select></label>
-  <label><span>Speeltijd</span><select id="mins">${[5,10,15,20,30,45,60,90].map(m=>opt(m,m+' minuten',o.mins||20)).join('')}</select></label>
-  <label><span>Lengte fragment</span><select id="secs">${[['auto','Past bij moeilijkheid'],[5,'5 seconden'],[10,'10 seconden'],[20,'20 seconden'],[30,'30 seconden'],[0,'Heel nummer']].map(x=>opt(...x,o.secs2??'auto')).join('')}</select></label>
-  <label><span>Begin bij</span><select id="start">${opt('auto','Past bij moeilijkheid',o.start2)+opt('begin','Het begin',o.start2)+opt('random','Ergens halverwege',o.start2)}</select></label></div>
-  <div id="pl"><label><span>Aantal spelers of teams</span><select id="count">${[1,2,3,4,5,6,7,8,9,10].map(n=>opt(n,n,names.length)).join('')}</select></label><div class="grid" id="names"></div></div>
-  <p id="est" class="dim"></p>
-  <label><span>Geluid via</span><select id="dev"><option value="browser">Deze browser</option></select></label>
-  <div class="row"><button class="main" id="go">Start de quiz</button><button id="ref">Zoek apparaten</button></div>
-  <p style="margin-top:12px"><small>Speel je via de Spotify-app op je telefoon of tv? Dan staat de titel daar in beeld. Open Spotify op dat apparaat en tik op Zoek apparaten.</small></p></div>
-  <details class="card"><summary>Eigen bonusvragen (${Object.keys(store.get('bonus',{})).length} opgeslagen)</summary>
-  <p class="dim" style="margin-top:12px">Nummers zonder eigen vraag krijgen automatisch een vraag over het album of de lengte. Plak hier eigen vragen in deze vorm:</p>
+  app.innerHTML=`${hero('idle')}<h1 class="mid">Muziekquiz</h1><p id="est" class="dim mid"></p>
+  <div class="card list"><label class="r"><span>Muziek uit</span><select id="list">${opt('random','Verrassing, zonder afspeellijst',o.list)}<optgroup label="Jouw afspeellijsten">${lists.map(l=>opt(l.id,l.name,o.list)).join('')}</optgroup></select></label>
+  <label class="r" id="decl"><span>Periode</span><select id="decade">${opt('','Alle jaren',o.decade)+Object.keys(ARTISTS).map(d=>opt(d,d<2000?`Jaren ${d%100}`:`${d} tot ${+d+9}`,o.decade)).join('')}</select></label>
+  <label class="r"><span>Speeltijd</span><select id="mins">${[5,10,15,20,30,45,60,90].map(m=>opt(m,m+' minuten',o.mins||20)).join('')}</select></label>
+  <div class="r stack"><span>Moeilijkheid</span><select id="level">${Object.entries(LEVELS).map(([k,l])=>opt(k,l.label,o.level||'normal')).join('')}</select></div></div>
+  <div class="card list"><div class="r stack"><span>Speelwijze</span><select id="mode">${opt('group','Samen',o.mode)+opt('solo','Alleen',o.mode)}</select><small id="how" style="margin-top:9px"></small></div>
+  <div id="pl"><div class="r"><span>Spelers of teams</span><select id="count" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n=>opt(n,n,names.length)).join('')}</select><div class="step"><button type="button" data-d="-1" aria-label="Minder spelers">−</button><b id="cnt" aria-live="polite"></b><button type="button" data-d="1" aria-label="Meer spelers">+</button></div></div><div id="names"></div></div></div>
+  <button class="main wide" id="go">Start de quiz</button>
+  <div class="card list"><label class="r"><span>Geluid via</span><select id="dev"><option value="browser">Dit apparaat</option></select></label>
+  <div class="r"><button class="link" id="ref" style="margin-left:-8px">Zoek apparaten</button></div></div>
+  <p class="foot">In de Spotify-app op je telefoon of tv staat de titel in beeld. Leg dat scherm dus even weg.</p>
+  <details class="card list"><summary>Fragment aanpassen</summary>
+  <label class="r"><span>Lengte</span><select id="secs">${[['auto','Past bij moeilijkheid'],[5,'5 seconden'],[10,'10 seconden'],[20,'20 seconden'],[30,'30 seconden'],[0,'Heel nummer']].map(x=>opt(...x,o.secs2??'auto')).join('')}</select></label>
+  <label class="r"><span>Begin bij</span><select id="start">${opt('auto','Past bij moeilijkheid',o.start2)+opt('begin','Het begin',o.start2)+opt('random','Ergens halverwege',o.start2)}</select></label></details>
+  <details class="card list"><summary id="bsum">Eigen bonusvragen (${Object.keys(store.get('bonus',{})).length} opgeslagen)</summary><div class="in">
+  <p class="dim">Nummers zonder eigen vraag krijgen automatisch een vraag over het album of de lengte. Plak hier eigen vragen in deze vorm:</p>
   <p><code>[{"titel":"…","artiest":"…","vraag":"…","antwoord":"…"}]</code></p>
-  <label><span>Bonusvragen</span><textarea id="bq" rows="5"></textarea></label><div class="row"><button id="imp">Toevoegen</button><button id="clr">Alles wissen</button></div></details>
-  <button id="out">Uitloggen</button>`;
+  <label><span>Bonusvragen</span><textarea id="bq" rows="5"></textarea></label><div class="row"><button id="imp">Toevoegen</button><button id="clr">Alles wissen</button></div></div></details>
+  <div class="mid"><button class="link" id="out">Uitloggen</button></div>`;
+  segment('level');segment('mode');
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const c=$('#count');c.value=Math.min(10,Math.max(1,+c.value+ +b.dataset.d));c.dispatchEvent(new Event('change'))});
   const conf=()=>{const L=LEVELS[$('#level').value],s=$('#secs').value,b=$('#start').value;return{secs:s==='auto'?L.secs:+s,start:b==='auto'?L.start:b}};
   const sync=()=>{
     const solo=$('#mode').value==='solo',n=+$('#count').value;$('#pl').hidden=solo;$('#decl').hidden=$('#list').value!=='random';
     app.querySelectorAll('[data-name]').forEach((x,i)=>names[i]=x.value);
-    if(app.querySelectorAll('[data-name]').length!==n)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<label><span>Naam ${i+1}</span><input data-name autocomplete="off" maxlength="30" value="${esc(names[i]??'Speler '+(i+1))}"></label>`).join('');
+    if(app.querySelectorAll('[data-name]').length!==n)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<label class="r"><span>Naam ${i+1}</span><input data-name autocomplete="off" maxlength="30" value="${esc(names[i]??'Speler '+(i+1))}"></label>`).join('');
+    $('#cnt').textContent=n;app.querySelector('[data-d="-1"]').disabled=n<2;app.querySelector('[data-d="1"]').disabled=n>9;
+    $('#how').textContent=solo?'Je typt je antwoorden en de quiz kijkt ze na.':'Iedereen schrijft de antwoorden op. Daarna vink je aan wie het goed had.';
     const c=conf(),q=Math.max(1,Math.round($('#mins').value*60/roundSecs(c.secs,$('#mode').value,n)));
-    $('#est').textContent=`Dat zijn ongeveer ${q} nummers, met ${c.secs?'fragmenten van '+c.secs+' seconden':'hele nummers'}. De klok bepaalt wanneer het spel stopt.`};
+    $('#est').textContent=`Ongeveer ${q} ${q===1?'nummer':'nummers'}, ${c.secs?c.secs+' seconden per fragment':'helemaal afgespeeld'}`};
   app.querySelectorAll('select').forEach(x=>x.addEventListener('change',sync));sync();
   on('#ref',async()=>{const d=await otherDevices();
-    $('#dev').innerHTML='<option value="browser">Deze browser</option>'+d.map(x=>opt(x.id,x.name)).join('');if(!d.length)msg('Geen andere apparaten gevonden. Open Spotify op het apparaat, speel kort iets af en zoek opnieuw.')});
+    $('#dev').innerHTML='<option value="browser">Dit apparaat</option>'+d.map(x=>opt(x.id,x.name)).join('');if(!d.length)msg('Geen andere apparaten gevonden. Open Spotify op het apparaat, speel kort iets af en zoek opnieuw.')});
   on('#imp',()=>{let a;try{a=JSON.parse($('#bq').value)}catch{}
     if(!Array.isArray(a)||!a.length||!a.every(x=>x?.titel&&x.artiest&&x.vraag&&x.antwoord))throw Error('Deze tekst klopt niet. Elke vraag heeft een titel, artiest, vraag en antwoord nodig.');
-    const b=store.get('bonus',{});a.forEach(x=>b[key(x.titel,x.artiest)]={vraag:x.vraag,antwoord:x.antwoord});store.set('bonus',b);$('#bq').value='';$('summary').textContent=`Eigen bonusvragen (${Object.keys(b).length} opgeslagen)`});
-  on('#clr',()=>{if(confirm('Alle eigen bonusvragen wissen?')){store.set('bonus',{});$('summary').textContent='Eigen bonusvragen (0 opgeslagen)'}});
+    const b=store.get('bonus',{});a.forEach(x=>b[key(x.titel,x.artiest)]={vraag:x.vraag,antwoord:x.antwoord});store.set('bonus',b);$('#bq').value='';$('#bsum').textContent=`Eigen bonusvragen (${Object.keys(b).length} opgeslagen)`});
+  on('#clr',()=>{if(confirm('Alle eigen bonusvragen wissen?')){store.set('bonus',{});$('#bsum').textContent='Eigen bonusvragen (0 opgeslagen)'}});
   on('#out',()=>{store.set('token',null);player?.disconnect();setup()});
   on('#go',async()=>{
     const v=Object.fromEntries(['list','decade','mode','level','mins'].map(k=>[k,$('#'+k).value])),solo=v.mode==='solo';
@@ -300,10 +379,10 @@ const left=()=>S.began+S.mins*60000-Date.now();
 const timeUp=()=>S.last||left()<(Date.now()-S.began)/S.i/2;
 function newRound(){
   const t=cur(),solo=S.mode==='solo',m=Math.max(1,Math.round(left()/60000));
-  app.innerHTML=`<p class="dim">Nummer ${S.i}, nog ongeveer ${m} ${m===1?'minuut':'minuten'}</p><h1>Welk nummer is dit?</h1>${S.note&&S.i===1?`<p class="dim">${S.note}</p>`:''}
-  <div class="card"><div class="row"><button class="main" id="play">Speel af</button><button id="stop">Stop</button><button id="sw">Ander apparaat</button></div><label id="swl" hidden style="margin-top:14px"><span>Geluid via</span><select id="swd"></select></label>${S.secs?'<div class="bar"><i></i></div>':''}
-  ${solo?`<div style="margin-top:16px"><label><span>Titel</span><input id="gt" autocomplete="off"></label><label><span>Artiest</span><input id="ga" autocomplete="off"></label><label><span>Jaartal</span><input id="gy" type="number" inputmode="numeric"></label></div>`:'<p style="margin-top:16px">Schrijf titel, artiest en jaartal op.</p>'}
-  <button class="main" id="next">Naar de bonusvraag</button></div>`;
+  app.innerHTML=`${hero('small')}<p class="dim mid" style="margin-bottom:2px">Nummer ${S.i}, nog ongeveer ${m} ${m===1?'minuut':'minuten'}</p><h1 class="mid">Welk nummer is dit?</h1>${S.note&&S.i===1?`<p class="dim mid">${S.note}</p>`:''}
+  <div class="card"><button class="main wide" id="play">Speel af</button><div class="row" style="margin-top:10px"><button id="stop" class="grow">Stop</button><button id="sw" class="grow">Ander apparaat</button></div><label id="swl" hidden style="margin-top:14px"><span>Geluid via</span><select id="swd"></select></label>${S.secs?'<div class="bar"><i></i></div>':''}
+  ${solo?`<div style="margin-top:16px"><label><span>Titel</span><input id="gt" autocomplete="off"></label><label><span>Artiest</span><input id="ga" autocomplete="off"></label><label><span>Jaartal</span><input id="gy" type="number" inputmode="numeric"></label></div>`:'<p class="mid" style="margin:16px 0 0">Schrijf titel, artiest en jaartal op.</p>'}</div>
+  <button class="wide" id="next">Naar de bonusvraag</button>`;
   on('#play',play);on('#stop',stop);
   on('#sw',async()=>{const d=await otherDevices();
     $('#swd').innerHTML=[{id:'browser',name:'Dit apparaat'},...d].map(x=>`<option value="${esc(x.id)}" ${x.id===S.device?'selected':''}>${esc(x.name)}</option>`).join('');$('#swl').hidden=false;
@@ -313,19 +392,19 @@ function newRound(){
 }
 function bonusScreen(){
   const b=S.round.b,solo=S.mode==='solo';
-  app.innerHTML=`<p class="dim">Nummer ${S.i}, bonusvraag</p><h1>${esc(b.q)}</h1><div class="card">
-  ${b.opts?`<div class="row" id="opts">${b.opts.map((o,i)=>solo?`<button data-i="${i}">${esc(o)}</button>`:`<p style="width:100%;margin:0"><b>${'ABCD'[i]}</b> ${esc(o)}</p>`).join('')}</div>`:'<p>Bedenk of noteer je antwoord.</p>'}
-  <div class="row" style="margin-top:16px"><button id="play">Speel nog eens</button><button class="main" id="show">Toon het antwoord</button></div></div>`;
+  app.innerHTML=`${hero('small')}<p class="dim mid" style="margin-bottom:2px">Bonusvraag</p><h1 class="mid">${esc(b.q)}</h1><div class="card">
+  ${b.opts?`<div class="grid" id="opts">${b.opts.map((o,i)=>solo?`<button data-i="${i}">${esc(o)}</button>`:`<p style="margin:0;background:var(--fill);border-radius:16px;padding:12px 16px"><b>${'ABCD'[i]}</b> ${esc(o)}</p>`).join('')}</div>`:'<p class="mid" style="margin:0">Bedenk of noteer je antwoord.</p>'}
+  </div><button class="main wide" id="show">Toon het antwoord</button><button class="wide" id="play" style="margin-top:10px">Speel nog eens</button>`;
   app.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{S.round.e.Jij.bonus=b.opts[x.dataset.i]===b.a;app.querySelectorAll('[data-i]').forEach(y=>y.classList.toggle('on',y===x))});
   on('#play',play);on('#show',reveal);
 }
 function reveal(){
   const r=S.round,t=r.t;if(!S.log.includes(r))S.log.push(r);const final=timeUp();
-  app.innerHTML=`<div class="card answer">${t.img?`<img src="${esc(t.img)}" alt="Albumhoes">`:''}<div><div class="year" id="yr"></div><h1>${esc(t.title)}</h1><p>${esc(t.artists.join(', '))}</p><p class="dim">Bonus: ${esc(r.b.a)}</p></div></div>
+  app.innerHTML=`<div class="answer">${t.img?`<img src="${esc(t.img)}" alt="Albumhoes">`:''}<div><div class="year" id="yr"></div><h1>${esc(t.title)}</h1><p>${esc(t.artists.join(', '))}</p><p class="dim">Bonus: ${esc(r.b.a)}</p></div></div>
   <div class="card"><h2>Wie had het goed?</h2>${S.names.map((n,i)=>`<div class="player row"><b>${esc(n)} <span class="dim" data-p="${i}"></span>${r.e[n].said?`<br><small>Jouw antwoord: ${esc(r.e[n].said)}</small>`:''}</b>
   ${[['title','Titel'],['artist','Artiest'],['bonus','Bonus']].map(([k,l])=>`<button data-n="${i}" data-k="${k}">${l}</button>`).join('')}<input type="number" inputmode="numeric" placeholder="Jaartal" aria-label="Jaartal van ${esc(n)}" data-y="${i}" value="${r.e[n].year||''}"></div>`).join('')}
   <p><small>Jaartal: precies goed is 3 punten, 1 of 2 jaar ernaast 2, tot 5 jaar ernaast 1.</small></p></div>
-  <div class="row"><button class="main" id="next">${final?'Naar de uitslag':'Volgende nummer'}</button><button id="play">Speel af</button><button id="fix">Jaartal klopt niet</button><button id="quit">Stop het spel</button></div>`;
+  <button class="main wide" id="next">${final?'Naar de uitslag':'Volgende nummer'}</button><div class="row" style="margin-top:10px"><button class="grow" id="play">Speel af</button><button class="grow" id="fix">Jaartal klopt niet</button></div><div class="mid"><button class="link" id="quit">Stop het spel</button></div>`;
   const paint=()=>{$('#yr').textContent=t.year||'Jaar onbekend';
     S.names.forEach((n,i)=>app.querySelector(`[data-p="${i}"]`).textContent=`+${roundPts(r.e[n],t.year)}, totaal ${total(n)}`);
     app.querySelectorAll('[data-k]').forEach(b=>{const v=!!r.e[S.names[b.dataset.n]][b.dataset.k];b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)})};
@@ -339,9 +418,11 @@ function reveal(){
 }
 function end(){
   const rank=S.names.map(n=>[n,total(n)]).sort((a,b)=>b[1]-a[1]),win=rank.filter(x=>x[1]===rank[0][1]);
-  app.innerHTML=`<h1>${S.mode==='solo'?`Je hebt ${rank[0][1]} van de ${S.log.length*6} punten`:win.length>1?`Gelijkspel: ${esc(win.map(x=>x[0]).join(' en '))}`:`${esc(rank[0][0])} wint`}</h1>
+  playing(false);
+  const party=rank[0][1]?`<div class="conf" aria-hidden="true">${Array.from({length:60},()=>{const R=Math.random;return`<i style="left:${R()*100}%;background:${['#ffc658','#ff6f91','#5fdc9f','#fff8f5'][Math.floor(R()*4)]};--x:${R()*160-80}px;--a:${R()*1400-700}deg;animation-duration:${2.4+R()*2.4}s;animation-delay:${R()*.9}s"></i>`}).join('')}</div>`:'';
+  app.innerHTML=`${party}${hero('small idle')}<h1 class="mid">${S.mode==='solo'?`Je hebt ${rank[0][1]} van de ${S.log.length*6} punten`:win.length>1?`Gelijkspel: ${esc(win.map(x=>x[0]).join(' en '))}`:`${esc(rank[0][0])} wint`}</h1>
   <div class="card"><table>${rank.map(x=>`<tr><td>${esc(x[0])}</td><td>${x[1]}</td></tr>`).join('')}</table></div>
-  <div class="card"><h2>Gespeelde nummers</h2><table>${S.log.map(r=>`<tr><td>${esc(r.t.title)}<br><small>${esc(r.t.artists.join(', '))}</small></td><td>${r.t.year||'?'}</td></tr>`).join('')}</table></div><button class="main" id="again">Nieuwe quiz</button>`;
+  <div class="card"><h2>Gespeelde nummers</h2><table>${S.log.map(r=>`<tr><td>${esc(r.t.title)}<br><small>${esc(r.t.artists.join(', '))}</small></td><td>${r.t.year||'?'}</td></tr>`).join('')}</table></div><button class="main wide" id="again">Nieuwe quiz</button>`;
   on('#again',home);
 }
 (async()=>{
