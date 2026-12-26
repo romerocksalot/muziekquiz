@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://thomasbakkeren.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-26.7">
+<meta name="version" content="2026-12-26.8">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -111,6 +111,12 @@ html.game #app>.media{flex:1 1 0;min-height:84px;max-height:min(46dvh,340px);ani
 .players span{display:block;font-size:.84rem;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players b{font-size:1.15rem;line-height:1.25;font-variant-numeric:tabular-nums}
 .shown{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 html.game .ask h1{font-size:1.55rem;margin-bottom:12px}html.game .judge{margin:12px 0 0}html.game .judge i{width:72px;height:72px}html.game .judge button{gap:5px}
+.hat{width:1.35em;height:1.35em;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vertical-align:-.3em;flex:none}.hat circle{stroke:none}
+button.joker{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:10px;font-weight:600;color:#fff;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0) 52%),linear-gradient(#a05cf0,#6a2bc4);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1.5px 1px rgba(40,0,90,.4),0 10px 26px rgba(120,50,220,.35)}
+.players div{position:relative}.players em{position:absolute;right:7px;bottom:7px;font-size:.72rem;line-height:1;color:#c9a0ff}.players .turn em{color:#7a35d6}
+.jk{text-align:center}.jk h1{margin:8px 0!important}.jk .main{margin-top:14px}.jk .link{margin-top:4px}.bighat{width:68px;height:68px;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:1.75rem;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0) 52%),linear-gradient(#a05cf0,#6a2bc4);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),0 12px 26px rgba(100,40,200,.45);animation:pop .5s var(--ease)}
+.jt{display:inline-flex;align-items:center;gap:8px;color:#d9bdff;font-weight:600}
+.dots{display:flex;justify-content:center;gap:5px}.dots i{flex:0 1 28px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.8rem;font-weight:600;background:var(--fill);color:var(--dim)}.dots .now{background:var(--acc);color:#2f1c00}.dots .hit{background:linear-gradient(#4be07a,#1fae4f)}.dots .miss{background:linear-gradient(#ff6a60,#e2302b)}.dots svg{width:100%;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .rank.two{grid-template-columns:repeat(2,minmax(0,1fr))}.rank>div{min-width:0}.rank.two small{display:none}.rank.two>div{gap:8px}html.game .rank{gap:6px}html.game .rank>div{min-height:44px;padding:5px 14px 5px 8px;border-radius:15px}
 @media(max-height:700px){html.game #app,#q{gap:9px}html.game .judge i{width:62px;height:62px}html.game .card{padding:12px 14px}.info>img{width:88px;height:88px}.info h1{font-size:1.25rem}.year{font-size:1.9rem}html.game .shown{padding:11px;font-size:1.25rem}html.game .rank>div{min-height:38px}}
 /* Telefoon op zijn kant: twee kolommen */
@@ -215,7 +221,7 @@ async function startTrack(body,id){
 async function play(){
   clearTimeout(timer);const id=++run;wantPlay=true;
   if(S.device==='browser')player?.activateElement?.();
-  const t=cur(),r=S.round,b=$('#play'),label=b?.textContent;
+  const r=playable(),t=r.t,b=$('#play'),label=b?.textContent;
   r.pos??=S.start==='begin'?0:Math.floor(t.ms*(.2+Math.random()*.4));
   const slow=setTimeout(()=>{if(b)b.textContent='Verbinden…'},1000);
   try{await startTrack({uris:[t.uri],position_ms:r.pos},id)}finally{clearTimeout(slow);if(b)b.textContent=label}
@@ -227,7 +233,7 @@ async function play(){
     if(bar){anim?.cancel();anim=bar.animate([{width:'0'},{width:'100%'}],{duration:S.secs*1000})}}
 }
 // Het antwoord mag in beeld zodra het nummer speelt.
-function unlock(r){r.heard=true;const b=S.round===r&&$('#show,#f button');if(b)b.disabled=false}
+function unlock(r){r.heard=true;const b=playable()===r&&$('#show,#f button');if(b)b.disabled=false}
 async function stop(){playing(false);run++;wantPlay=false;clearTimeout(timer);anim?.cancel();await pause()}
 async function pause(){
   if(S.device==='browser')return player?.pause();
@@ -249,7 +255,7 @@ const key=(t,a)=>norm(t)+'|'+norm(a);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 async function pages(path){const out=[];while(path){const p=await api(path);out.push(...p.items);path=p.next}return out}
 const usable=t=>t?.type==='track'&&t.id&&!t.is_local;
-const toTrack=t=>({uri:t.uri,ms:t.duration_ms,title:t.name,artists:t.artists.map(a=>a.name),aid:t.artists[0]?.id,album:t.album.name,comp:t.album.album_type==='compilation'||!!t.album.artists?.some(a=>a.name==='Various Artists'),img:t.album.images?.[0]?.url,pop:t.popularity,spYear:+(t.album.release_date||'').slice(0,4)||null});
+const toTrack=t=>({uri:t.uri,ms:t.duration_ms,title:t.name,artists:t.artists.map(a=>a.name),aid:t.artists[0]?.id,album:t.album.name,single:t.album.album_type==='single',comp:t.album.album_type==='compilation'||!!t.album.artists?.some(a=>a.name==='Various Artists'),img:t.album.images?.[0]?.url,pop:t.popularity,spYear:+(t.album.release_date||'').slice(0,4)||null});
 async function tracks(id){
   let list;
   try{list=await pages(`/playlists/${id}/items?limit=50`)}
@@ -438,6 +444,8 @@ const playing=v=>document.body.classList.toggle('playing',v);
 /* ---------- Schermen ---------- */
 let S={};
 const cur=()=>S.round.t;
+// Tijdens de joker speelt het nummer van de jokervraag, anders dat van de ronde.
+const playable=()=>S.round?.joker?.now||S.round;
 const gameScreen=v=>document.documentElement.classList.toggle('game',v);
 // Past er op een klein scherm toch iets niet, dan wordt het geheel iets kleiner.
 function fit(){
@@ -453,13 +461,15 @@ addEventListener('resize',fit);
 // Vier stappen per nummer, samen 8 punten. Wie ze alle vier goed heeft, krijgt er 2 bij.
 const BONUS=2;
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.8 12.6 3.5 3.6 7-8.2"/></svg>',CROSS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8 8 8m0-8-8 8"/></svg>';
+const HAT='<svg class="hat" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 17.5 3.4 9.3c2.300-.4 4 .5 5 2.300C8.600 8.200 9.700 5.700 12 4c2.300 1.700 3.400 4.200 3.600 7.600 1-1.800 2.700-2.700 5-2.300l-1.800 8.200z"/><path d="M5.200 20.300h13.600"/><circle cx="3.300" cy="8.300" r="1.700"/><circle cx="12" cy="3.200" r="1.700"/><circle cx="20.700" cy="8.300" r="1.700"/></svg>';
 const STEPS=[
   {name:'Artiest',ask:'Wie is de artiest?',pts:3,get:t=>t.artists.join(', '),ok:(g,t)=>t.artists.some(a=>similar(g,a))},
   {name:'Titel',ask:'Hoe heet het nummer?',pts:2,get:t=>t.title,ok:(g,t)=>similar(g,t.title)},
   {name:'Album',ask:'Op welk album staat het?',pts:1,get:t=>t.album,ok:(g,t)=>similar(g,t.album)||similar(g,t.album.replace(/\s*[\(\[].*$/,''))},
   {name:'Jaartal',ask:'Uit welk jaar komt het?',pts:2,get:t=>String(t.year||'Onbekend'),ok:(g,t)=>+g===t.year}];
 const allBy=r=>r.won.length===STEPS.length&&r.won[0]!==null&&r.won.every(w=>w===r.won[0]);
-const roundPts=(r,p)=>r.won.reduce((s,w,i)=>s+(w===p?STEPS[i].pts:0),allBy(r)&&r.won[0]===p?BONUS:0);
+const roundPts=(r,p)=>r.won.reduce((s,w,i)=>s+(w===p?STEPS[i].pts:0),(allBy(r)&&r.won[0]===p?BONUS:0)+(r.joker?.p===p?jokerPts(r.joker):0));
+const jokerPts=j=>j.ok.filter(Boolean).length;
 const total=p=>S.log.reduce((s,r)=>s+roundPts(r,p),0);
 
 function setup(){
@@ -543,7 +553,7 @@ async function home(){
     try{
       const random=v.list==='random',all=random?[]:await tracks(v.list);
       if(!random&&!all.length)throw Error('In deze lijst staan geen nummers die ik kan gebruiken.');
-      S={mode:entered.length===1?'solo':'group',names:entered,device,...c,level:v.level,decades,genres,all,queue:random?null:shuffle(byLevel(all,v.level)),rank:entered.map((_,i)=>i),usedArtists:new Set(),usedKeys:new Set(),i:0,log:[],mins:+v.mins,
+      S={mode:entered.length===1?'solo':'group',names:entered,device,...c,level:v.level,decades,genres,all,queue:random?null:shuffle(byLevel(all,v.level)),rank:entered.map((_,i)=>i),jokers:new Set(),usedArtists:new Set(),usedKeys:new Set(),i:0,log:[],mins:+v.mins,
         note:!random&&v.level!=='normal'&&!hasPop(all)?'Spotify geeft geen bekendheid door voor deze lijst. De moeilijkheid bepaalt nu alleen het fragment.':''};
       S.began=Date.now();await nextRound();
     }finally{const b=$('#go');if(b)b.textContent='Start spel'}
@@ -568,16 +578,17 @@ function clock(){
   c.classList.toggle('low',n<=30);
 }
 setInterval(clock,250);
-function newRound(){
+function newRound(){S.log.push(S.round);stage(`Nummer ${S.i}`);clock();question()}
+// Het speelscherm: grammofoon, statusregel, afspeelknop en daaronder de vraag.
+function stage(title,joker){
   gameScreen(true);
-  S.log.push(S.round);
-  app.innerHTML=`${hero('small')}<div class="status"><button class="back" id="undo" aria-label="Vorige antwoord terugdraaien" hidden><svg viewBox="0 0 24 24"><path d="M8.5 5 4 9.5 8.5 14M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg></button><span>Nummer ${S.i}</span><span class="clock" id="clock" role="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="9.5" pathLength="1"/></svg><b></b></span></div>${S.note&&S.i===1?`<p class="dim mid">${S.note}</p>`:''}
+  app.innerHTML=`${hero('small')}<div class="status"><button class="back" id="undo" aria-label="Vorige antwoord terugdraaien" hidden><svg viewBox="0 0 24 24"><path d="M8.5 5 4 9.5 8.5 14M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg></button><span id="ttl">${title}</span>${joker?'':`<span class="clock" id="clock" role="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="9.5" pathLength="1"/></svg><b></b></span>`}</div>${!joker&&S.note&&S.i===1?`<p class="dim mid">${S.note}</p>`:''}
   <button class="main wide" id="play">Speel af</button>${S.secs?'<div class="bar"><i></i></div>':''}
   <label id="swl" hidden style="margin-top:14px"><span>Geluid via</span><select id="swd"></select></label><div id="q"></div>`;
   // Alleen als afspelen mislukt, kun je hier een ander apparaat kiezen.
-  on('#play',async()=>{const r=S.round;try{await play()}catch(e){unlock(r);await offerDevices().catch(()=>{});throw e}});
+  on('#play',async()=>{const r=playable();try{await play()}catch(e){unlock(r);await offerDevices().catch(()=>{});throw e}});
   $('#swd').onchange=async e=>{const v=e.target.value;await stop().catch(()=>{});S.device=v};
-  clock();question();
+  scrollTo(0,0);
 }
 async function offerDevices(){
   const d=await otherDevices();
@@ -586,11 +597,12 @@ async function offerDevices(){
 function question(){
   const r=S.round,t=r.t,st=STEPS[r.step],solo=S.mode==='solo',q=$('#q');
   if(!st)return reveal();
-  q.innerHTML=`${solo?'':`<div class="players" style="--n:${S.names.length>5?Math.ceil(S.names.length/2):S.names.length}">${S.names.map((n,i)=>`<div class="${i===r.turn?'turn':''}"><span>${esc(n)}</span><b>${total(i)}</b></div>`).join('')}</div>`}
+  const mayJoker=r.step===1&&!r.open&&!r.joker&&r.won[0]===r.turn&&!S.jokers.has(r.turn);
+  q.innerHTML=`${solo?'':`<div class="players" style="--n:${S.names.length>5?Math.ceil(S.names.length/2):S.names.length}">${S.names.map((n,i)=>`<div class="${i===r.turn?'turn':''}"><span>${esc(n)}</span><b>${total(i)}</b>${S.jokers.has(i)?'':`<em title="Joker nog te gebruiken">${HAT}</em>`}</div>`).join('')}</div>`}
   <div class="card ask"><p class="dim">${solo?`Voor ${st.pts} ${st.pts===1?'punt':'punten'}`:`${esc(S.names[r.turn])} is aan de beurt, voor ${st.pts} ${st.pts===1?'punt':'punten'}`}</p><h1>${st.ask}</h1>
   ${solo?`<form id="f"><input id="g" aria-label="${st.name}" autocomplete="off" enterkeyhint="done" ${r.step===3?'type="number" inputmode="numeric"':'autocapitalize="words"'}><button class="main wide" style="margin-top:12px" ${r.heard?'':'disabled'}>Controleer</button></form>`
   :r.open?`<p class="shown">${esc(st.get(t))}</p><div class="row judge"><button class="no" id="no"><i>${CROSS}</i>Fout</button><button class="yes" id="yes"><i>${CHECK}</i>Goed</button></div>`
-  :`<button class="main wide" id="show" ${r.heard?'':'disabled'}>Toon het antwoord</button>`}</div>
+  :`<button class="main wide" id="show" ${r.heard?'':'disabled'}>Toon het antwoord</button>`}${mayJoker?`<button class="wide joker" id="joker">${HAT}Joker inzetten</button>`:''}</div>
   <div class="card steps">${STEPS.map((x,i)=>{const done=i<r.step,w=r.won[i];return`<div class="stage ${done?(w===null?'miss':'hit'):i===r.step?'now':''}"><i>${done?(w===null?CROSS:CHECK):i+1}</i><span>${x.name}</span>${done?`<b>${esc(x.get(t))}</b>`:''}</div>`}).join('')}</div>`;
   fit();
   const answer=ok=>{
@@ -601,14 +613,111 @@ function question(){
   if(solo){$('#f').onsubmit=e=>{e.preventDefault();const g=$('#g').value.trim();answer(!!g&&st.ok(g,t));$('#g')?.focus()}}
   else if(r.open){$('#yes').onclick=()=>answer(true);$('#no').onclick=()=>answer(false)}
   else $('#show').onclick=()=>{r.open=true;question()};
+  if(mayJoker)$('#joker').onclick=()=>jokerIntro();
   const b=$('#undo');b.hidden=!r.undo.length;b.onclick=()=>{Object.assign(r,r.undo.pop());question()};
+}
+/* ---------- Joker ---------- */
+// Elk team mag één keer per spel, na een goed geraden artiest, tot tien vragen over die artiest beantwoorden.
+const JOKER_MAX=10;
+// Feiten komen van Wikidata, dat artiesten precies aan hun Spotify-nummer koppelt.
+async function facts(aid,name){
+  if(!/^\w{22}$/.test(aid||''))return[];
+  const q=`SELECT ?a ?p ?v ?vLabel WHERE { ?a wdt:P1902 "${aid}".
+{ VALUES ?p {wdt:P31 wdt:P19 wdt:P27 wdt:P495 wdt:P740 wdt:P527 wdt:P1477 wdt:P1303 wdt:P463} ?a ?p ?v. }
+UNION { VALUES (?p ?s) {(p:P569 psv:P569)(p:P570 psv:P570)(p:P571 psv:P571)(p:P576 psv:P576)} ?a ?p ?st. ?st a wikibase:BestRank; ?s ?t. ?t wikibase:timeValue ?v; wikibase:timePrecision ?pr. FILTER(?pr>=9) }
+SERVICE wikibase:label { bd:serviceParam wikibase:language "nl,en,mul". } }`;
+  const res=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{signal:AbortSignal.timeout(9000)});
+  if(!res.ok)return[];
+  const rows=(await res.json()).results.bindings,d={};let human=false;
+  for(const x of rows){
+    if(x.a.value!==rows[0].a.value)continue;
+    const p=x.p.value.split('/').pop(),v=x.vLabel?.value||'';
+    if(p==='P31'&&x.v.value.endsWith('/Q5'))human=true;
+    if(v&&!/^Q\d+$/.test(v)&&!d[p]?.includes(v))(d[p]||=[]).push(v);
+  }
+  const year=p=>d[p]&&String(Math.min(...d[p].map(v=>parseInt(v)))),some=(l,n=6)=>l.slice(0,n).join(', ')+(l.length>n?' en meer':''),out=[];
+  const add=(ask,a)=>{if(a)out.push({ask,a})};
+  if(human){
+    add(`In welk jaar is ${name} geboren?`,year('P569'));add(`In welke plaats is ${name} geboren?`,d.P19&&some(d.P19));
+    add(`Uit welk land ${d.P570?'kwam':'komt'} ${name}?`,d.P27&&some(d.P27));add(`In welk jaar is ${name} overleden?`,year('P570'));
+    const real=d.P1477?.[0];if(real&&norm(real)!==norm(name))add(`Wat is de echte naam van ${name}?`,real);
+    const ins=(d.P1303||[]).filter(x=>!/^(stem|zang|voice)$/i.test(x));if(ins.length)add(`Noem een instrument dat ${name} ${d.P570?'bespeelde':'bespeelt'}.`,some(ins));
+    if(d.P463)add(`Noem een groep waar ${name} bij hoorde.`,some(d.P463));
+  }else{
+    const land=d.P495||d.P27;add(`In welk jaar is ${name} opgericht?`,year('P571'));add(`Uit welk land komt ${name}?`,land&&some(land));
+    add(`In welke plaats is ${name} begonnen?`,d.P740&&some(d.P740));add(`In welk jaar is ${name} gestopt?`,year('P576'));
+    if(d.P527)add(d.P527.length>2?`Noem twee leden of oud-leden van ${name}.`:`Noem een lid van ${name}.`,some(d.P527,8));
+  }
+  return out;
+}
+async function otherSongs(t){
+  const a=t.artists[0],q=off=>api('/search?'+new URLSearchParams({q:`artist:"${a.replace(/"/g,' ')}"`,type:'track',limit:10,offset:off})).then(x=>x.tracks?.items||[]);
+  const got=await Promise.allSettled([q(0),q(10)]),coming=await Promise.resolve(S.next).catch(()=>null);
+  // Nummers die nog in het spel zitten of al geweest zijn, doen niet mee.
+  const seen=new Set([t,coming,...(S.queue||[]),...S.log.map(r=>r.t)].filter(Boolean).map(x=>norm(x.title)));
+  return got.flatMap(x=>x.value||[]).filter(usable).map(toTrack).filter(x=>{
+    const k=norm(x.title);
+    return (t.aid?x.aid===t.aid:norm(x.artists[0])===norm(a))&&!/\b(live|remix|karaoke|instrumental|demo|commentary|intro|interlude)\b/i.test(x.title)&&!seen.has(k)&&seen.add(k)});
+}
+async function jokerQuestions(t){
+  const name=t.artists[0],[f,l]=await Promise.all([facts(t.aid,name).catch(()=>[]),otherSongs(t).catch(()=>[])]);
+  const know=shuffle(f),songs=[...l],q=[],same=x=>norm(x.album)===norm(t.album);
+  const take=ok=>{const i=songs.findIndex(ok);return i<0?null:songs.splice(i,1)[0]};
+  const duet=take(x=>x.artists.length>1);if(duet)q.push({ask:`Met wie maakte ${name} het nummer ‘${clean(duet.title)}’?`,a:duet.artists.slice(1).join(', ')});
+  const alb=take(x=>!x.comp&&!x.single&&!same(x)&&norm(x.album)!==norm(x.title));if(alb)q.push({ask:`Op welk album staat ‘${clean(alb.title)}’?`,a:alb.album});
+  const yr=take(x=>!same(x));if(yr){await Promise.race([findYear(yr),sleep(6000)]);if(yr.year)q.push({ask:`Uit welk jaar komt ‘${clean(yr.title)}’?`,a:String(yr.year)})}
+  const hear=songs.map(x=>({ask:`Welk nummer van ${name} is dit?`,a:x.title,t:x}));
+  // Ongeveer de helft weetjes, de rest luisteren; ontbreekt er iets, dan vult het andere aan.
+  q.push(...know.splice(0,4),...hear.splice(0,3));
+  for(const x of [...know,...hear]){if(q.length>=JOKER_MAX)break;q.push(x)}
+  const out=shuffle(q).slice(0,JOKER_MAX);out.forEach(x=>{if(x.t)S.usedKeys.add(key(x.t.title,x.t.artists[0]))});
+  return out;
+}
+function jokerIntro(){
+  const r=S.round,team=S.mode==='solo'?'':esc(S.names[r.turn]);
+  $('#q').innerHTML=`<div class="card ask jk"><div class="bighat">${HAT}</div><h1>${team?team+', joker inzetten?':'Joker inzetten?'}</h1><p class="dim">Je krijgt maximaal ${JOKER_MAX} vragen over ${esc(r.t.artists[0])}. Elk goed antwoord is 1 punt. Dit kan één keer per spel. De klok staat zolang stil.</p>
+  <button class="main wide" id="jgo">Zet joker in</button><button class="link" id="jno">Toch niet</button></div>`;
+  $('#undo').hidden=true;fit();
+  $('#jno').onclick=()=>question();
+  on('#jgo',async()=>{
+    const from=Date.now(),b=$('#jgo');b.textContent='Vragen zoeken…';$('#jno').hidden=true;
+    const pauze=()=>{S.began+=Date.now()-from};
+    try{
+      if(wantPlay)await stop().catch(()=>{});
+      const qs=await jokerQuestions(r.t);
+      if(qs.length<3){question();throw Error(`Over ${r.t.artists[0]} kan ik nu te weinig vragen vinden. De joker blijft bewaard.`)}
+      S.jokers.add(r.turn);r.joker={p:r.turn,qs,ok:[],open:false,now:null};
+    }finally{pauze()}
+    r.joker.from=Date.now();stage('',true);jokerQuestion();
+  });
+}
+function jokerQuestion(){
+  const r=S.round,j=r.joker,n=j.ok.length,x=j.qs[n],team=S.mode==='solo'?'':esc(S.names[j.p]);
+  j.now=x?.t?(x.sub||={t:x.t,heard:false}):null;
+  $('#ttl').innerHTML=`<span class="jt">${HAT}Joker${team?' van '+team:''}</span>`;
+  const bar=$('.bar');$('#play').hidden=!j.now;if(bar)bar.hidden=!j.now;$('#swl').hidden=true;
+  const dots=`<div class="card dots" role="img" aria-label="${jokerPts(j)} van de ${n} goed">${j.qs.map((_,i)=>`<i class="${i<n?(j.ok[i]?'hit':'miss'):i===n?'now':''}">${i<n?(j.ok[i]?CHECK:CROSS):i+1}</i>`).join('')}</div>`;
+  if(!x){
+    const p=jokerPts(j);
+    $('#q').innerHTML=`<div class="card ask jk"><div class="bighat">${HAT}</div><h1>${p} van de ${n} goed</h1><p class="dim">${team||'Je'} krijgt er ${p} ${p===1?'punt':'punten'} bij en gaat verder met de titel.</p><button class="main wide" id="jend">Verder met het nummer</button></div>${dots}`;
+    // Eerdere antwoorden van deze ronde liggen nu vast, want de joker hangt eraan.
+    on('#jend',()=>{S.began+=Date.now()-j.from;j.now=null;r.undo=[];stage(`Nummer ${S.i}`);clock();question()});
+  }else{
+    const shut=j.now&&!j.now.heard;
+    $('#q').innerHTML=`<div class="card ask"><p class="dim">Vraag ${n+1} van ${j.qs.length}, voor 1 punt</p><h1>${esc(x.ask)}</h1>
+    ${j.open?`<p class="shown">${esc(x.a)}</p><div class="row judge"><button class="no" id="no"><i>${CROSS}</i>Fout</button><button class="yes" id="yes"><i>${CHECK}</i>Goed</button></div>`:`<button class="main wide" id="show" ${shut?'disabled':''}>Toon het antwoord</button>`}</div>${dots}`;
+    const go=ok=>{if(wantPlay)stop().catch(()=>{});j.ok.push(ok);j.open=false;jokerQuestion()};
+    if(j.open){$('#yes').onclick=()=>go(true);$('#no').onclick=()=>go(false)}else $('#show').onclick=()=>{j.open=true;jokerQuestion()};
+  }
+  const u=$('#undo');u.hidden=!n;u.onclick=()=>{if(wantPlay)stop().catch(()=>{});j.ok.pop();j.open=true;jokerQuestion()};
+  fit();
 }
 function reveal(){
   const r=S.round,t=r.t,final=timeUp(),solo=S.mode==='solo';
   gameScreen(true);
   app.innerHTML=`<div class="media" id="media">${t.img?`<img class="big" src="${esc(t.img)}" alt="Albumhoes van ${esc(t.album)}">`:''}</div>
   <div class="info mid" id="info">${t.img?`<img src="${esc(t.img)}" alt="">`:''}<div><div class="year" id="yr"></div><h1>${esc(t.title)}</h1><p>${esc(t.artists.join(', '))}</p><p class="dim">${esc(t.album)}</p></div></div>
-  <div class="card steps right">${STEPS.map((x,i)=>{const w=r.won[i];return`<div class="stage ${w===null?'miss':'hit'}"><i>${w===null?CROSS:CHECK}</i><span>${x.name}</span><b class="who">${w===null?'Fout':`${solo?'':esc(S.names[w])+' '}+${x.pts}`}</b></div>`}).join('')}${allBy(r)?`<p>★ Alles goed${solo?'':', '+esc(S.names[r.won[0]])}: +${BONUS}</p>`:''}</div>
+  <div class="card steps right">${STEPS.map((x,i)=>{const w=r.won[i];return`<div class="stage ${w===null?'miss':'hit'}"><i>${w===null?CROSS:CHECK}</i><span>${x.name}</span><b class="who">${w===null?'Fout':`${solo?'':esc(S.names[w])+' '}+${x.pts}`}</b></div>`}).join('')}${allBy(r)?`<p>★ Alles goed${solo?'':', '+esc(S.names[r.won[0]])}: +${BONUS}</p>`:''}${r.joker?`<p>${HAT} Joker${solo?'':' '+esc(S.names[r.joker.p])}: +${jokerPts(r.joker)}</p>`:''}</div>
   <div class="card right"><div class="rank ${S.names.length>4?'two':''}" id="rank"></div></div>
   <button class="main wide right" id="next">${final?'Naar de uitslag':'Volgende nummer'}</button>`;
   $('#yr').textContent=t.year||'Jaar onbekend';scrollTo(0,0);
@@ -645,7 +754,7 @@ function end(){
   const rank=S.rank.map(i=>[S.names[i],total(i)]).sort((a,b)=>b[1]-a[1]),win=rank.filter(x=>x[1]===rank[0][1]);
   gameScreen(false);fit();playing(false);S.round=null;
   const party=rank[0][1]?`<div class="conf" aria-hidden="true">${Array.from({length:60},()=>{const R=Math.random;return`<i style="left:${R()*100}%;background:${['#ffc658','#ff6f91','#5fdc9f','#fff8f5'][Math.floor(R()*4)]};--x:${R()*160-80}px;--a:${R()*1400-700}deg;animation-duration:${2.4+R()*2.4}s;animation-delay:${R()*.9}s"></i>`}).join('')}</div>`:'';
-  app.innerHTML=`${party}${hero('small idle')}<h1 class="mid">${S.mode==='solo'?`Je hebt ${rank[0][1]} van de ${S.log.length*10} punten`:win.length>1?`Gelijkspel: ${esc(win.map(x=>x[0]).join(' en '))}`:`${esc(rank[0][0])} wint`}</h1>
+  app.innerHTML=`${party}${hero('small idle')}<h1 class="mid">${S.mode==='solo'?`Je hebt ${rank[0][1]} van de ${S.log.reduce((s,r)=>s+10+(r.joker?.ok.length||0),0)} punten`:win.length>1?`Gelijkspel: ${esc(win.map(x=>x[0]).join(' en '))}`:`${esc(rank[0][0])} wint`}</h1>
   <div class="card"><table>${rank.map(x=>`<tr><td>${esc(x[0])}</td><td>${x[1]}</td></tr>`).join('')}</table></div>
   <div class="card"><h2>Gespeelde nummers</h2><table>${S.log.map(r=>`<tr><td>${esc(r.t.title)}<br><small>${esc(r.t.artists.join(', '))}</small></td><td>${r.t.year||'?'}</td></tr>`).join('')}</table></div><button class="main wide" id="again">Nieuwe quiz</button>`;
   scrollTo(0,0);on('#again',home);
