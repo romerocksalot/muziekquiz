@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://thomasbakkeren.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-26.15">
+<meta name="version" content="2026-12-26.16">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -13,7 +13,8 @@ html{background:var(--bg)}
 body{margin:0;min-height:100dvh;color:var(--ink);font:400 17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
 body::before,body::after{content:"";position:fixed;z-index:-2;pointer-events:none}
 body::before{inset:0;background:radial-gradient(90% 60% at 50% 0,#a11a43 0,#5d1030 42%,transparent 100%),var(--bg)}
-body::after{z-index:-1;inset:-20%;background:radial-gradient(28% 24% at 24% 38%,rgba(255,110,90,.34),transparent),radial-gradient(30% 26% at 78% 58%,rgba(180,60,220,.3),transparent),radial-gradient(26% 20% at 40% 86%,rgba(255,170,70,.2),transparent);animation:drift 26s ease-in-out infinite alternate}
+body::after{z-index:-2;inset:-20%;background:radial-gradient(28% 24% at 24% 38%,rgba(255,110,90,.34),transparent),radial-gradient(30% 26% at 78% 58%,rgba(180,60,220,.3),transparent),radial-gradient(26% 20% at 40% 86%,rgba(255,170,70,.2),transparent);animation:drift 26s ease-in-out infinite alternate}
+main::after{content:"";position:fixed;z-index:-1;left:0;right:0;bottom:0;height:22vh;background:linear-gradient(transparent,var(--bg));pointer-events:none}
 @keyframes drift{from{transform:translate3d(-4%,-3%,0)}to{transform:translate3d(5%,4%,0) scale(1.12)}}
 main{max-width:620px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 h1{font-size:2.1rem;font-weight:700;letter-spacing:-.022em;line-height:1.12;margin:0 0 8px;text-wrap:balance}
@@ -57,7 +58,7 @@ summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-c
 summary::after{content:"";width:8px;height:8px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .3s var(--ease)}details[open]>summary::after{transform:rotate(45deg)}
 .in{padding:4px 18px 18px}
 #msg{position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:5;background:#ffb3a6;color:#3a0d05;border-radius:16px;padding:12px 16px;margin-bottom:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:rise .4s var(--ease)}#msg:empty{display:none}
-.bar{height:8px;background:rgba(0,0,0,.32);box-shadow:inset 0 1px 3px rgba(0,0,0,.4),0 .5px 0 rgba(255,255,255,.16);border-radius:9px;overflow:hidden;margin:18px 0 4px}.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(#ffe3a3,#ffb93c)}
+
 /* Grammofoon onder de stolp */
 .hero{position:relative;width:min(74vw,42dvh,330px);aspect-ratio:1;margin:-6px auto 6px;cursor:pointer;filter:drop-shadow(0 22px 26px rgba(20,0,8,.5));-webkit-user-select:none;user-select:none}
 .hero.small{width:min(62vw,34dvh,280px)}
@@ -92,9 +93,17 @@ html.game main{height:100dvh;display:flex;flex-direction:column;padding-top:calc
 html.game #app{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;justify-content:center}html.game #app>*{flex:none;margin-top:0;margin-bottom:0}
 html.game #msg{position:fixed;left:16px;right:16px;max-width:588px;margin:auto}
 html.game .card{margin:0;padding:16px}html.game p{margin-bottom:0}
-html.game #app>.hero{flex:1 1 0;width:100%;aspect-ratio:auto;min-height:84px;max-height:40dvh}html.game .bar{margin:0}
+html.game #app>.show{flex:1 1 0;max-height:max(47dvh,320px);display:flex;gap:12px;align-items:stretch}.left{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}.left .hero{flex:1 1 0;width:100%;aspect-ratio:auto;min-height:84px;margin:6px 0 0}
+.status{align-self:stretch;flex-wrap:wrap;gap:4px 10px!important;min-height:36px}#ttl{font-weight:600;color:var(--ink);font-size:1.05rem}
+.ctl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:26px}.ctl #sec{justify-self:end;color:var(--dim);font-variant-numeric:tabular-nums;font-weight:500}
+#play{width:76px;height:76px;padding:0;border-radius:50%;color:#2f1c00;background:radial-gradient(100% 80% at 50% 112%,rgba(255,244,200,.85),transparent 62%),linear-gradient(#ffe09a,#ffc04a 50%,#f9ab2b);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.9),inset 0 -1.5px 1px rgba(160,84,0,.35),0 12px 28px rgba(255,170,40,.32),0 3px 8px rgba(15,0,7,.3)}#play:disabled{opacity:1}
+#play .ic{position:absolute;inset:18px;width:40px;height:40px;fill:currentColor;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;transition:transform .35s var(--ease),opacity .2s}.st,.playing .pl{opacity:0;transform:scale(.5)}.playing .st{opacity:1;transform:none}
+.ringy{position:absolute;inset:-7px;width:90px;height:90px;transform:rotate(-90deg);fill:none;stroke-width:3.5;stroke-linecap:round}.ringy circle:first-child{stroke:rgba(255,255,255,.16)}#ring{stroke:#fff;stroke-dasharray:1 2;stroke-dashoffset:1}
+.wait .ringy{animation:spin1 1s linear infinite}.wait .ringy circle:first-child{stroke:#fff;stroke-dasharray:60 200}@keyframes spin1{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
+#rep{width:50px;height:50px;min-height:0;padding:13px;border-radius:50%;justify-self:start}#rep svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#rep:disabled{opacity:.35}
+html.game .ask{position:relative}.back:not([hidden])+p{min-height:34px;margin-top:-2px}.players.many div{position:relative;padding-right:15px}.players.many em{position:absolute;right:3px;top:50%;margin-top:-.62em;font-size:.5rem}.clock.fin:not(:has(em)){padding-left:14px}
 #q{display:flex;flex-direction:column;gap:12px}
-.back{width:38px;height:38px;min-height:0;padding:8px;color:var(--ink)}.back svg{display:block;width:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.back{position:absolute!important;left:12px;top:12px;width:36px;height:36px;min-height:0;padding:8px;color:var(--ink);z-index:2}.back svg{display:block;width:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.game #app>.media{flex:1 1 0;min-height:84px;max-height:min(46dvh,340px);animation:none}
 .media{position:relative;display:grid;place-items:center;min-width:0}.media.has{border-radius:28px;overflow:hidden;background:#000;box-shadow:0 20px 46px rgba(10,0,5,.5)}
 .media .big{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.45);animation:cover .8s var(--ease) both}
@@ -107,13 +116,13 @@ html.game #app>.media{flex:1 1 0;min-height:84px;max-height:min(46dvh,340px);ani
 .stage{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;min-width:0}.stage>i{flex:none!important;width:28px}.stage>span{font-size:.84rem}
 .stage>b{font-size:.76rem;font-weight:600;line-height:1.2;max-width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.stage.miss>b.who{color:var(--dim);font-weight:400}
 .steps>p{grid-column:1/-1;text-align:center;font-size:.88rem;color:var(--acc);font-weight:600;padding-top:4px}
-.players{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}.players div{background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.07));box-shadow:inset 0 1px .5px rgba(255,255,255,.35),0 8px 18px rgba(15,0,7,.22);border-radius:18px;padding:7px 8px;text-align:center;min-width:0}
-.players span{display:block;font-size:.84rem;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players b{font-size:1.15rem;line-height:1.25;font-variant-numeric:tabular-nums}
+.players{display:flex;flex-direction:column;gap:6px;width:clamp(122px,34vw,190px)}.players.many{display:grid;grid-template-columns:1fr 1fr;align-content:start;width:clamp(178px,48vw,300px);gap:5px}.players div{display:flex;align-items:center;gap:5px;min-width:0;min-height:36px;padding:4px 11px;border-radius:13px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.07));box-shadow:inset 0 1px .5px rgba(255,255,255,.35),0 6px 14px rgba(15,0,7,.2)}.players.many div{padding:4px 17px 4px 8px;min-height:32px}
+.players span{flex:1;min-width:0;font-size:.88rem;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players b{font-size:1.1rem;font-variant-numeric:tabular-nums}
 .shown{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 html.game .ask h1{font-size:1.55rem;margin-bottom:12px}html.game .judge{margin:12px 0 0}html.game .judge i{width:72px;height:72px}html.game .judge button{gap:5px}
 .hat{width:1.35em;height:1.35em;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vertical-align:-.3em;flex:none}.hat circle{stroke:none}
 button.joker{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:10px;font-weight:600;color:#fff;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0) 52%),linear-gradient(#a05cf0,#6a2bc4);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1.5px 1px rgba(40,0,90,.4),0 10px 26px rgba(120,50,220,.35)}
-.players div{position:relative}.players em{position:absolute;right:7px;bottom:7px;font-size:.72rem;line-height:1;color:#c9a0ff}.players .turn em{color:#7a35d6}
+.players em{font-size:.66rem;line-height:1;color:#c9a0ff}.players .turn em{color:#7a35d6}
 .jk{text-align:center}.jk h1{margin:8px 0!important}.jk .main{margin-top:14px}.jk .link{margin-top:4px}.bighat{width:68px;height:68px;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:1.75rem;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0) 52%),linear-gradient(#a05cf0,#6a2bc4);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),0 12px 26px rgba(100,40,200,.45);animation:pop .5s var(--ease)}
 .jt{display:inline-flex;align-items:center;gap:8px;color:#d9bdff;font-weight:600}
 .dots{display:flex;justify-content:center;gap:5px}.dots i{flex:0 1 28px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.8rem;font-weight:600;background:var(--fill);color:var(--dim)}.dots .now{background:var(--acc);color:#2f1c00}.dots .hit{background:linear-gradient(#4be07a,#1fae4f)}.dots .miss{background:linear-gradient(#ff6a60,#e2302b)}.dots svg{width:100%;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
@@ -121,8 +130,8 @@ button.joker{display:flex;align-items:center;justify-content:center;gap:9px;marg
 @media(max-height:700px){html.game #app,#q{gap:9px}html.game .judge i{width:62px;height:62px}html.game .card{padding:12px 14px}.info>img{width:88px;height:88px}.info h1{font-size:1.25rem}.year{font-size:1.9rem}html.game .shown{padding:11px;font-size:1.25rem}html.game .rank>div{min-height:38px}}
 /* Telefoon op zijn kant: twee kolommen */
 @media(orientation:landscape) and (max-height:560px){html.game main{max-width:940px}
-html.game #app{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:auto;column-gap:20px;align-content:center}html.game #app>*{grid-column:1}html.game #app>#q,html.game #app>.right{grid-column:2}html.game #app>#q{grid-row:1/span 6;align-self:center}
-html.game #app>.hero,html.game #app>.media{height:38dvh;min-height:0}html.game #app>.media{height:50dvh;grid-row:1/span 2}html.game #app>.info{grid-row:3/span 2}}
+html.game #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:auto;column-gap:20px;align-content:center}html.game #app>*{grid-column:1}html.game #app>#q,html.game #app>.right{grid-column:2}html.game #app>#q{grid-row:1/span 6;align-self:center}
+html.game #app>.show{height:56dvh;max-height:none;min-height:0}html.game #app>.media{height:50dvh;grid-row:1/span 2}html.game #app>.info{grid-row:3/span 2}}
 /* Beurten en stappen */
 .players .turn{background:linear-gradient(#fff,#ffe6da);color:#4a0f26}.players .turn span{color:inherit;font-weight:600}
 .ask{text-align:center}.ask p{margin-bottom:4px}.ask h1{font-size:1.75rem;margin-bottom:16px}.ask input{text-align:center;font-size:1.15rem}
@@ -221,7 +230,7 @@ window.onSpotifyWebPlaybackSDKReady=()=>{
   player.addListener('not_ready',()=>{browserDevice=null});
   player.addListener('account_error',()=>msg('Afspelen lukt alleen met Spotify Premium.'));
   player.addListener('initialization_error',()=>msg('Afspelen lukt niet in deze browser. Kies bij "Geluid via" een ander apparaat.'));
-  player.addListener('autoplay_failed',()=>msg('Je browser hield het geluid tegen. Tik nog eens op Speel af.'));
+  player.addListener('autoplay_failed',()=>msg('Je browser hield het geluid tegen. Tik nog eens op de afspeelknop.'));
   player.connect();
 };
 const loadSdk=()=>{const s=document.createElement('script');s.src='https://sdk.scdn.co/spotify-player.js';document.head.append(s)};
@@ -241,27 +250,37 @@ async function startTrack(body,id){
       return await api('/me/player/play?device_id='+encodeURIComponent(S.device==='browser'?browserDevice:S.device),'PUT',body);
     }catch(e){
       if(e.status!==404)throw e;
-      if(n===4)throw Error(S.device==='browser'?'Spotify kan de speler op dit apparaat niet vinden. Tik nog eens op Speel af, of kies hieronder een ander apparaat.':'Spotify kan het gekozen apparaat niet vinden. Open Spotify daar, speel kort iets af en kies het hieronder.');
+      if(n===4)throw Error(S.device==='browser'?'Spotify kan de speler op dit apparaat niet vinden. Tik nog eens op de afspeelknop, of kies hieronder een ander apparaat.':'Spotify kan het gekozen apparaat niet vinden. Open Spotify daar, speel kort iets af en kies het hieronder.');
       await sleep(1000);
     }
   }
 }
-async function play(){
+// Spelen gaat verder waar je stopte; met restart begint het fragment opnieuw.
+async function play(restart){
   clearTimeout(timer);const id=++run;wantPlay=true;
   if(S.device==='browser')player?.activateElement?.();
-  const r=playable(),t=r.t,b=$('#play'),label=b?.textContent;
+  const r=playable(),t=r.t,box=$('#ctl'),at=restart?0:r.at||0;
   r.pos??=S.start==='begin'?0:Math.floor(t.ms*(.2+Math.random()*.4));
-  const slow=setTimeout(()=>{if(b)b.textContent='Verbinden…'},1000);
-  try{await startTrack({uris:[t.uri],position_ms:r.pos},id)}finally{clearTimeout(slow);if(b)b.textContent=label}
+  const slow=setTimeout(()=>box?.classList.add('wait'),400);
+  try{await startTrack({uris:[t.uri],position_ms:Math.floor(r.pos+at)},id)}finally{clearTimeout(slow);box?.classList.remove('wait')}
   if(id!==run){if(!wantPlay)await pause();return}
-  playing(true);
-  const bar=$('.bar i');
-  unlock(r);
-  if(S.secs){timer=setTimeout(()=>{stop().catch(e=>msg(e.message))},S.secs*1000);
-    if(bar){anim?.cancel();anim=bar.animate([{width:'0'},{width:'100%'}],{duration:S.secs*1000})}}
+  r.at=at;r.from=performance.now()-at;unlock(r);playing(true);
+  if(S.secs){
+    const all=S.secs*1000,ring=$('#ring');
+    timer=setTimeout(()=>{r.at=0;stop().catch(e=>msg(e.message))},all-at);
+    if(ring){anim?.cancel();anim=ring.animate([{strokeDashoffset:1-at/all},{strokeDashoffset:0}],{duration:all-at})}
+  }
+}
+async function halt(){const r=playable();r.at=Math.max(0,performance.now()-r.from);await stop()}
+// Zet de knoppen gelijk met wat er speelt.
+function controls(){
+  const p=$('#play');if(!p||!S.round)return;
+  const r=playable(),on=document.body.classList.contains('playing'),at=on?performance.now()-r.from:r.at||0;
+  p.setAttribute('aria-label',on?'Stop':'Speel af');$('#rep').disabled=!r.heard;
+  if(S.secs){$('#sec').textContent='0:'+String(Math.max(0,Math.ceil(S.secs-at/1000))).padStart(2,'0');$('#ring').style.strokeDashoffset=1-Math.min(1,at/1000/S.secs)}
 }
 // Het antwoord mag in beeld zodra het nummer speelt.
-function unlock(r){r.heard=true;const b=playable()===r&&$('#show,#f button');if(b)b.disabled=false}
+function unlock(r){r.heard=true;const b=playable()===r&&$('#show,#f button');if(b)b.disabled=false;controls()}
 async function stop(){playing(false);run++;wantPlay=false;clearTimeout(timer);anim?.cancel();await pause()}
 async function pause(){
   if(S.device==='browser')return player?.pause();
@@ -474,7 +493,7 @@ const hero=(cls='')=>`<div class="hero ${cls}" id="hero" aria-hidden="true"><svg
 <ellipse cx="353" cy="163" rx="54" ry="20" fill="#fff" fill-opacity=".8" transform="rotate(-36 353 163)"/></svg></div>`;
 // Tik op de grammofoon voor een wolk muzieknoten.
 document.addEventListener('click',e=>{const h=e.target.closest?.('#hero');if(!h||h.classList.contains('pop'))return;h.classList.add('pop');setTimeout(()=>h.classList.remove('pop'),2500)});
-const playing=v=>document.body.classList.toggle('playing',v);
+const playing=v=>{document.body.classList.toggle('playing',v);controls()};
 /* ---------- Schermen ---------- */
 let S={},seekDevices;
 const cur=()=>S.round.t;
@@ -497,6 +516,7 @@ const BONUS=2;
 const ABOUT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.200c1.700-1.600 3.300-1.600 5 0s3.300 1.600 5 0M7 14.800c1.700-1.600 3.300-1.600 5 0s3.300 1.600 5 0"/></svg>';
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.8 12.6 3.5 3.6 7-8.2"/></svg>',CROSS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8 8 8m0-8-8 8"/></svg>';
 const HAT='<svg class="hat" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 17.5 3.4 9.3c2.300-.4 4 .5 5 2.300C8.600 8.200 9.700 5.700 12 4c2.300 1.700 3.400 4.200 3.600 7.600 1-1.800 2.700-2.700 5-2.300l-1.800 8.200z"/><path d="M5.200 20.300h13.600"/><circle cx="3.300" cy="8.300" r="1.700"/><circle cx="12" cy="3.200" r="1.700"/><circle cx="20.700" cy="8.300" r="1.700"/></svg>';
+const BACK='<button class="back" id="undo" aria-label="Vorige antwoord terugdraaien" hidden><svg viewBox="0 0 24 24"><path d="M8.500 5 4 9.500 8.500 14M4.500 9.500H14a5.500 5.500 0 0 1 0 11h-3"/></svg></button>';
 const STEPS=[
   {name:'Artiest',ask:'Wie is de artiest?',pts:3,get:t=>t.artists.join(', '),ok:(g,t)=>t.artists.some(a=>similar(g,a))},
   {name:'Titel',ask:'Hoe heet het nummer?',pts:2,get:t=>t.title,ok:(g,t)=>similar(g,t.title)},
@@ -504,7 +524,7 @@ const STEPS=[
   {name:'Jaartal',ask:'Uit welk jaar komt het?',pts:2,get:t=>String(t.year||'Onbekend'),ok:(g,t)=>+g===t.year}];
 const allBy=r=>r.won.length===STEPS.length&&!r.near&&r.won[0]!==null&&r.won.every(w=>w===r.won[0]);
 // In de slotronde telt alles dubbel, behalve de joker. Een jaartal dat er hooguit NEAR jaar naast zit, is 1 punt.
-const NEAR=2,mult=r=>r.finale?2:1,stepPts=(r,i)=>(i===3&&r.near?1:STEPS[i].pts)*mult(r);
+const NEAR=2,mult=r=>r.finale&&r.dbl?2:1,stepPts=(r,i)=>(i===3&&r.near?1:STEPS[i].pts)*mult(r);
 const roundPts=(r,p)=>r.won.reduce((s,w,i)=>s+(w===p?stepPts(r,i):0),(allBy(r)&&r.won[0]===p?BONUS*mult(r):0)+(r.joker?.p===p?jokerPts(r.joker):0));
 const JOKER_MAX=5,JOKER_PTS=2,jokerPts=j=>j.ok.filter(Boolean).length*JOKER_PTS;
 const total=p=>S.log.reduce((s,r)=>s+roundPts(r,p),0);
@@ -528,7 +548,7 @@ async function home(){
   const names=Array.isArray(o.names)&&o.names.length?o.names.map(n=>/^(Speler|Team) \d+$/.test(n)?'':n):['',''];
   const opt=(v,t,c)=>`<option value="${esc(v)}" ${String(v)===String(c)?'selected':''}>${esc(t)}</option>`;
   const g=saved(),pts=g&&(S={log:g.log,names:g.names,round:null},g.names.map((n,i)=>[n,total(i)]).sort((a,b)=>b[1]-a[1]));
-  app.innerHTML=`${hero('idle')}<h1 class="mid">Grijsgedraaid</h1>${g?`<div class="card" id="saved"><h2>Verder met jullie spel?</h2><p class="dim">Nummer ${g.i}${g.log.at(-1).finale?', slotronde':g.mins?`, nog ${Math.floor(Math.max(0,g.left)/60000)}:${String(Math.floor(Math.max(0,g.left)/1000)%60).padStart(2,'0')} te gaan`:''}. ${esc(pts.slice(0,4).map(x=>x.join(' ')).join(', '))}${pts.length>4?' en meer':''}</p><button class="main wide" id="goon">Verder spelen</button><button class="link wide2" id="drop">Weggooien</button></div>`:''}
+  app.innerHTML=`${hero('idle')}<h1 class="mid">Grijsgedraaid</h1>${g?`<div class="card" id="saved"><h2>Verder met jullie spel?</h2><p class="dim">Ronde ${Math.ceil(g.i/g.names.length)}${g.log.at(-1).finale?', de laatste':g.mins?`, nog ${Math.floor(Math.max(0,g.left)/60000)}:${String(Math.floor(Math.max(0,g.left)/1000)%60).padStart(2,'0')} te gaan`:''}. ${esc(pts.slice(0,4).map(x=>x.join(' ')).join(', '))}${pts.length>4?' en meer':''}</p><button class="main wide" id="goon">Verder spelen</button><button class="link wide2" id="drop">Weggooien</button></div>`:''}
   <div class="card list"><label class="r"><span>Muziek uit</span><select id="list">${opt('random','Verrassing, zonder afspeellijst',o.list)}<optgroup label="Jouw afspeellijsten">${lists.map(l=>opt(l.id,l.name,o.list)).join('')}</optgroup></select></label>
   <div class="r stack" id="decl"><span>Periode</span><div class="chips" role="group" aria-label="Periode"><button type="button" data-p="">Alles</button>${Object.keys(ARTISTS).map(d=>`<button type="button" data-p="${d}">${d==='1950'?'Voor 1960':'Jaren '+d.slice(2)}</button>`).join('')}</div></div>
   <div class="r stack" id="genl"><span>Genres</span><div class="chips" role="group" aria-label="Genres"><button type="button" data-g="">Alles</button>${Object.entries(GENRES).map(([k,l])=>`<button type="button" data-g="${k}">${esc(l)}</button>`).join('')}</div></div>
@@ -574,9 +594,9 @@ async function home(){
     app.querySelectorAll('[data-name]').forEach((x,i)=>names[i]=x.value);
     if(app.querySelectorAll('[data-name]').length!==n)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<input data-name aria-label="Naam team ${i+1}" autocomplete="off" maxlength="30" autocapitalize="words" enterkeyhint="done" placeholder="Naam team ${i+1}" value="${esc(names[i]??'')}">`).join('');
     $('#cnt').textContent=n;app.querySelector('[data-d="-1"]').disabled=n<2;app.querySelector('[data-d="1"]').disabled=n>9;
-    const c=conf(),q=Math.max(solo?1:n+1,Math.round($('#mins').value*60/roundSecs(c.secs,solo?'solo':'group',n)));
+    const c=conf(),q=Math.max(1,Math.round($('#mins').value*60/roundSecs(c.secs,solo?'solo':'group',n))),rd=$('#mins').value*60<roundSecs(c.secs,'group',n)*n*1.3?1:Math.max(2,Math.round(q/n));
     const long=c.secs?c.secs+' seconden per fragment':'helemaal afgespeeld';
-    $('#est').textContent=+$('#mins').value?`Ongeveer ${q} ${q===1?'nummer':'nummers'}, ${long}`:`Zonder klok, ${long}. Na elk nummer kunnen jullie stoppen.`;check()};
+    $('#est').textContent=+$('#mins').value?(solo?`Ongeveer ${q} ${q===1?'nummer':'nummers'}, ${long}`:rd===1?`1 ronde met ${n} nummers, ${long}`:`Ongeveer ${rd} rondes, samen ${rd*n} nummers, ${long}`):`Zonder klok, ${long}. Na elk nummer kunnen jullie stoppen.`;check()};
   $('#names').oninput=()=>check();
   app.querySelectorAll('select').forEach(x=>x.addEventListener('change',sync));sync();
   // Alleen als er echt een ander apparaat te kiezen valt, verschijnt de keuze. Sonos hoort daar nooit bij: dat staat Spotify niet toe.
@@ -618,26 +638,26 @@ function resume(g){
   const r=S.round=S.log.at(-1),busy=r.joker&&!r.joker.done;
   S.began=Date.now()-S.mins*60000+rest;if(busy||r.finale)S.hold=Date.now();
   if(!timeUp()){S.next=pick();S.next.catch(()=>{})}
-  r.media=findMedia(r.t);stage(`Nummer ${S.i}`,busy);
+  r.media=findMedia(r.t);stage(roundName(),busy);
   if(busy)jokerQuestion();else{clock();question()}
 }
 addEventListener('pagehide',save);
 async function nextRound(){
   const p=S.next||pick();S.next=null;const t=await p;
   if(!t||S.i&&left()<=0)return end();
-  // De slotronde begint als er nog net tijd (of muziek) is om elk team een nummer te geven. De klok doet dan niet meer mee.
-  const avg=S.i?(S.mins*60000-left())/S.i:0;
+  // Een ronde is een nummer per team. De slotronde is altijd een hele ronde en begint als er geen tijd of muziek meer is voor nog twee.
+  const n=S.names.length,before=+S.round?.finale||0,avg=S.i?(S.mins*60000-left())/S.i:roundSecs(S.secs,'group',n)*1000;
   S.i++;S.last=S.queue?.length===0;S.pending=null;
-  const n=S.names.length,before=+S.round?.finale||0;
-  // Alleen als er genoeg nummers over zijn voor elk team.
-  // finale telt mee: het hoeveelste nummer van de slotronde is dit? 0 is een gewoon nummer.
-  const finale=S.mode==='solo'?0:before?before+1:S.i>1&&(!S.queue||S.queue.length>=n-1)&&(S.wantFinale||S.queue?.length===n-1||S.mins>0&&left()<avg*(n+.3))?1:0;
-  S.round={t,step:0,turn:(S.i-1)%S.names.length,open:false,won:[],undo:[],finale};
+  const have=S.queue?S.queue.length+1:Infinity,first=S.i===1,rest=first?S.mins*60000:left();
+  const tight=have<2*n||S.mins>0&&rest<avg*n*(first?1.3:1.5);
+  // finale telt mee: het hoeveelste nummer van de slotronde is dit? 0 is een gewoon nummer. Is er maar een ronde, dan telt die niet dubbel.
+  const finale=S.mode==='solo'?0:before?before+1:(S.i-1)%n===0&&have>=n&&(tight||S.wantFinale)?1:0,dbl=finale>1?!!S.round.dbl:!!finale&&!first;
+  S.round={t,step:0,turn:(S.i-1)%S.names.length,open:false,won:[],undo:[],finale,dbl};
   if(S.i===1)S.began=Date.now();
   if(finale)hold(true);
   if(!timeUp()){S.next=pick();S.next.catch(()=>{})}
   remember(t);S.round.media=findMedia(t);newRound();
-  if(finale===1){sound.sting();banner('<em>×2</em><b>Slotronde!</b><p>Elk team krijgt nog één nummer. Alle punten tellen dubbel.</p>',3200)}
+  if(finale===1&&dbl){sound.sting();banner('<em>×2</em><b>Slotronde!</b><p>Elk team krijgt nog één nummer. Alle punten tellen dubbel.</p>',3200)}
 }
 // Zonder speeltijd loopt er geen klok. Tijdens de joker staat de klok stil (S.hold).
 const left=()=>S.mins?S.began+S.mins*60000-(S.hold||Date.now()):Infinity;
@@ -663,26 +683,33 @@ async function banner(html,ms){
 }
 let ticked=0,beat=0;
 setInterval(()=>{
-  clock();if(++beat%20===0)save();
+  clock();controls();if(++beat%20===0)save();
   if(S.round&&!S.hold&&$('#clock')){const n=Math.ceil(left()/1000);if(n>0&&n<=10&&n!==ticked){ticked=n;sound.tick(n<=3)}}
   if(!S.round||S.hold||left()>0)return;
   const b=$('#next');if(b){if(!b.disabled)b.textContent='Naar de uitslag';$('#halt')?.remove()}else if($('#q'))timesUp();
 },250);
-function newRound(){S.log.push(S.round);stage(`Nummer ${S.i}`);clock();question()}
+function newRound(){S.log.push(S.round);stage(roundName());clock();question()}
 // Het speelscherm: grammofoon, statusregel, afspeelknop en daaronder de vraag.
 function stage(title,joker){
   gameScreen(true);
-  app.innerHTML=`${hero('small')}<div class="plate" id="turn" role="status" hidden></div><div class="status"><button class="back" id="undo" aria-label="Vorige antwoord terugdraaien" hidden><svg viewBox="0 0 24 24"><path d="M8.5 5 4 9.5 8.5 14M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg></button><span id="ttl">${title}</span>${joker?'':S.round.finale?'<span class="clock fin"><em>×2</em>Slotronde '+S.round.finale+'/'+S.names.length+'</span>':!S.mins?'':`<span class="clock" id="clock" role="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="9.5" pathLength="1"/></svg><b></b></span>`}</div>
-  <button class="main wide" id="play">Speel af</button>${S.secs?'<div class="bar"><i></i></div>':''}
-  <label id="swl" hidden style="margin-top:14px"><span>Geluid via</span><select id="swd"></select></label><div id="q"></div>`;
+  const f=S.round.finale,badge=joker?'':f?`<span class="clock fin">${S.round.dbl?'<em>×2</em>Slotronde':'Laatste ronde'}</span>`:!S.mins?'':`<span class="clock" id="clock" role="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="9.5" pathLength="1"/></svg><b></b></span>`;
+  app.innerHTML=`<div class="show"><div class="left"><div class="status"><span id="ttl">${title}</span>${badge}</div>${hero('small')}<div class="plate" id="turn" role="status" hidden></div></div><div class="players ${S.names.length>5?'many':''}" id="scores" aria-label="Stand"></div></div>
+  <div class="ctl" id="ctl"><span id="sec">${S.secs?'':'Heel nummer'}</span><button id="play" aria-label="Speel af"><svg class="ringy" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="39"/>${S.secs?'<circle id="ring" cx="42" cy="42" r="39" pathLength="1"/>':''}</svg><svg class="ic pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.200 5.300v13.400L19 12z"/></svg><svg class="ic st" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.500" y="6.500" width="11" height="11" rx="1.500"/></svg></button><button id="rep" aria-label="Opnieuw vanaf het begin" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.600 8.200A7.600 7.600 0 1 0 19.600 12M19.200 4v4.500h-4.500"/></svg></button></div>
+  <label id="swl" hidden><span>Geluid via</span><select id="swd"></select></label><div id="q"></div>`;
   // Alleen als afspelen mislukt, kun je hier een ander apparaat kiezen.
-  on('#play',async()=>{const r=playable();try{await play()}catch(e){unlock(r);await offerDevices().catch(()=>{});throw e}});
+  const start=again=>async()=>{const r=playable();try{await play(again)}catch(e){wantPlay=false;unlock(r);await offerDevices().catch(()=>{});throw e}};
+  on('#play',()=>document.body.classList.contains('playing')?halt():start()());on('#rep',start(true));controls();
   $('#swd').onchange=async e=>{const v=e.target.value;await stop().catch(()=>{});S.device=v};
   scrollTo(0,0);
 }
 async function offerDevices(){
   const d=await otherDevices();
   $('#swd').innerHTML=[{id:'browser',name:'Dit apparaat'},...d].map(x=>`<option value="${esc(x.id)}" ${x.id===S.device?'selected':''}>${esc(x.name)}</option>`).join('');$('#swl').hidden=false;fit();
+}
+const roundName=()=>`Ronde ${Math.ceil(S.i/S.names.length)}`;
+function scores(turn){
+  const b=$('#scores');if(!b)return;b.hidden=S.mode==='solo';
+  b.innerHTML=S.names.map((n,i)=>`<div class="${i===turn?'turn':''}"><span>${esc(n)}</span>${S.jokers.has(i)?'':`<em title="Joker nog te gebruiken">${HAT}</em>`}<b>${total(i)}</b></div>`).join('');
 }
 // Naamplaatje op de voet van de stolp: wie is er aan de beurt?
 function plate(i,text,joker){
@@ -693,10 +720,9 @@ function plate(i,text,joker){
 function question(){
   const r=S.round,t=r.t,st=STEPS[r.step],solo=S.mode==='solo',q=$('#q'),pts=st&&stepPts(r,r.step);
   if(!st)return reveal();
-  plate(r.turn,'is aan de beurt');
+  plate(r.turn,'is aan de beurt');scores(r.turn);
   const mayJoker=r.step===1&&!r.open&&!r.joker&&r.won[0]===r.turn&&!S.jokers.has(r.turn);
-  q.innerHTML=`${solo?'':`<div class="players" style="--n:${S.names.length>5?Math.ceil(S.names.length/2):S.names.length}">${S.names.map((n,i)=>`<div class="${i===r.turn?'turn':''}"><span>${esc(n)}</span><b>${total(i)}</b>${S.jokers.has(i)?'':`<em title="Joker nog te gebruiken">${HAT}</em>`}</div>`).join('')}</div>`}
-  <div class="card ask"><p class="dim">${solo?`Voor ${pts} ${pts===1?'punt':'punten'}`:`Voor ${pts} ${pts===1?'punt':'punten'}`}</p><h1>${st.ask}</h1>
+  q.innerHTML=`<div class="card ask">${BACK}<p class="dim">${solo?`Voor ${pts} ${pts===1?'punt':'punten'}`:`Voor ${pts} ${pts===1?'punt':'punten'}`}</p><h1>${st.ask}</h1>
   ${solo?`<form id="f"><input id="g" aria-label="${st.name}" autocomplete="off" enterkeyhint="done" ${r.step===3?'type="number" inputmode="numeric"':'autocapitalize="words"'}><button class="main wide" style="margin-top:12px" ${r.heard?'':'disabled'}>Controleer</button></form>`
   :r.open?`<p class="shown">${esc(st.get(t))}</p><div class="row judge ${r.step===3&&t.year?'three':''}"><button class="no" id="no"><i>${CROSS}</i>Fout</button>${r.step===3&&t.year?`<button class="near" id="near"><i>${ABOUT}</i>Bijna</button>`:''}<button class="yes" id="yes"><i>${CHECK}</i>Goed</button></div>${r.step===3&&t.year?`<p class="dim hint2">Bijna: hooguit ${NEAR} jaar ernaast, ${mult(r)} ${mult(r)===1?'punt':'punten'}</p>`:''}`
   :`<button class="main wide" id="show" ${r.heard?'':'disabled'}>Toon het antwoord</button>`}${mayJoker?`<button class="wide joker" id="joker">${HAT}Joker inzetten</button>`:''}</div>
@@ -776,7 +802,7 @@ function jokerIntro(){
   const r=S.round,team=S.mode==='solo'?'':esc(S.names[r.turn]);
   $('#q').innerHTML=`<div class="card ask jk"><div class="bighat">${HAT}</div><h1>${team?team+', joker inzetten?':'Joker inzetten?'}</h1><p class="dim">Je krijgt maximaal ${JOKER_MAX} vragen over ${esc(r.t.artists[0])}. Elk goed antwoord is ${JOKER_PTS} punten waard. Dit kan één keer per spel.${S.mins?' De klok staat zolang stil.':''}</p>
   <button class="main wide" id="jgo">Zet joker in</button><button class="link" id="jno">Toch niet</button></div>`;
-  $('#undo').hidden=true;fit();
+  fit();
   $('#jno').onclick=()=>question();
   on('#jgo',async()=>{
     const b=$('#jgo');hold(true);b.textContent='Vragen zoeken…';$('#jno').hidden=true;
@@ -792,17 +818,17 @@ function jokerIntro(){
 function jokerQuestion(){
   const r=S.round,j=r.joker,n=j.ok.length,x=j.qs[n],team=S.mode==='solo'?'':esc(S.names[j.p]);
   j.now=x?.t?(x.sub||={t:x.t,heard:false}):null;
-  $('#ttl').innerHTML=`<span class="jt">${HAT}Joker</span>`;plate(j.p,'speelt de joker',true);
-  const bar=$('.bar');$('#play').hidden=!j.now;if(bar)bar.hidden=!j.now;$('#swl').hidden=true;
+  $('#ttl').innerHTML=`<span class="jt">${HAT}Joker</span>`;plate(j.p,'speelt de joker',true);scores(j.p);
+  $('#ctl').hidden=!j.now;$('#swl').hidden=true;controls();
   const dots=`<div class="card dots" role="img" aria-label="${j.ok.filter(Boolean).length} van de ${n} goed">${j.qs.map((_,i)=>`<i class="${i<n?(j.ok[i]?'hit':'miss'):i===n?'now':''}">${i<n?(j.ok[i]?CHECK:CROSS):i+1}</i>`).join('')}</div>`;
   if(!x){
     const p=jokerPts(j),good=j.ok.filter(Boolean).length;
-    $('#q').innerHTML=`<div class="card ask jk"><div class="bighat">${HAT}</div><h1>${good} van de ${n} goed</h1><p class="dim">${team||'Je'} krijgt er ${p} punten bij en gaat verder met de titel.</p><button class="main wide" id="jend">Verder met het nummer</button></div>${dots}`;
+    $('#q').innerHTML=`<div class="card ask jk">${BACK}<div class="bighat">${HAT}</div><h1>${good} van de ${n} goed</h1><p class="dim">${team||'Je'} krijgt er ${p} punten bij en gaat verder met de titel.</p><button class="main wide" id="jend">Verder met het nummer</button></div>${dots}`;
     // Eerdere antwoorden van deze ronde liggen nu vast, want de joker hangt eraan.
-    on('#jend',()=>{hold(false);j.now=null;j.done=true;r.undo=[];stage(`Nummer ${S.i}`);clock();question()});
+    on('#jend',()=>{hold(false);j.now=null;j.done=true;r.undo=[];stage(roundName());clock();question()});
   }else{
     const shut=j.now&&!j.now.heard;
-    $('#q').innerHTML=`<div class="card ask"><p class="dim">Vraag ${n+1} van ${j.qs.length}, voor ${JOKER_PTS} punten</p><h1>${esc(x.ask)}</h1>
+    $('#q').innerHTML=`<div class="card ask">${BACK}<p class="dim">Vraag ${n+1} van ${j.qs.length}, voor ${JOKER_PTS} punten</p><h1>${esc(x.ask)}</h1>
     ${j.open?`<p class="shown">${esc(x.a)}</p><div class="row judge"><button class="no" id="no"><i>${CROSS}</i>Fout</button><button class="yes" id="yes"><i>${CHECK}</i>Goed</button></div>`:`<button class="main wide" id="show" ${shut?'disabled':''}>Toon het antwoord</button>`}</div>${dots}`;
     const go=ok=>{if(wantPlay)stop().catch(()=>{});j.ok.push(ok);j.open=false;jokerQuestion()};
     if(j.open){$('#yes').onclick=()=>go(true);$('#no').onclick=()=>go(false)}else $('#show').onclick=()=>{j.open=true;jokerQuestion()};
@@ -816,9 +842,9 @@ function reveal(){
   gameScreen(true);
   app.innerHTML=`<div class="media" id="media">${t.img?`<img class="big" src="${esc(t.img)}" alt="Albumhoes van ${esc(t.album)}">`:''}</div>
   <div class="info mid" id="info">${t.img?`<img src="${esc(t.img)}" alt="">`:''}<div><div class="year" id="yr"></div><h1>${esc(t.title)}</h1><p>${esc(t.artists.join(', '))}</p><p class="dim">${esc(t.album)}</p></div></div>
-  <div class="card steps right">${r.finale?'<p class="x2">Slotronde: dubbele punten</p>':''}${STEPS.map((x,i)=>{const w=r.won[i];return`<div class="stage ${w===null?'miss':i===3&&r.near?'about':'hit'}"><i>${w===null?CROSS:i===3&&r.near?ABOUT:CHECK}</i><span>${x.name}</span><b class="who">${w===null?'Fout':`${solo?'':esc(S.names[w])+' '}+${stepPts(r,i)}`}</b></div>`}).join('')}${allBy(r)?`<p>★ Alles goed${solo?'':', '+esc(S.names[r.won[0]])}: +${BONUS*mult(r)}</p>`:''}${r.joker?`<p>${HAT} Joker${solo?'':' '+esc(S.names[r.joker.p])}: +${jokerPts(r.joker)}</p>`:''}</div>
+  <div class="card steps right">${mult(r)>1?'<p class="x2">Slotronde: dubbele punten</p>':''}${STEPS.map((x,i)=>{const w=r.won[i];return`<div class="stage ${w===null?'miss':i===3&&r.near?'about':'hit'}"><i>${w===null?CROSS:i===3&&r.near?ABOUT:CHECK}</i><span>${x.name}</span><b class="who">${w===null?'Fout':`${solo?'':esc(S.names[w])+' '}+${stepPts(r,i)}`}</b></div>`}).join('')}${allBy(r)?`<p>★ Alles goed${solo?'':', '+esc(S.names[r.won[0]])}: +${BONUS*mult(r)}</p>`:''}${r.joker?`<p>${HAT} Joker${solo?'':' '+esc(S.names[r.joker.p])}: +${jokerPts(r.joker)}</p>`:''}</div>
   <div class="card right"><div class="rank ${S.names.length>4?'two':''}" id="rank"></div></div>
-  <button class="main wide right" id="next">${final?'Naar de uitslag':'Volgende nummer'}</button>${!S.mins&&!final?`<div class="two2 right">${solo||r.finale||S.queue&&S.queue.length+(S.pending?1:0)<S.names.length?'':'<button class="link" id="last">Start de slotronde</button>'}<button class="link" id="halt">Stop, toon uitslag</button></div>`:''}`;
+  <button class="main wide right" id="next">${final?'Naar de uitslag':'Volgende nummer'}</button>${!S.mins&&!final?`<div class="two2 right">${solo||r.finale||S.queue&&S.queue.length+(S.pending?1:0)<S.names.length||S.wantFinale?'':`<button class="link" id="last">${S.i%S.names.length?'Slotronde na deze ronde':'Start de slotronde'}</button>`}<button class="link" id="halt">Stop, toon uitslag</button></div>`:''}`;
   $('#yr').textContent=t.year||'Jaar onbekend';scrollTo(0,0);
   r.media.then(m=>{if(S.round===r)showMedia(m)});
   standings(r);fit();save();
