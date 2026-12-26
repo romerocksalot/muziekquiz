@@ -75,6 +75,7 @@ summary::after{content:"";width:8px;height:8px;border:solid var(--dim);border-wi
 .answer{text-align:center;padding-top:6px}.answer img{width:min(60vw,250px);border-radius:16px;box-shadow:0 24px 50px rgba(0,0,0,.5);animation:cover .8s var(--ease) both;margin-bottom:18px}
 @keyframes cover{from{opacity:0;transform:perspective(900px) rotateY(-75deg) scale(.8)}}
 .year{font-size:3.4rem;font-weight:700;letter-spacing:-.04em;line-height:1.05;color:var(--acc);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:7px 15px;min-height:40px;font-size:.95rem}.chips button[aria-pressed=true]{background:#fff3ea;color:#4a0f26;font-weight:600}.chips button:disabled{opacity:.35}
 /* Beurten en stappen */
 .players{display:flex;gap:8px;overflow-x:auto;margin:16px -16px 0;padding:2px 16px;scrollbar-width:none}.players div{flex:1 0 auto;min-width:84px;background:var(--fill);border-radius:16px;padding:8px 14px;text-align:center;transition:background .3s}
 .players span{display:block;font-size:.86rem;color:var(--dim);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:auto}.players b{font-size:1.25rem;font-variant-numeric:tabular-nums}
@@ -223,14 +224,78 @@ async function findYear(t){
 }
 /* ---------- Nummers kiezen ---------- */
 const LEVELS={easy:{label:'Makkelijk',secs:30,start:'random'},normal:{label:'Gemiddeld',secs:20,start:'begin'},hard:{label:'Moeilijk',secs:8,start:'begin'}};
+const GENRES={pop:'Pop',rock:'Rock',soul:'Soul en r&b',hiphop:'Hiphop',dance:'Disco en dance',country:'Country en folk',jazz:'Jazz en swing',nl:'Nederlandstalig'};
+// 1950 staat voor alles van voor 1960.
 const ARTISTS={
-1960:'The Beatles|The Rolling Stones|Elvis Presley|The Beach Boys|The Kinks|The Who|Bob Dylan|Simon & Garfunkel|Aretha Franklin|Otis Redding|The Supremes|Marvin Gaye|Jimi Hendrix|The Doors|The Monkees|Nancy Sinatra|Dusty Springfield|Roy Orbison|Golden Earring|Boudewijn de Groot|Shocking Blue|The Mamas & The Papas|Creedence Clearwater Revival|Sam Cooke',
-1970:'ABBA|Queen|David Bowie|Fleetwood Mac|Bee Gees|Elton John|Led Zeppelin|Pink Floyd|Eagles|Stevie Wonder|Donna Summer|Boney M.|Bob Marley & The Wailers|Blondie|Rod Stewart|Earth, Wind & Fire|Gloria Gaynor|Chic|Village People|Billy Joel|T. Rex|Electric Light Orchestra|Supertramp|Golden Earring|Earth and Fire|Rob de Nijs|Dolly Parton|Meat Loaf',
-1980:"Michael Jackson|Madonna|Prince|U2|Whitney Houston|George Michael|Wham!|Duran Duran|Depeche Mode|The Cure|Eurythmics|a-ha|Toto|Bon Jovi|Guns N' Roses|Phil Collins|Cyndi Lauper|Tina Turner|Bruce Springsteen|The Police|Simple Minds|Tears For Fears|Pet Shop Boys|Doe Maar|Het Goede Doel|Klein Orkest|André Hazes|Frank Boeijen Groep|Survivor|Kim Wilde|Dire Straits|Rick Astley",
-1990:'Nirvana|Oasis|Blur|Spice Girls|Backstreet Boys|Britney Spears|Red Hot Chili Peppers|R.E.M.|Radiohead|The Cranberries|Alanis Morissette|Mariah Carey|Céline Dion|TLC|Fugees|2Pac|The Prodigy|Faithless|Robbie Williams|No Doubt|Green Day|Shania Twain|Aqua|Vengaboys|2 Unlimited|Ace of Base|Marco Borsato|Acda en de Munnik|BLØF|De Dijk|Anouk|Lenny Kravitz|Roxette',
-2000:"Beyoncé|Eminem|Coldplay|Amy Winehouse|Rihanna|Justin Timberlake|Shakira|The Killers|Arctic Monkeys|Franz Ferdinand|OutKast|50 Cent|Usher|Nelly Furtado|Gorillaz|Linkin Park|Evanescence|Avril Lavigne|P!nk|Kelly Clarkson|Black Eyed Peas|Lady Gaga|Muse|Kings of Leon|Tiësto|Ilse DeLange|Guus Meeuwis|Krezip|Within Temptation|Racoon|Nickelback|Keane|Alicia Keys",
-2010:"Adele|Ed Sheeran|Bruno Mars|Taylor Swift|Katy Perry|Justin Bieber|Drake|Avicii|Calvin Harris|David Guetta|Imagine Dragons|Sia|Pharrell Williams|Sam Smith|Lorde|Hozier|Mumford & Sons|Ariana Grande|The Weeknd|Ellie Goulding|Twenty One Pilots|Martin Garrix|Kensington|Nielson|Davina Michelle|Snelle|Maan|Lana Del Rey|One Direction|Clean Bandit|Major Lazer|Billie Eilish",
-2020:"Dua Lipa|Harry Styles|Olivia Rodrigo|Miley Cyrus|Billie Eilish|The Weeknd|Doja Cat|Taylor Swift|Sabrina Carpenter|Chappell Roan|SZA|Teddy Swims|Benson Boone|Måneskin|Glass Animals|Rosé|Lizzo|Lil Nas X|Froukje|S10|Goldband|FLEMMING|Suzan & Freek|Roxy Dekker|Joost|Claude|MEROL"};
+1950:{
+  pop:'Doris Day|Perry Como|Paul Anka|Connie Francis|Édith Piaf|Dean Martin|Harry Belafonte|The Platters|Bobby Darin|Patti Page|Rosemary Clooney|The Chordettes|Caterina Valente|Frankie Laine|Judy Garland|The Andrews Sisters',
+  rock:"Elvis Presley|Chuck Berry|Little Richard|Buddy Holly|Jerry Lee Lewis|Bill Haley & His Comets|Eddie Cochran|Gene Vincent|Ritchie Valens|Carl Perkins|Bo Diddley|The Everly Brothers|Cliff Richard|Danny & The Juniors",
+  soul:'Fats Domino|Ray Charles|Sam Cooke|The Coasters|The Drifters|James Brown|Etta James|Jackie Wilson|The Penguins|Big Joe Turner|Muddy Waters|LaVern Baker',
+  country:"Johnny Cash|Hank Williams|Patsy Cline|Marty Robbins|Tennessee Ernie Ford|Kitty Wells|Woody Guthrie|The Kingston Trio|Gene Autry|Lonnie Donegan",
+  jazz:"Frank Sinatra|Ella Fitzgerald|Louis Armstrong|Nat King Cole|Billie Holiday|Glenn Miller|Duke Ellington|Benny Goodman|Miles Davis|The Dave Brubeck Quartet|Peggy Lee|Bing Crosby|Louis Prima|Chet Baker|Count Basie|Sarah Vaughan|Django Reinhardt",
+  nl:'Johnny Jordaan|Tante Leen|Willy Alberti|Wim Sonneveld|Toon Hermans|Corry Brokken|Teddy Scholten|Louis Davids|Max van Praag|Eddy Christiani|Zwarte Riek|De Selvera\'s'},
+1960:{
+  pop:'The Beatles|The Beach Boys|The Monkees|Nancy Sinatra|Dusty Springfield|Roy Orbison|The Mamas & The Papas|Cliff Richard|Petula Clark|Tom Jones|Sandie Shaw|Lulu|The Hollies|Herman\'s Hermits|Shocking Blue|The Cats',
+  rock:'The Rolling Stones|The Kinks|The Who|Jimi Hendrix|The Doors|Creedence Clearwater Revival|Cream|The Animals|Golden Earring|Elvis Presley|Steppenwolf|The Troggs|Procol Harum|Janis Joplin|Q65|The Outsiders|Small Faces',
+  soul:'Aretha Franklin|Otis Redding|The Supremes|Marvin Gaye|The Temptations|Four Tops|Sam & Dave|Wilson Pickett|James Brown|Smokey Robinson & The Miracles|Stevie Wonder|Ben E. King|Etta James|The Ronettes|Percy Sledge|Martha Reeves & The Vandellas',
+  country:"Bob Dylan|Simon & Garfunkel|Johnny Cash|Joan Baez|Donovan|Patsy Cline|Glen Campbell|Peter, Paul and Mary|The Byrds|Tammy Wynette|Leonard Cohen|Roger Miller",
+  jazz:'Frank Sinatra|Louis Armstrong|Nina Simone|Stan Getz|Astrud Gilberto|Ella Fitzgerald|Tony Bennett|Dionne Warwick|Herb Alpert & The Tijuana Brass|Andy Williams|Ramsey Lewis Trio|Shirley Bassey',
+  nl:'Boudewijn de Groot|Rob de Nijs|Ramses Shaffy|Willeke Alberti|Wim Sonneveld|Liesbeth List|Heintje Simons|Johnny Jordaan|Lenny Kuhr|Conny Vandenbos|Trea Dobbs|Ronnie Tober'},
+1970:{
+  pop:'ABBA|Elton John|Billy Joel|Supertramp|Electric Light Orchestra|Carpenters|10cc|Rod Stewart|Mud|Blondie|Wings|Cat Stevens|Pussycat|George Baker Selection|Luv\'|Boney M.|Leo Sayer|Middle Of The Road',
+  rock:'Queen|David Bowie|Fleetwood Mac|Led Zeppelin|Pink Floyd|Eagles|T. Rex|Meat Loaf|AC/DC|Deep Purple|Black Sabbath|Aerosmith|KISS|Sex Pistols|The Clash|Ramones|Golden Earring|Focus|Status Quo|Slade|Thin Lizzy|Lynyrd Skynyrd',
+  soul:"Stevie Wonder|Marvin Gaye|Al Green|Bill Withers|The Jackson 5|Earth, Wind & Fire|Barry White|The O'Jays|Isaac Hayes|Curtis Mayfield|Roberta Flack|The Isley Brothers|Billy Paul|The Stylistics|Bob Marley & The Wailers|Commodores",
+  dance:'Bee Gees|Donna Summer|Gloria Gaynor|Chic|Village People|Boney M.|Sister Sledge|KC & The Sunshine Band|Sylvester|Amii Stewart|Baccara|Kool & The Gang|Giorgio Moroder|Kraftwerk|The Trammps|Patrick Hernandez|Cerrone',
+  country:'Dolly Parton|John Denver|Kenny Rogers|Johnny Cash|Neil Young|Joni Mitchell|James Taylor|Carole King|Willie Nelson|Emmylou Harris|Don McLean|Jim Croce|America|Loretta Lynn',
+  jazz:'George Benson|Herbie Hancock|Weather Report|Grover Washington, Jr.|Frank Sinatra|Nina Simone|Chick Corea|Al Jarreau|Shirley Bassey|Rita Reys',
+  nl:'Rob de Nijs|André van Duin|Boudewijn de Groot|Vader Abraham|Bram Vermeulen|Conny Vandenbos|Normaal|Ramses Shaffy|Zangeres Zonder Naam|Willem Duyn|Nico Haak|Corry Konings|Herman van Veen|Bonnie St. Claire'},
+1980:{
+  pop:'Michael Jackson|Madonna|Wham!|George Michael|Duran Duran|Eurythmics|a-ha|Cyndi Lauper|Phil Collins|Culture Club|Kim Wilde|Kylie Minogue|Tears For Fears|Spandau Ballet|Nena|Bonnie Tyler|Billy Ocean|Belinda Carlisle|The Bangles|Rick Astley|Fine Young Cannibals|Mai Tai',
+  rock:"U2|Bon Jovi|Guns N' Roses|Bruce Springsteen|The Police|Simple Minds|The Cure|Toto|Dire Straits|Survivor|Van Halen|Journey|Europe|Foreigner|INXS|The Smiths|Metallica|Def Leppard|Joan Jett & The Blackhearts|Billy Idol|Queen|Golden Earring",
+  soul:'Prince|Whitney Houston|Lionel Richie|Tina Turner|Stevie Wonder|Diana Ross|Luther Vandross|Chaka Khan|Janet Jackson|Marvin Gaye|The Pointer Sisters|Kool & The Gang|Anita Baker|Terence Trent D\'Arby|UB40|Womack & Womack',
+  hiphop:'Run–D.M.C.|Beastie Boys|Public Enemy|LL Cool J|N.W.A|Salt-N-Pepa|Grandmaster Flash & The Furious Five|The Sugarhill Gang|Eric B. & Rakim|De La Soul|Kurtis Blow|Boogie Down Productions|Neneh Cherry',
+  dance:'Pet Shop Boys|Depeche Mode|New Order|Donna Summer|Bananarama|Soft Cell|The Human League|Technotronic|Black Box|Inner City|S\'Express|Modern Talking|Dead Or Alive|Yazoo|Frankie Goes To Hollywood|Irene Cara|Imagination|Shalamar',
+  country:'Kenny Rogers|Dolly Parton|Willie Nelson|Tracy Chapman|Suzanne Vega|Juice Newton|The Pogues|Randy Travis|Paul Simon|Eddie Rabbitt|Alabama|The Waterboys',
+  jazz:'Sade|Al Jarreau|George Benson|Bobby McFerrin|Chet Baker|Kenny G|Miles Davis|Candy Dulfer|Matt Bianco|Harry Connick, Jr.|Level 42|Randy Crawford',
+  nl:'Doe Maar|Het Goede Doel|Klein Orkest|André Hazes|Frank Boeijen Groep|De Dijk|Herman Brood & His Wild Romance|Toontje Lager|Drukwerk|Koos Alberts|Rob de Nijs|Benny Neyman|VOF de Kunst|Gerard Joling|Tröckener Kecks|Henk Westbroek|Lee Towers|Willeke Alberti'},
+1990:{
+  pop:'Spice Girls|Backstreet Boys|Britney Spears|Mariah Carey|Céline Dion|Robbie Williams|Take That|Roxette|Ace of Base|Natalie Imbruglia|Savage Garden|Hanson|*NSYNC|Boyzone|Christina Aguilera|Aqua|The Corrs|Seal|Sinéad O\'Connor|Total Touch|Lisa Stansfield|Des\'ree',
+  rock:'Nirvana|Oasis|Blur|Red Hot Chili Peppers|R.E.M.|Radiohead|The Cranberries|Alanis Morissette|No Doubt|Green Day|Lenny Kravitz|Pearl Jam|Metallica|Aerosmith|The Smashing Pumpkins|Pulp|The Verve|Foo Fighters|Rage Against The Machine|Anouk|Live|Weezer|Counting Crows|4 Non Blondes',
+  soul:"TLC|Boyz II Men|Lauryn Hill|En Vogue|Whitney Houston|Usher|Janet Jackson|Aaliyah|Toni Braxton|D'Angelo|Erykah Badu|Destiny's Child|Des'ree|Brandy|Jamiroquai|Gabrielle|All Saints",
+  hiphop:"2Pac|The Notorious B.I.G.|Fugees|Dr. Dre|Snoop Dogg|Coolio|Will Smith|Cypress Hill|House Of Pain|Wu-Tang Clan|Nas|MC Hammer|Vanilla Ice|A Tribe Called Quest|Warren G|Busta Rhymes|Missy Elliott|Arrested Development",
+  dance:'The Prodigy|Faithless|2 Unlimited|Vengaboys|Daft Punk|The Chemical Brothers|Fatboy Slim|Corona|Snap!|Haddaway|Culture Beat|Eiffel 65|Robert Miles|Underworld|Robin S|Dr. Alban|Scooter|Crystal Waters|Moby|Alice Deejay|La Bouche|Gala|Real McCoy',
+  country:'Shania Twain|Garth Brooks|Dixie Chicks|The Chicks|Billy Ray Cyrus|LeAnn Rimes|Faith Hill|Tim McGraw|Alan Jackson|Johnny Cash|Sheryl Crow|Jewel|Brooks & Dunn|Ilse DeLange',
+  jazz:'Diana Krall|Us3|Candy Dulfer|Harry Connick, Jr.|Natalie Cole|Cassandra Wilson|Buena Vista Social Club|Squirrel Nut Zippers|Big Bad Voodoo Daddy|Sade|St Germain|Lou Bega',
+  nl:'Marco Borsato|Acda en de Munnik|BLØF|De Dijk|Guus Meeuwis|Paul de Leeuw|Van Dik Hout|Osdorp Posse|Extince|André Hazes|René Froger|Frans Bauer|Ruth Jacott|Skik|Rowwen Hèze|De Kast|Trijntje Oosterhuis|Frank Boeijen|Clouseau|Volumia!|Linda, Roos & Jessica'},
+2000:{
+  pop:"Justin Timberlake|Shakira|Nelly Furtado|P!nk|Kelly Clarkson|Lady Gaga|Katy Perry|Kylie Minogue|James Blunt|Dido|Robbie Williams|Britney Spears|Gwen Stefani|Sugababes|Mika|Natasha Bedingfield|Leona Lewis|Avril Lavigne|Las Ketchup|O-Zone|t.A.T.u.|Anastacia|Jason Mraz",
+  rock:'Coldplay|The Killers|Arctic Monkeys|Franz Ferdinand|Linkin Park|Evanescence|Muse|Kings of Leon|The White Stripes|Nickelback|Keane|The Strokes|Green Day|Foo Fighters|Snow Patrol|Queens of the Stone Age|Within Temptation|Krezip|Kane|Di-rect|Blink-182|My Chemical Romance|The Fray|Sum 41|Racoon',
+  soul:'Beyoncé|Amy Winehouse|Rihanna|Usher|Alicia Keys|John Legend|Ne-Yo|Ciara|Mary J. Blige|Joss Stone|Duffy|Craig David|Ashanti|Akon|Destiny\'s Child|Gnarls Barkley|Corinne Bailey Rae|Mario|Giovanca',
+  hiphop:'Eminem|50 Cent|OutKast|Kanye West|JAY-Z|Nelly|Missy Elliott|Snoop Dogg|Black Eyed Peas|The Game|Ludacris|Lil Wayne|Sean Paul|Flo Rida|T.I.|Xzibit|DMX|Gorillaz|N.E.R.D|Dizzee Rascal',
+  dance:"Tiësto|Daft Punk|Basement Jaxx|David Guetta|Armin van Buuren|Eric Prydz|Bob Sinclar|Fedde Le Grand|Benny Benassi|Modjo|Stardust|Room 5|Justice|Cascada|Junior Jack|Junkie XL|Safri Duo|Darude|Moloko|Groove Armada|Calvin Harris|Sophie Ellis-Bextor|Stromae",
+  country:"Taylor Swift|Johnny Cash|Carrie Underwood|Lady A|Keith Urban|Rascal Flatts|Brad Paisley|Ilse DeLange|KT Tunstall|Jack Johnson|Damien Rice|Bon Iver|The Common Linnets|Alison Krauss",
+  jazz:'Norah Jones|Michael Bublé|Jamie Cullum|Diana Krall|Caro Emerald|Madeleine Peyroux|Katie Melua|Wouter Hamel|Melody Gardot|Gotan Project|Parov Stelar|Trijntje Oosterhuis',
+  nl:'Guus Meeuwis|Marco Borsato|BLØF|De Jeugd van Tegenwoordig|Ali B|Jan Smit|Nick & Simon|Frans Bauer|Acda en de Munnik|Spinvis|Opgezwolle|Lange Frans|Stef Bos|Clouseau|Thomas Berge|K3|Lucas & Gea|Jeroen van der Boom|VanVelzen|Gerard Joling|Brainpower|Veldhuis & Kemper|André Hazes'},
+2010:{
+  pop:'Adele|Ed Sheeran|Bruno Mars|Taylor Swift|Katy Perry|Justin Bieber|Sia|Sam Smith|Lorde|Ariana Grande|Ellie Goulding|One Direction|Billie Eilish|Shawn Mendes|Miley Cyrus|Lana Del Rey|Rihanna|Carly Rae Jepsen|Dua Lipa|Davina Michelle|Duncan Laurence|Meghan Trainor|Lewis Capaldi|Gotye|Selena Gomez|Camila Cabello|Pharrell Williams',
+  rock:'Imagine Dragons|Twenty One Pilots|Arctic Monkeys|Kensington|The Black Keys|Florence + The Machine|Hozier|OneRepublic|Foster The People|Tame Impala|The 1975|Royal Blood|Paramore|Ghost|Coldplay|Kings of Leon|Bastille|The Script|Chef\'Special|Go Back To The Zoo|Portugal. The Man|Fun.|Walk The Moon',
+  soul:'The Weeknd|Beyoncé|Frank Ocean|SZA|Miguel|John Legend|Khalid|Alicia Keys|Leon Bridges|Anderson .Paak|Janelle Monáe|Emeli Sandé|Jorja Smith|Michael Kiwanuka|Solange|Aloe Blacc|Charles Bradley|H.E.R.',
+  hiphop:'Drake|Kendrick Lamar|Post Malone|Macklemore & Ryan Lewis|Nicki Minaj|Cardi B|Travis Scott|J. Cole|Wiz Khalifa|Eminem|Childish Gambino|Kanye West|Lil Nas X|A$AP Rocky|Migos|Iggy Azalea|Stormzy|Pitbull|Megan Thee Stallion',
+  dance:'Avicii|Calvin Harris|David Guetta|Martin Garrix|Swedish House Mafia|Major Lazer|Clean Bandit|Kygo|Skrillex|Disclosure|Robin Schulz|Lost Frequencies|Mr. Probz|The Chainsmokers|Marshmello|Afrojack|Hardwell|Zedd|Lilly Wood and The Prick|Oliver Heldens|Duke Dumont|Jax Jones|Rudimental|Klingande|Showtek|LMFAO',
+  country:'Mumford & Sons|The Lumineers|Of Monsters and Men|Chris Stapleton|Kacey Musgraves|Luke Combs|Florida Georgia Line|The Common Linnets|Ben Howard|Vance Joy|Passenger|Dan + Shay|Maren Morris|Sam Hunt|Blake Shelton|Avicii',
+  jazz:'Gregory Porter|Caro Emerald|Michael Bublé|Jamie Cullum|Postmodern Jukebox|Lady Gaga|Tony Bennett|Snarky Puppy|Kamasi Washington|Diana Krall|New Cool Collective|Laufey|Robert Glasper|Norah Jones|Parov Stelar',
+  nl:"Nielson|Snelle|Maan|Suzan & Freek|Miss Montreal|Jan Smit|Nick & Simon|Guus Meeuwis|Gers Pardoel|Ronnie Flex|Lil' Kleine|Boef|Kraantje Pappie|De Jeugd van Tegenwoordig|Fresku|BLØF|Rolf Sanchez|André Hazes Jr.|Tino Martin|Roel van Velzen|The Opposites|Typhoon|Marco Borsato|Eefje de Visser|Bökkers|Broederliefde|Frenna|Waylon"},
+2020:{
+  pop:'Dua Lipa|Harry Styles|Olivia Rodrigo|Miley Cyrus|Billie Eilish|Taylor Swift|Sabrina Carpenter|Chappell Roan|Benson Boone|Ed Sheeran|ROSÉ|Tate McRae|Charli xcx|Gracie Abrams|GAYLE|Lewis Capaldi|Ava Max|Claude|Rosa Linn|Alex Warren|Sam Smith|Justin Bieber|Lady Gaga|Ariana Grande|BTS',
+  rock:'Måneskin|Glass Animals|Fontaines D.|Wet Leg|Sam Fender|Royel Otis|Djo|The Killers|Foo Fighters|Sleep Token|Turnstile|YUNGBLUD|Machine Gun Kelly|Inhaler|The Last Dinner Party|Metallica|Son Mieux|Linkin Park|Imagine Dragons|Artemas|Good Neighbours|The Rolling Stones',
+  soul:"The Weeknd|SZA|Teddy Swims|RAYE|Silk Sonic|Bruno Mars|Beyoncé|Victoria Monét|Steve Lacy|Tyla|Rihanna|Giveon|Daniel Caesar|Brent Faiyaz|Cleo Sol|Leon Thomas|Ravyn Lenae|Lizzo|Olivia Dean",
+  hiphop:"Doja Cat|Kendrick Lamar|Lil Nas X|Drake|Megan Thee Stallion|Jack Harlow|Travis Scott|Cardi B|Central Cee|Tyler, The Creator|Nicki Minaj|Eminem|Roddy Ricch|Pop Smoke|Doechii|Dave|Little Simz|Post Malone|24kGoldn|Coi Leray|Internet Money",
+  dance:"Fred again..|David Guetta|Calvin Harris|Joel Corry|ACRAZE|Purple Disco Machine|Peggy Gou|Kungs|Tiësto|Dom Dolla|Topic|Riton|Regard|Swedish House Mafia|Farruko|MEDUZA|Cassö|FISHER|Lost Frequencies|Robin Schulz|Anyma|Sigala|Elton John|Joost|Kygo|Rema",
+  country:'Zach Bryan|Noah Kahan|Luke Combs|Morgan Wallen|Shaboozey|Dasha|Chris Stapleton|Kacey Musgraves|Lainey Wilson|Tyler Childers|Post Malone|Ella Langley|Megan Moroney|Jelly Roll|Bailey Zimmerman|Oliver Anthony Music',
+  jazz:'Laufey|Gregory Porter|Norah Jones|Michael Bublé|Samara Joy|Jamie Cullum|Diana Krall|Jon Batiste|Stacey Kent|Raye|BADBADNOTGOOD|Ezra Collective|Robbie Williams|Seth MacFarlane|Melody Gardot',
+  nl:"Froukje|S10|Goldband|FLEMMING|Suzan & Freek|Roxy Dekker|Joost|MEROL|Snelle|Maan|Bankzitters|Antoon|Mart Hoogkamer|Kris Kross Amsterdam|Meau|Wies|Emma Heesters|Yves Berendse|Frenna|Zoë Livay|Nielson|Rolf Sanchez|Hannah Mae|Ronnie Flex|Donnie|Metejoor|Pommelien Thijs|Racoon|Tino Martin|De Jeugd van Tegenwoordig|Davina Michelle"}};
+const artistsFor=(d,genres)=>[...new Set((genres.length?genres:Object.keys(GENRES)).flatMap(g=>ARTISTS[d][g]?.split('|')||[]))];
+const inPeriod=(y,d)=>d==='1950'?y<1960:Math.floor(y/10)*10===+d;
 // Bekendheid is alleen bruikbaar als Spotify die ook echt meestuurt.
 const hasPop=l=>l.some(t=>t.pop>0);
 function byLevel(list,level){
@@ -240,10 +305,10 @@ function byLevel(list,level){
 }
 async function randomTrack(){
   let spare,err;
-  for(let n=0;n<6;n++){
-    const decs=S.decade?[S.decade]:Object.keys(ARTISTS),d=decs[Math.floor(Math.random()*decs.length)];
-    let names=ARTISTS[d].split('|').filter(a=>!S.usedArtists.has(a));
-    if(!names.length){ARTISTS[d].split('|').forEach(a=>S.usedArtists.delete(a));names=ARTISTS[d].split('|')}
+  for(let n=0;n<8;n++){
+    const decs=S.decade?[S.decade]:Object.keys(ARTISTS).filter(d=>artistsFor(d,S.genres).length),d=decs[Math.floor(Math.random()*decs.length)];
+    const pool=artistsFor(d,S.genres);let names=pool.filter(a=>!S.usedArtists.has(a));
+    if(!names.length){pool.forEach(a=>S.usedArtists.delete(a));names=pool}
     const a=names[Math.floor(Math.random()*names.length)];S.usedArtists.add(a);
     const find=async off=>((await api('/search?'+new URLSearchParams({q:`artist:"${a}"`,type:'track',limit:10,offset:off}))).tracks?.items||[]).filter(usable).map(toTrack).filter(t=>t.artists.some(x=>norm(x)===norm(a))&&!/\b(live|remix|karaoke|instrumental|demo|commentary)\b/i.test(t.title)&&!S.usedKeys.has(key(t.title,t.artists[0])));
     let l;
@@ -252,7 +317,7 @@ async function randomTrack(){
     S.all.push(...l);
     const t=(S.level==='easy'?l.slice(0,3):l)[Math.floor(Math.random()*Math.min(l.length,S.level==='easy'?3:l.length))];
     await findYear(t);
-    if(S.decade&&t.year&&Math.floor(t.year/10)*10!==+S.decade){spare??=t;continue}
+    if(S.decade&&t.year&&!inPeriod(t.year,S.decade)){spare??=t;continue}
     spare=t;break;
   }
   if(!spare)throw err||Error('Ik kon geen nummer vinden. Probeer het nog eens.');
@@ -321,7 +386,8 @@ async function home(){
   const opt=(v,t,c)=>`<option value="${esc(v)}" ${String(v)===String(c)?'selected':''}>${esc(t)}</option>`;
   app.innerHTML=`${hero('idle')}<h1 class="mid">Muziekquiz</h1><p id="est" class="dim mid"></p>
   <div class="card list"><label class="r"><span>Muziek uit</span><select id="list">${opt('random','Verrassing, zonder afspeellijst',o.list)}<optgroup label="Jouw afspeellijsten">${lists.map(l=>opt(l.id,l.name,o.list)).join('')}</optgroup></select></label>
-  <label class="r" id="decl"><span>Periode</span><select id="decade">${opt('','Alle jaren',o.decade)+Object.keys(ARTISTS).map(d=>opt(d,d<2000?`Jaren ${d%100}`:`${d} tot ${+d+9}`,o.decade)).join('')}</select></label>
+  <label class="r" id="decl"><span>Periode</span><select id="decade">${opt('','Alle jaren',o.decade)+Object.keys(ARTISTS).map(d=>opt(d,d==='1950'?'Voor 1960':d<2000?`Jaren ${d%100}`:`${d} tot ${+d+9}`,o.decade)).join('')}</select></label>
+  <div class="r stack" id="genl"><span>Genres</span><div class="chips" role="group" aria-label="Genres"><button type="button" data-g="">Alles</button>${Object.entries(GENRES).map(([k,l])=>`<button type="button" data-g="${k}">${esc(l)}</button>`).join('')}</div></div>
   <label class="r"><span>Speeltijd</span><select id="mins">${[5,10,15,20,30,45,60,90].map(m=>opt(m,m+' minuten',o.mins||20)).join('')}</select></label>
   <div class="r stack"><span>Moeilijkheid</span><select id="level">${Object.entries(LEVELS).map(([k,l])=>opt(k,l.label,o.level||'normal')).join('')}</select></div></div>
   <div class="card list"><div id="pl"><div class="r"><span>Spelers of teams</span><select id="count" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n=>opt(n,n,names.length)).join('')}</select><div class="step"><button type="button" data-d="-1" aria-label="Minder spelers">−</button><b id="cnt" aria-live="polite"></b><button type="button" data-d="1" aria-label="Meer spelers">+</button></div></div><div id="names"></div></div></div>
@@ -337,6 +403,12 @@ async function home(){
   segment('level');
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const c=$('#count');c.value=Math.min(10,Math.max(1,+c.value+ +b.dataset.d));c.dispatchEvent(new Event('change'))});
   const conf=()=>{const L=LEVELS[$('#level').value],s=$('#secs').value,b=$('#start').value;return{secs:s==='auto'?L.secs:+s,start:b==='auto'?L.start:b}};
+  // Meerdere genres tegelijk mag; een genre dat in de gekozen periode niet bestond, valt weg.
+  let genres=(o.genres||[]).filter(g=>GENRES[g]);
+  const paintGenres=()=>{
+    const d=$('#decade').value,has=g=>!d||!!ARTISTS[d][g];genres=genres.filter(has);
+    app.querySelectorAll('[data-g]').forEach(b=>{const g=b.dataset.g;b.disabled=!!g&&!has(g);b.setAttribute('aria-pressed',g?genres.includes(g):!genres.length)})};
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g;genres=!g?[]:genres.includes(g)?genres.filter(x=>x!==g):[...genres,g];paintGenres()});
   // Starten kan pas als elke speler een eigen naam heeft.
   const nameOf=x=>x.value.trim().replace(/\s+/g,' ');
   const check=()=>{
@@ -346,7 +418,7 @@ async function home(){
     $('#hint').textContent=dup.includes(true)?`De naam ${nameOf(f[dup.indexOf(true)])} komt vaker voor. Geef iedereen een eigen naam.`:!ok?(v.length>1?'Vul alle namen in om te starten.':'Vul je naam in om te starten.'):v.length===1?'Je speelt alleen. Je typt je antwoorden en de quiz kijkt ze na.':'Goed? Dan mag je door. Fout? Dan gaat de volgende vraag naar de volgende speler.';
     return ok};
   const sync=()=>{
-    const n=+$('#count').value,solo=n===1;$('#decl').hidden=$('#list').value!=='random';
+    const n=+$('#count').value,solo=n===1;$('#decl').hidden=$('#genl').hidden=$('#list').value!=='random';paintGenres();
     app.querySelectorAll('[data-name]').forEach((x,i)=>names[i]=x.value);
     if(app.querySelectorAll('[data-name]').length!==n)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<label class="r"><span>Naam ${i+1}</span><input data-name autocomplete="off" maxlength="30" autocapitalize="words" enterkeyhint="done" placeholder="Vul een naam in" value="${esc(names[i]??'')}"></label>`).join('');
     $('#cnt').textContent=n;app.querySelector('[data-d="-1"]').disabled=n<2;app.querySelector('[data-d="1"]').disabled=n>9;
@@ -361,14 +433,14 @@ async function home(){
     const v=Object.fromEntries(['list','decade','level','mins'].map(k=>[k,$('#'+k).value]));
     if(!check())return;
     const entered=[...app.querySelectorAll('[data-name]')].map(nameOf);
-    store.set('opts',{...v,secs2:$('#secs').value,start2:$('#start').value,names:entered});
+    store.set('opts',{...v,genres,secs2:$('#secs').value,start2:$('#start').value,names:entered});
     const device=$('#dev').value,c=conf();
     if(device==='browser')player?.activateElement?.();
     $('#go').textContent='Nummers zoeken…';
     try{
       const random=v.list==='random',all=random?[]:await tracks(v.list);
       if(!random&&!all.length)throw Error('In deze lijst staan geen nummers die ik kan gebruiken.');
-      S={mode:entered.length===1?'solo':'group',names:entered,device,...c,level:v.level,decade:v.decade,all,queue:random?null:shuffle(byLevel(all,v.level)),usedArtists:new Set(),usedKeys:new Set(),i:0,log:[],mins:+v.mins,
+      S={mode:entered.length===1?'solo':'group',names:entered,device,...c,level:v.level,decade:v.decade,genres,all,queue:random?null:shuffle(byLevel(all,v.level)),usedArtists:new Set(),usedKeys:new Set(),i:0,log:[],mins:+v.mins,
         note:!random&&v.level!=='normal'&&!hasPop(all)?'Spotify geeft geen bekendheid door voor deze lijst. De moeilijkheid bepaalt nu alleen het fragment.':''};
       S.began=Date.now();await nextRound();
     }finally{const b=$('#go');if(b)b.textContent='Start de quiz'}
@@ -416,21 +488,18 @@ function question(){
   if(solo){$('#f').onsubmit=e=>{e.preventDefault();const g=$('#g').value.trim();answer(!!g&&st.ok(g,t));$('#g')?.focus()}}
   else if(r.open){$('#yes').onclick=()=>answer(true);$('#no').onclick=()=>answer(false)}
   else $('#show').onclick=()=>{r.open=true;question()};
-  bindUndo();
+  const b=$('#undo');if(b)b.onclick=()=>{Object.assign(r,r.undo.pop());question()};
 }
-function bindUndo(){const b=$('#undo');if(b)b.onclick=()=>{const r=S.round;Object.assign(r,r.undo.pop());if($('#q'))question();else{S.log.pop();newRound()}}}
 function reveal(){
   const r=S.round,t=r.t,final=timeUp(),solo=S.mode==='solo';
   app.innerHTML=`<div class="answer">${t.img?`<img src="${esc(t.img)}" alt="Albumhoes van ${esc(t.album)}">`:''}<div class="year" id="yr"></div><h1>${esc(t.title)}</h1><p style="margin-bottom:2px">${esc(t.artists.join(', '))}</p><p class="dim">${esc(t.album)}</p></div>
   <div class="card list">${STEPS.map((x,i)=>{const w=r.won[i];return`<div class="r stage ${w===null?'miss':'hit'}"><i>${w===null?'✕':'✓'}</i><span>${x.name}</span><div>${w===null?'<small>Fout</small>':`<b>${solo?'':esc(S.names[w])+' '}+${x.pts}</b>`}</div></div>`}).join('')}${allBy(r)?`<div class="r stage hit"><i>★</i><span>Alles goed</span><div><b>${solo?'':esc(S.names[r.won[0]])+' '}+${BONUS}</b></div></div>`:''}</div>
   <div class="card"><h2>Stand</h2><table>${S.names.map((n,i)=>[n,roundPts(r,i),total(i)]).sort((a,b)=>b[2]-a[2]).map(x=>`<tr><td>${esc(x[0])}${x[1]?` <small>+${x[1]}</small>`:''}</td><td>${x[2]}</td></tr>`).join('')}</table></div>
-  <button class="main wide" id="next">${final?'Naar de uitslag':'Volgende nummer'}</button><div class="row" style="margin-top:10px"><button class="grow" id="play">Speel af</button><button class="grow" id="fix">Jaartal klopt niet</button></div>
-  <div class="mid"><button class="link" id="undo">Vorige antwoord terugdraaien</button><button class="link" id="quit">Stop het spel</button></div>`;
+  <button class="main wide" id="next">${final?'Naar de uitslag':'Volgende nummer'}</button><div class="row" style="margin-top:10px"><button class="grow" id="play">Speel af</button><button class="grow" id="fix">Jaartal klopt niet</button></div>`;
   const year=()=>{$('#yr').textContent=t.year||'Jaar onbekend'};year();scrollTo(0,0);
-  on('#play',play);bindUndo();
+  on('#play',play);
   on('#fix',()=>{const y=+prompt('Wat is het juiste jaartal?',t.year||'');if(y>1000&&y<2200){t.year=y;t.edited=true;const s=store.get('years',{});s[key(t.title,t.artists[0])]=y;store.set('years',s);year()}});
   on('#next',async()=>{await stop().catch(()=>{});if(final)end();else await nextRound()});
-  on('#quit',async()=>{if(confirm('Nu stoppen en de uitslag bekijken?')){await stop().catch(()=>{});end()}});
 }
 function end(){
   const rank=S.names.map((n,i)=>[n,total(i)]).sort((a,b)=>b[1]-a[1]),win=rank.filter(x=>x[1]===rank[0][1]);
