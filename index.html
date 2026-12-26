@@ -82,9 +82,12 @@ summary::after{content:"";width:8px;height:8px;border:solid var(--dim);border-wi
 .players .turn{background:#fff3ea;color:#4a0f26}.players .turn span{color:inherit;font-weight:600}
 .ask{text-align:center}.ask p{margin-bottom:4px}.ask h1{font-size:1.75rem;margin-bottom:16px}.ask input{text-align:center;font-size:1.15rem}
 .shown{font-size:1.45rem;font-weight:700;letter-spacing:-.015em;line-height:1.2;background:#fff3ea;color:#4a0f26;border-radius:18px;padding:16px;margin:0!important;overflow-wrap:anywhere;animation:pop .5s var(--ease)}@keyframes pop{from{opacity:0;transform:scale(.88)}}
-.judge{margin-top:10px;flex-wrap:nowrap}.judge button{flex:1;min-height:60px;font-size:1.12rem;font-weight:600;border-radius:18px}.yes{background:var(--ok);color:#04301c}.no{background:#ff8674;color:#3d0b04}
+.judge{margin-top:12px;flex-wrap:nowrap}.judge button{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 10px 12px;font-size:.95rem;font-weight:500;border-radius:22px;box-shadow:inset 0 .5px 0 rgba(255,255,255,.16)}
+.judge i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;transition:transform .35s var(--ease)}.judge button:active i{transform:scale(1.12)}
+.judge svg,.stage>i svg{width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.yes i,.stage.hit>i{background:linear-gradient(#4be07a,#28b956)}.no i,.stage.miss>i{background:linear-gradient(#ff6a60,#f03a34)}
 .stage>i{flex:0 0 28px;height:28px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font-style:normal;font-size:.86rem;font-weight:600}.stage>span{color:var(--dim)}.stage.now>span{color:var(--ink);font-weight:600}
-.stage.now>i{background:var(--acc);color:#2f1c00}.stage.hit>i{background:var(--ok);color:#04301c}.stage.miss>i{background:rgba(255,134,116,.25);color:var(--bad)}
+.stage.now>i{background:var(--acc);color:#2f1c00}.stage.hit>i{color:#fff}
 .stage>div{margin-left:auto;text-align:right;padding:6px 10px 6px 0;min-width:0;overflow-wrap:anywhere}.stage b{display:block;font-weight:600;line-height:1.25}
 table{width:100%;border-collapse:collapse}td{padding:11px 0;border-top:.5px solid var(--line)}tr:first-child td{border-top:0}td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4;animation:none!important}.conf i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:fall linear both}
@@ -197,7 +200,7 @@ const key=(t,a)=>norm(t)+'|'+norm(a);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 async function pages(path){const out=[];while(path){const p=await api(path);out.push(...p.items);path=p.next}return out}
 const usable=t=>t?.type==='track'&&t.id&&!t.is_local;
-const toTrack=t=>({uri:t.uri,ms:t.duration_ms,title:t.name,artists:t.artists.map(a=>a.name),album:t.album.name,img:t.album.images?.[0]?.url,pop:t.popularity,spYear:+(t.album.release_date||'').slice(0,4)||null});
+const toTrack=t=>({uri:t.uri,ms:t.duration_ms,title:t.name,artists:t.artists.map(a=>a.name),album:t.album.name,comp:t.album.album_type==='compilation'||!!t.album.artists?.some(a=>a.name==='Various Artists'),img:t.album.images?.[0]?.url,pop:t.popularity,spYear:+(t.album.release_date||'').slice(0,4)||null});
 async function tracks(id){
   let list;
   try{list=await pages(`/playlists/${id}/items?limit=50`)}
@@ -219,7 +222,7 @@ async function findYear(t){
     const r=await fetch('https://musicbrainz.org/ws/2/recording?fmt=json&limit=50&query='+encodeURIComponent(`recording:${q(clean(t.title))} AND artist:${q(t.artists[0])}`),{signal:AbortSignal.timeout(8000)});
     if(!r.ok)return;
     const ys=(await r.json()).recordings.filter(x=>norm(x.title)===norm(t.title)&&x['artist-credit']?.some(a=>norm(a.name)===norm(t.artists[0]))).map(x=>+(x['first-release-date']||'').slice(0,4)).filter(y=>y>1900);
-    if(ys.length&&!t.edited)t.year=Math.min(...ys,t.spYear||9999);
+    if(ys.length)t.year=Math.min(...ys,t.spYear||9999);
   }catch{}
 }
 /* ---------- Nummers kiezen ---------- */
@@ -314,6 +317,8 @@ async function randomTrack(){
     let l;
     try{l=await find(S.level==='hard'?10:0);if(!l.length&&S.level==='hard')l=await find(0)}catch(e){if(e.status===401||e.status===403)throw e;err=e;continue}
     if(!l.length)continue;
+    // Verzamelalbums geven een verkeerd album en jaartal, dus liever een gewone uitgave.
+    const own=l.filter(t=>!t.comp);if(own.length)l=own;
     S.all.push(...l);
     const t=(S.level==='easy'?l.slice(0,3):l)[Math.floor(Math.random()*Math.min(l.length,S.level==='easy'?3:l.length))];
     await findYear(t);
@@ -359,6 +364,7 @@ let S={};
 const cur=()=>S.round.t;
 // Vier stappen per nummer, samen 8 punten. Wie ze alle vier goed heeft, krijgt er 2 bij.
 const BONUS=2;
+const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.8 12.6 3.5 3.6 7-8.2"/></svg>',CROSS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8 8 8m0-8-8 8"/></svg>';
 const STEPS=[
   {name:'Artiest',ask:'Wie is de artiest?',pts:3,get:t=>t.artists.join(', '),ok:(g,t)=>t.artists.some(a=>similar(g,a))},
   {name:'Titel',ask:'Hoe heet het nummer?',pts:2,get:t=>t.title,ok:(g,t)=>similar(g,t.title)},
@@ -476,9 +482,9 @@ function question(){
   q.innerHTML=`${solo?'':`<div class="players">${S.names.map((n,i)=>`<div class="${i===r.turn?'turn':''}"><span>${esc(n)}</span><b>${total(i)}</b></div>`).join('')}</div>`}
   <div class="card ask"><p class="dim">${solo?`Voor ${st.pts} ${st.pts===1?'punt':'punten'}`:`${esc(S.names[r.turn])} is aan de beurt, voor ${st.pts} ${st.pts===1?'punt':'punten'}`}</p><h1>${st.ask}</h1>
   ${solo?`<form id="f"><input id="g" aria-label="${st.name}" autocomplete="off" enterkeyhint="done" ${r.step===3?'type="number" inputmode="numeric"':'autocapitalize="words"'}><button class="main wide" style="margin-top:12px">Controleer</button></form>`
-  :r.open?`<p class="shown">${esc(st.get(t))}</p><div class="row judge"><button class="no" id="no">Fout</button><button class="yes" id="yes">Goed</button></div>`
+  :r.open?`<p class="shown">${esc(st.get(t))}</p><div class="row judge"><button class="no" id="no"><i>${CROSS}</i>Fout</button><button class="yes" id="yes"><i>${CHECK}</i>Goed</button></div>`
   :'<button class="main wide" id="show">Toon het antwoord</button>'}</div>
-  <div class="card list">${STEPS.map((x,i)=>{const done=i<r.step,w=r.won[i];return`<div class="r stage ${done?(w===null?'miss':'hit'):i===r.step?'now':''}"><i>${done?(w===null?'✕':'✓'):i+1}</i><span>${x.name}</span>${done?`<div><b>${esc(x.get(t))}</b><small>${w===null?'Fout':solo?`+${x.pts}`:`${esc(S.names[w])} +${x.pts}`}</small></div>`:''}</div>`}).join('')}</div>
+  <div class="card list">${STEPS.map((x,i)=>{const done=i<r.step,w=r.won[i];return`<div class="r stage ${done?(w===null?'miss':'hit'):i===r.step?'now':''}"><i>${done?(w===null?CROSS:CHECK):i+1}</i><span>${x.name}</span>${done?`<div><b>${esc(x.get(t))}</b><small>${w===null?'Fout':solo?`+${x.pts}`:`${esc(S.names[w])} +${x.pts}`}</small></div>`:''}</div>`}).join('')}</div>
   ${r.undo.length?'<div class="mid"><button class="link" id="undo">Vorige antwoord terugdraaien</button></div>':''}`;
   const answer=ok=>{
     r.undo.push({step:r.step,turn:r.turn,open:r.open,won:[...r.won]});
@@ -493,12 +499,10 @@ function question(){
 function reveal(){
   const r=S.round,t=r.t,final=timeUp(),solo=S.mode==='solo';
   app.innerHTML=`<div class="answer">${t.img?`<img src="${esc(t.img)}" alt="Albumhoes van ${esc(t.album)}">`:''}<div class="year" id="yr"></div><h1>${esc(t.title)}</h1><p style="margin-bottom:2px">${esc(t.artists.join(', '))}</p><p class="dim">${esc(t.album)}</p></div>
-  <div class="card list">${STEPS.map((x,i)=>{const w=r.won[i];return`<div class="r stage ${w===null?'miss':'hit'}"><i>${w===null?'✕':'✓'}</i><span>${x.name}</span><div>${w===null?'<small>Fout</small>':`<b>${solo?'':esc(S.names[w])+' '}+${x.pts}</b>`}</div></div>`}).join('')}${allBy(r)?`<div class="r stage hit"><i>★</i><span>Alles goed</span><div><b>${solo?'':esc(S.names[r.won[0]])+' '}+${BONUS}</b></div></div>`:''}</div>
+  <div class="card list">${STEPS.map((x,i)=>{const w=r.won[i];return`<div class="r stage ${w===null?'miss':'hit'}"><i>${w===null?CROSS:CHECK}</i><span>${x.name}</span><div>${w===null?'<small>Fout</small>':`<b>${solo?'':esc(S.names[w])+' '}+${x.pts}</b>`}</div></div>`}).join('')}${allBy(r)?`<div class="r stage hit"><i>★</i><span>Alles goed</span><div><b>${solo?'':esc(S.names[r.won[0]])+' '}+${BONUS}</b></div></div>`:''}</div>
   <div class="card"><h2>Stand</h2><table>${S.names.map((n,i)=>[n,roundPts(r,i),total(i)]).sort((a,b)=>b[2]-a[2]).map(x=>`<tr><td>${esc(x[0])}${x[1]?` <small>+${x[1]}</small>`:''}</td><td>${x[2]}</td></tr>`).join('')}</table></div>
-  <button class="main wide" id="next">${final?'Naar de uitslag':'Volgende nummer'}</button><div class="row" style="margin-top:10px"><button class="grow" id="play">Speel af</button><button class="grow" id="fix">Jaartal klopt niet</button></div>`;
-  const year=()=>{$('#yr').textContent=t.year||'Jaar onbekend'};year();scrollTo(0,0);
-  on('#play',play);
-  on('#fix',()=>{const y=+prompt('Wat is het juiste jaartal?',t.year||'');if(y>1000&&y<2200){t.year=y;t.edited=true;const s=store.get('years',{});s[key(t.title,t.artists[0])]=y;store.set('years',s);year()}});
+  <button class="main wide" id="next">${final?'Naar de uitslag':'Volgende nummer'}</button>`;
+  $('#yr').textContent=t.year||'Jaar onbekend';scrollTo(0,0);
   on('#next',async()=>{await stop().catch(()=>{});if(final)end();else await nextRound()});
 }
 function end(){
