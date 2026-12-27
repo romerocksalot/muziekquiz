@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-27.15">
+<meta name="version" content="2026-12-27.16">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -126,7 +126,7 @@ html.game .opts{display:grid;gap:8px;margin:10px 0 12px}.opts>*{display:flex;ali
 .opts [aria-pressed=true]{background:rgba(255,198,88,.24);box-shadow:inset 0 0 0 1.5px var(--acc)}.opts [aria-pressed=true] i{background:var(--acc);color:#2f1c00;box-shadow:none}.opts.done>*{min-height:44px}.opts .hit i{background:linear-gradient(#4be07a,#1fae4f);box-shadow:none}.opts .miss i{background:linear-gradient(#ff6a60,#e2302b);box-shadow:none}.bighat.ok{background:linear-gradient(#4be07a,#1fae4f)}.bighat.bad{background:linear-gradient(#ff6a60,#e2302b)}.bighat.ok,.bighat.bad{width:52px;height:52px;margin-bottom:8px;box-shadow:inset 0 1px .5px rgba(255,255,255,.6),0 8px 20px rgba(15,0,7,.3)}#note{margin:0;font-weight:600}
 html.game .ask h1{font-size:1.55rem;margin-bottom:12px}html.game .judge{margin:12px 0 0}html.game .judge i{width:72px;height:72px}html.game .judge button{gap:5px}
 .hat{width:1.35em;height:1.35em;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vertical-align:-.3em;flex:none}.hat circle{stroke:none}
-button.joker{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:10px;font-weight:600;color:#fff;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0) 52%),linear-gradient(#a05cf0,#6a2bc4);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1.5px 1px rgba(40,0,90,.4),0 10px 26px rgba(120,50,220,.35)}
+button.dare{margin-top:10px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button.joker{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:10px;font-weight:600;color:#fff;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0) 52%),linear-gradient(#a05cf0,#6a2bc4);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1.5px 1px rgba(40,0,90,.4),0 10px 26px rgba(120,50,220,.35)}
 .players em{order:2;font-size:.76rem;line-height:1;color:#c9a0ff}.players .turn em{color:#7a35d6}.players em{display:inline-flex;gap:3px}.players em i{display:block;font-style:normal}.players em .used{color:#fff;opacity:.28}.players .turn em .used{color:#4a0f26;opacity:.25}
 .jk{text-align:center}.jk h1{margin:8px 0!important}.jk .main{margin-top:14px}.jk .link{margin-top:4px}.bighat{width:68px;height:68px;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:1.75rem;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0) 52%),linear-gradient(#a05cf0,#6a2bc4);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),0 12px 26px rgba(100,40,200,.45);animation:pop .5s var(--ease)}
 .jt{display:inline-flex;align-items:center;gap:8px;color:#d9bdff;font-weight:600}
@@ -300,7 +300,7 @@ function controls(){
   $('#sec').textContent=secs?'0:'+String(Math.max(0,Math.ceil(secs-at/1000))).padStart(2,'0'):'Heel nummer';$('#ring').style.strokeDashoffset=secs?1-Math.min(1,at/1000/secs):1;
 }
 // Het antwoord mag in beeld zodra het nummer speelt.
-function unlock(r){r.heard=true;const b=playable()===r&&$('#show,#f button');if(b)b.disabled=false;controls()}
+function unlock(r){r.heard=true;if(playable()===r)document.querySelectorAll('#show,#f button,#dare').forEach(b=>b.disabled=false);controls()}
 async function stop(){playing(false);run++;wantPlay=false;clearTimeout(timer);anim?.cancel();await pause()}
 async function pause(){
   if(free())return aud.pause();
@@ -484,10 +484,14 @@ async function randomTrack(level=S.level){
     // Verzamelalbums geven een verkeerd album en jaartal, dus liever een gewone uitgave.
     const own=l.filter(t=>!t.comp);if(own.length)l=own;
     const fresh=l.filter(t=>!old.has(key(t.title,t.artists[0])));if(!fresh.length){if(!spare)await findYear(spare=l[0]);continue}l=fresh;
-    const t=(level==='easy'?l.slice(0,3):l)[Math.floor(Math.random()*Math.min(l.length,level==='easy'?3:l.length))];
-    await findYear(t);
-    if(S.decades.length&&t.year&&!S.decades.some(p=>inPeriod(t.year,p))){spare??=t;continue}
-    spare=t;break;
+    // Valt een nummer buiten de gekozen periode, probeer dan eerst een ander nummer van dezelfde artiest.
+    let hit;
+    for(const t of shuffle([...(level==='easy'?l.slice(0,3):l)]).slice(0,3)){
+      await findYear(t);
+      if(!S.decades.length||!t.year||S.decades.some(p=>inPeriod(t.year,p))){hit=t;break}
+      spare??=t;
+    }
+    if(hit){spare=hit;break}
   }
   if(!spare)throw err||Error('Ik kon geen nummer vinden. Probeer het nog eens.');
   S.usedKeys.add(key(spare.title,spare.artists[0]));return spare;
@@ -707,7 +711,9 @@ const partly=(r,i)=>i===0?!!r.half:i===1&&!!r.near;
 const allBy=r=>r.won.length>1&&!r.near&&!r.half&&r.won[0]!==null&&r.won[0]===r.won[1];
 // In de slotronde telt alles dubbel, behalve de joker. Alleen de artiest goed is 2 punten, een jaartal dat er hooguit NEAR jaar naast zit 1 punt.
 const NEAR=2,mult=r=>r.finale&&r.dbl?2:1,stepPts=(r,i)=>(partly(r,i)?stepsOf(r)[i].part:stepsOf(r)[i].pts)*mult(r);
-const roundPts=(r,p)=>r.won.reduce((s,w,i)=>s+(w===p?stepPts(r,i):0),(allBy(r)&&r.won[0]===p?BONUS*mult(r):0)+(r.joker?.p===p?jokerPts(r.joker):0));
+const roundPts=(r,p)=>r.won.reduce((s,w,i)=>s+(w===p?stepPts(r,i):0),(allBy(r)&&r.won[0]===p?BONUS*mult(r):0)+(r.joker?.p===p?jokerPts(r.joker):0)-(r.dare?.p===p&&r.dare.ok===false?darePts(r):0));
+// 'Wij weten het beter': een ander team neemt de vraag over artiest en titel over. Klopt het niet, dan gaan die punten eraf.
+const darePts=r=>STEPS[0].pts*mult(r),signed=n=>n<0?'−'+-n:'+'+n;
 // Jokers per team: geen bij 5 minuten, een tot en met 20 minuten, daarboven of zonder klok twee. Hooguit een per nummer.
 const jokersFor=mins=>!mins||mins>20?2:mins>5?1:0,jokersLeft=i=>Math.max(0,jokersFor(S.mins)-S.log.filter(r=>r.joker?.p===i).length);
 const JOKER_PTS=5,jokerPts=j=>j.ok?JOKER_PTS:0,pt=n=>`${n} ${n===1?'punt':'punten'}`;
@@ -966,17 +972,41 @@ function plate(i,text,joker){
 }
 const chips=(r,t)=>{const l=stepsOf(r);return`<div class="card steps" style="--k:${l.length}">${l.map((x,i)=>{const done=i<r.step,w=r.won[i];return`<div class="stage ${done?(w===null?'miss':partly(r,i)?'about':'hit'):i===r.step?'now':''}"><i>${done?(w===null?CROSS:partly(r,i)?ABOUT:CHECK):i+1}</i><span>${x.name}</span>${done?`<b>${esc(x.get(t).replace('\n',': '))}</b>`:''}</div>`}).join('')}</div>`};
 // Legt een antwoord vast. part: alleen de artiest goed, of een jaartal dat er net naast zit.
+const snapshot=r=>r.undo.push({step:r.step,turn:r.turn,open:r.open,won:[...r.won],near:!!r.near,half:!!r.half,dare:r.dare&&{...r.dare}});
 function answer(ok,part=false){
   const r=S.round;
-  r.undo.push({step:r.step,turn:r.turn,open:r.open,won:[...r.won],near:!!r.near,half:!!r.half});
+  snapshot(r);
   if(r.step===0)r.half=ok&&part;if(r.step===1)r.near=ok&&part;
   r.won.push(ok?r.turn:null);r.step++;r.open=false;
   const from=r.turn,next=stepsOf(r)[r.step];
   if(!ok)r.turn=(r.turn+1)%S.names.length;
   question();
   // Gaat de beurt over, dan staat dat groot in beeld. Een tik haalt het meteen weg.
-  if(next&&r.turn!==from)banner(`<em>${SWAP}</em><p>${esc(S.names[from])} had het niet goed</p><b>${esc(S.names[r.turn])}</b><p class="tn">is nu aan de beurt</p><p>${next.turn}</p>`,2600,true);
+  if(next&&r.turn!==from)turnBanner(`${S.names[from]} had het niet goed`,next);
 }
+const turnBanner=(why,next)=>banner(`<em>${SWAP}</em><p>${esc(why)}</p><b>${esc(S.names[S.round.turn])}</b><p class="tn">is nu aan de beurt</p><p>${next.turn}</p>`,2600,true);
+/* ---------- Wij weten het beter ---------- */
+const canDare=r=>S.mode!=='solo'&&!extra(r)&&r.step===0&&!r.open&&!r.dare;
+const others=r=>S.names.map((_,i)=>i).filter(i=>i!==r.turn);
+function pickDare(){
+  const r=S.round,l=others(r),go=i=>{r.dare={p:i,ok:null};question()};
+  if(l.length===1)return go(l[0]);
+  $('#q').innerHTML=`<div class="card ask"><h1>Welk team weet het beter?</h1><div class="opts">${l.map(i=>`<button data-t="${i}"><i style="background:${TEAMS[i]};box-shadow:none"></i><span><b>${esc(S.names[i])}</b></span></button>`).join('')}</div><button class="link" id="dno">Toch niet</button></div>`;
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(+b.dataset.t));$('#dno').onclick=()=>question();fit();
+}
+function dareQuestion(){
+  const r=S.round,t=r.t,p=r.dare.p,n=esc(S.names[p]),x=darePts(r);
+  plate(p,'weet het beter');scores(p);
+  $('#q').innerHTML=r.open?`<div class="card ask">${BACK}<p class="dim">Voor ${pt(x)}</p><h1>Had ${n} artiest en titel goed?</h1>${bothShown(t)}<div class="row judge"><button class="no" id="no"><i>${CROSS}</i>Nee, −${x}</button><button class="yes" id="yes"><i>${CHECK}</i>Ja, +${x}</button></div></div>`
+  :`<div class="card ask"><h1>${n}, wat is het dan?</h1><p class="dim mid">Noem de artiest en de titel. Klopt het allebei, dan krijgen jullie ${pt(x)}. Klopt het niet, dan gaan er ${pt(x)} af.</p><button class="main wide" id="show" style="margin-top:12px">Toon het antwoord</button><button class="link" id="dno">Toch niet</button></div>`;
+  if(r.open){
+    $('#yes').onclick=()=>{const from=r.turn;snapshot(r);r.dare.ok=true;r.won.push(p);r.half=false;r.step++;r.open=false;r.turn=p;question();turnBanner(`${S.names[p]} wist het beter dan ${S.names[from]}: +${x}`,stepsOf(r)[1])};
+    $('#no').onclick=()=>{snapshot(r);r.dare.ok=false;sound.buzz();question()};
+    undoButton();
+  }else{$('#show').onclick=()=>{r.open=true;question()};$('#dno').onclick=()=>{r.dare=null;question()}}
+  fit();save();
+}
+const bothShown=t=>`<p class="shown both"><span>${esc(t.artists.join(', '))}</span><span>${esc(t.title)}</span></p>`;
 function undoButton(){
   const r=S.round,b=$('#undo');b.hidden=!r.undo.length;
   b.onclick=()=>{Object.assign(r,r.undo.pop());question()};
@@ -985,13 +1015,14 @@ function question(){
   const r=S.round,t=r.t,st=stepsOf(r)[r.step],solo=S.mode==='solo',q=$('#q');
   if(!st)return r.quiz?quizReveal():reveal();
   if(r.quiz)return quizQuestion();
+  if(r.step===0&&r.dare&&r.dare.ok===null)return dareQuestion();
   if(r.sing!=null)return singQuestion();
-  const m=mult(r),half=r.step===0||t.year;
+  const m=mult(r),half=r.step===0||t.year,missed=r.step===0&&r.open&&r.dare?.ok===false;
   plate(r.turn,'is aan de beurt');scores(r.turn);
-  q.innerHTML=`<div class="card ask">${BACK}<p class="dim">Voor ${pt(st.pts*m)}</p><h1>${st.ask}</h1>
+  q.innerHTML=`<div class="card ask">${BACK}<p class="dim">Voor ${pt(st.pts*m)}</p><h1>${missed?`Had ${esc(S.names[r.turn])} het wel goed?`:st.ask}</h1>${missed?`<p class="dim mid">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:''}
   ${solo?`<form id="f">${r.step?`<input id="g" aria-label="Jaartal" autocomplete="off" enterkeyhint="done" type="number" inputmode="numeric">`:`<input id="g" aria-label="Artiest" placeholder="Artiest" autocomplete="off" autocapitalize="words" enterkeyhint="next"><input id="gt" aria-label="Titel" placeholder="Titel" autocomplete="off" autocapitalize="words" enterkeyhint="done" style="margin-top:10px">`}<button class="main wide" style="margin-top:12px" ${r.heard?'':'disabled'}>Controleer</button></form>`
-  :r.open?`<p class="shown ${r.step?'':'both'}">${r.step?esc(st.get(t)):`<span>${esc(t.artists.join(', '))}</span><span>${esc(t.title)}</span>`}</p><div class="row judge ${half?'three':''}"><button class="no" id="no"><i>${CROSS}</i>Fout</button>${half?`<button class="near" id="near"><i>${ABOUT}</i>${r.step?'Bijna':'Alleen artiest'}</button>`:''}<button class="yes" id="yes"><i>${CHECK}</i>${r.step?'Goed':'Allebei'}</button></div>${half?`<p class="dim hint2">${r.step?`Bijna: hooguit ${NEAR} jaar ernaast, ${pt(st.part*m)}`:`Alleen artiest ${pt(st.part*m)}, allebei ${pt(st.pts*m)}`}</p>`:''}`
-  :`<button class="main wide" id="show" ${r.heard?'':'disabled'}>Toon het antwoord</button>`}${jokerButton(r)}</div>
+  :r.open?`${r.step?`<p class="shown">${esc(st.get(t))}</p>`:bothShown(t)}<div class="row judge ${half?'three':''}"><button class="no" id="no"><i>${CROSS}</i>Fout</button>${half?`<button class="near" id="near"><i>${ABOUT}</i>${r.step?'Bijna':'Alleen artiest'}</button>`:''}<button class="yes" id="yes"><i>${CHECK}</i>${r.step?'Goed':'Allebei'}</button></div>${half?`<p class="dim hint2">${r.step?`Bijna: hooguit ${NEAR} jaar ernaast, ${pt(st.part*m)}`:`Alleen artiest ${pt(st.part*m)}, allebei ${pt(st.pts*m)}`}</p>`:''}`
+  :`<button class="main wide" id="show" ${r.heard?'':'disabled'}>Toon het antwoord</button>${canDare(r)?`<button class="wide dare" id="dare" ${r.heard?'':'disabled'}>${others(r).length===1?esc(S.names[others(r)[0]])+': wij':'Wij'} weten het beter!</button>`:''}`}${jokerButton(r)}</div>
   ${chips(r,t)}`;
   fit();
   if(solo){$('#f').onsubmit=e=>{
@@ -1001,6 +1032,7 @@ function question(){
     $('#g')?.focus()}}
   else if(r.open){$('#yes').onclick=()=>answer(true);$('#no').onclick=()=>answer(false);if($('#near'))$('#near').onclick=()=>answer(true,true)}
   else $('#show').onclick=()=>{r.open=true;question()};
+  if($('#dare'))$('#dare').onclick=pickDare;
   bindJoker();save();undoButton();
 }
 /* ---------- Doorzingen ---------- */
@@ -1412,7 +1444,7 @@ function reveal(){
   gameScreen(true);
   app.innerHTML=`<div class="media" id="media">${t.img?`<img class="big" src="${esc(t.img)}" alt="Albumhoes van ${esc(t.album)}">`:''}</div>
   <div class="info mid" id="info">${t.img?`<img src="${esc(t.img)}" alt="">`:''}<div><div class="year" id="yr"></div><h1>${esc(t.title)}</h1><p>${esc(t.artists.join(', '))}</p><p class="dim">${esc(t.album)}</p>${t.url?`<p class="dim credit" id="from">Fragment van iTunes, <a href="${esc(t.url)}" target="_blank" rel="noopener">beluister bij Apple</a></p>`:''}</div></div>
-  <div class="card steps right" style="--k:${stepsOf(r).length}">${mult(r)>1?'<p class="x2">Slotronde: dubbele punten</p>':''}${stepsOf(r).map((x,i)=>{const w=r.won[i];return`<div class="stage ${w===null?'miss':partly(r,i)?'about':'hit'}"><i>${w===null?CROSS:partly(r,i)?ABOUT:CHECK}</i><span>${x.name}</span><b class="who">${w===null?'Fout':`${solo?'':esc(S.names[w])+' '}+${stepPts(r,i)}`}</b></div>`}).join('')}${allBy(r)?`<p>★ Alles goed${solo?'':', '+esc(S.names[r.won[0]])}: +${BONUS*mult(r)}</p>`:''}${r.joker?`<p>${HAT} Joker${solo?'':' '+esc(S.names[r.joker.p])}: +${jokerPts(r.joker)}</p>`:''}</div>
+  <div class="card steps right" style="--k:${stepsOf(r).length}">${mult(r)>1?'<p class="x2">Slotronde: dubbele punten</p>':''}${stepsOf(r).map((x,i)=>{const w=r.won[i];return`<div class="stage ${w===null?'miss':partly(r,i)?'about':'hit'}"><i>${w===null?CROSS:partly(r,i)?ABOUT:CHECK}</i><span>${x.name}</span><b class="who">${w===null?'Fout':`${solo?'':esc(S.names[w])+' '}+${stepPts(r,i)}`}</b></div>`}).join('')}${allBy(r)?`<p>★ Alles goed${solo?'':', '+esc(S.names[r.won[0]])}: +${BONUS*mult(r)}</p>`:''}${r.dare?.ok===false?`<p style="color:#ffb3aa">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:r.dare?.ok?`<p>${esc(S.names[r.dare.p])} wist het beter!</p>`:''}${r.joker?`<p>${HAT} Joker${solo?'':' '+esc(S.names[r.joker.p])}: +${jokerPts(r.joker)}</p>`:''}</div>
   <div class="card right"><div class="rank" id="rank" style="--n:${S.names.length}"></div></div>
   ${left()>3000||S.hold?jokerButton(r,'right'):''}${nextButtons(final)}`;
   $('#yr').textContent=t.year||'Jaar onbekend';scrollTo(0,0);
@@ -1428,7 +1460,7 @@ function standings(r,fin){
   // Bij een gelijke stand blijft wie al hoger stond daar staan.
   const old=S.rank,now=[...old].sort((a,b)=>total(b)-total(a));S.rank=now;
   const log=S.log,m=log.length,cum=ids.map(i=>log.reduce((l,x)=>[...l,l.at(-1)+roundPts(x,i)],[0]));
-  const top=Math.max(5,...cum.map(l=>l[m])),step=[1,2,5,10,20,25,50,100,200].find(x=>top/x<=4)||500;
+  const low=Math.min(0,...cum.flat()),top=Math.max(5,...cum.flat()),step=[1,2,5,10,20,25,50,100,200].find(x=>(top-low)/x<=4)||500;
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   box.innerHTML=`<svg role="img" aria-label="${esc('Verloop van de stand. '+now.map(i=>`${S.names[i]||'Punten'}: ${cum[i].join(', ')}`).join('. '))}"></svg>${now.map(i=>`<div class="tm" data-i="${i}"><i style="background:${TEAMS[i]}">${place(was,i)}</i><span><em>${esc(S.names[i]||'Punten')}</em><small></small></span><b>${was(i)}</b></div>`).join('')}<p id="tip" hidden></p>`;
   const svg=box.firstChild,rows=new Map([...box.querySelectorAll('.tm')].map(e=>[+e.dataset.i,e])),tip=box.lastChild;
@@ -1437,10 +1469,10 @@ function standings(r,fin){
   const spread=(order,f)=>{const gap=Math.min(38,H/n),p=order.map(i=>y(f(i)));for(let k=1;k<n;k++)p[k]=Math.max(p[k],p[k-1]+gap);p[n-1]=Math.min(p[n-1],H-gap/2);for(let k=n-2;k>=0;k--)p[k]=Math.min(p[k],p[k+1]-gap);p[0]=Math.max(p[0],gap/2);for(let k=1;k<n;k++)p[k]=Math.max(p[k],p[k-1]+gap);return new Map(order.map((i,k)=>[i,p[k]]))};
   const draw=(k,anim)=>{
     W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;
-    R=W-Math.min(170,W*.44);x=j=>L+(R-L-16)*j/m;y=v=>H-12-(H-24)*v/top;
+    R=W-Math.min(170,W*.44);x=j=>L+(R-L-16)*j/m;y=v=>H-12-(H-24)*(v-low)/(top-low);
     const off=i=>(i-(n-1)/2)*2.2,py=(i,v)=>(y(v)-off(i)).toFixed(1),at=spread(k?now:old,k?total:was);
     const path=(i,to)=>'M'+cum[i].slice(0,to+1).map((v,j)=>x(j).toFixed(1)+' '+py(i,v)).join('L');
-    let g='';for(let v=0;v<=top;v+=step)g+=`<path class="gr" d="M${L} ${y(v).toFixed(1)}H${(R-8).toFixed(1)}"/><text x="${L-7}" y="${(y(v)+4).toFixed(1)}">${v}</text>`;
+    let g='';for(let v=Math.ceil(low/step)*step;v<=top;v+=step)g+=`<path class="gr" d="M${L} ${y(v).toFixed(1)}H${(R-8).toFixed(1)}"/><text x="${L-7}" y="${(y(v)+4).toFixed(1)}">${v}</text>`;
     const e=k?m:m-1;
     svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
     svg.innerHTML=g+[...now].reverse().map(i=>`<path class="ln" stroke="${TEAMS[i]}" d="${path(i,m-1)}"/>${k?`<path class="ln nw" pathLength="1" stroke="${TEAMS[i]}" d="M${x(m-1).toFixed(1)} ${py(i,cum[i][m-1])}L${x(m).toFixed(1)} ${py(i,cum[i][m])}"/>`:''}`).join('')+now.map(i=>`<path class="ld" stroke="${TEAMS[i]}" d="M${x(e).toFixed(1)} ${py(i,cum[i][e])}L${(R-3).toFixed(1)} ${at.get(i).toFixed(1)}"/>`).join('')+[...now].reverse().map(i=>`<circle class="dt" fill="${TEAMS[i]}" cx="${x(e).toFixed(1)}" cy="${py(i,cum[i][e])}" r="5"/>`).join('')+'<path id="cur" hidden/>';
@@ -1452,7 +1484,7 @@ function standings(r,fin){
     if(!box.isConnected)return;state=1;draw(1,!calm);
     now.forEach(i=>{
       const e=rows.get(i),pts=roundPts(r,i),from=was(i),num=e.querySelector('b');
-      e.querySelector('i').textContent=place(total,i);e.querySelector('small').textContent=pts?`+${pts}`:'';
+      e.querySelector('i').textContent=place(total,i);{const q=e.querySelector('small');q.textContent=pts?signed(pts):'';q.style.color=pts<0?'#ff9d94':''}
       if(calm||!pts){num.textContent=total(i);return}
       const t0=performance.now(),tick=t=>{const k=Math.min(1,Math.max(0,(t-t0)/900));num.textContent=Math.round(from+pts*k);if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);
     });
@@ -1506,7 +1538,7 @@ const sound=(()=>{
 // Voor het schavot wordt het hele spel nagespeeld als race: de camera rijdt mee met de lijnen, tot over de finish.
 const course=()=>S.names.map((_,i)=>S.log.reduce((l,x)=>[...l,l.at(-1)+roundPts(x,i)],[0]));
 function race(done){
-  const n=S.names.length,ids=S.names.map((_,i)=>i),m=S.log.length,cum=course(),best=Math.max(...cum.map(l=>l[m])),winners=ids.filter(i=>cum[i][m]===best);
+  const n=S.names.length,ids=S.names.map((_,i)=>i),m=S.log.length,cum=course(),best=Math.max(...cum.map(l=>l[m])),winners=ids.filter(i=>cum[i][m]===best),low=Math.min(0,...cum.flat());
   gameScreen(false);
   app.innerHTML=`<div class="race" id="race"><h1 class="mid" id="rt">De race</h1><p class="mid" id="rs">Zo verliep het spel</p><canvas id="rc" role="img" aria-label="${esc('Verloop van de punten. '+ids.map(i=>`${S.names[i]}: ${cum[i].join(', ')}`).join('. '))}"></canvas><button class="link" id="rskip">Overslaan</button></div>`;
   scrollTo(0,0);
@@ -1533,7 +1565,7 @@ function race(done){
     // Bij elke beurt springen de verdiende punten van de lijn.
     while(turn<Math.floor(u+1e-6)&&turn<m){
       const e=S.log[turn];turn++;let any=false;
-      ids.forEach(i=>{const p=roundPts(e,i);if(p){any=true;pops.push({i,u:turn,a:0,t:`+${p}`,j:e.joker?.p===i&&e.joker.ok})}});
+      ids.forEach(i=>{const p=roundPts(e,i);if(p){any=true;pops.push({i,u:turn,a:0,t:signed(p),j:e.joker?.p===i&&e.joker.ok})}});
       if(turn<m&&any)sound.tick(false);
     }
     const now_=ids.map(i=>score(i,u)),order=[...ids].sort((a,b)=>now_[b]-now_[a]||cum[b][m]-cum[a][m]);
@@ -1547,7 +1579,7 @@ function race(done){
     if(x>RUN+END)return quit();
     // Camera
     const head=.6,w0=Math.min(Math.max(m,2),5),w=mix(w0,m/head*1.02,z),left=mix(Math.max(-w0*.14,u-w0*head),-m*.035,z);
-    const lo=mix(Math.min(...ids.map(i=>score(i,Math.max(0,left)))),0,z),hi=Math.max(...now_),span=Math.max(9,hi-lo)*1.3;
+    const seen=[Math.max(0,left),u];for(let v=Math.ceil(seen[0]*4)/4;v<u;v+=.25)seen.push(v);const vis=ids.flatMap(i=>seen.map(v=>score(i,v))),lo=mix(Math.min(...vis),low,z),hi=Math.max(...vis),span=Math.max(9,hi-lo)*1.3;
     const T=46,B=30,X=v=>(v-left)/w*W,Y=v=>H-B-(v-lo+span*.07)/span*(H-T-B),off=i=>(i-(n-1)/2)*3;
     g.clearRect(0,0,W,H);g.save();if(shake>0){shake-=dt*1.8;const q=Math.max(0,shake)*9;g.translate((R()-.5)*q,(R()-.5)*q)}
     g.lineCap=g.lineJoin='round';g.textBaseline='middle';
@@ -1587,7 +1619,7 @@ function race(done){
       if(fin?winners.includes(i):i===lead)crown(hx,y-jump-rad-8,win?1.35:1);
     });
     // Verdiende punten
-    for(let k=pops.length-1;k>=0;k--){const p=pops[k];p.a+=dt;if(p.a>1.3){pops.splice(k,1);continue}g.globalAlpha=Math.min(1,(1.3-p.a)*2);g.font=`800 ${p.j?21:18}px ${font}`;g.textAlign='center';const px=Math.max(24,X(p.u)-14),py=Math.max(T+8,Y(cum[p.i][p.u])-off(p.i)-30-p.a*34);g.lineWidth=4;g.strokeStyle='rgba(30,5,20,.85)';const tx=(p.j?'Joker ':'')+p.t;g.strokeText(tx,px,py);g.fillStyle=p.j?'#ffd77a':'#fff';g.fillText(tx,px,py);g.globalAlpha=1}
+    for(let k=pops.length-1;k>=0;k--){const p=pops[k];p.a+=dt;if(p.a>1.3){pops.splice(k,1);continue}g.globalAlpha=Math.min(1,(1.3-p.a)*2);g.font=`800 ${p.j?21:18}px ${font}`;g.textAlign='center';const px=Math.max(24,X(p.u)-14),py=Math.max(T+8,Y(cum[p.i][p.u])-off(p.i)-30-p.a*34);g.lineWidth=4;g.strokeStyle='rgba(30,5,20,.85)';const tx=(p.j?'Joker ':'')+p.t;g.strokeText(tx,px,py);g.fillStyle=p.j?'#ffd77a':p.t[0]==='−'?'#ff9d94':'#fff';g.fillText(tx,px,py);g.globalAlpha=1}
     bits.forEach(b=>{if(b.k!=='c')return;g.save();g.translate(b.x,b.y);g.rotate(b.f*.5);g.scale(1,Math.cos(b.f));g.globalAlpha=Math.min(1,(b.l-b.a)*2);g.fillStyle=b.c;g.fillRect(-b.s/2,-b.s/2,b.s,b.s*1.4);g.restore()});
     g.restore();
     requestAnimationFrame(frame);
@@ -1642,7 +1674,7 @@ function confetti(){
   return shoot;
 }
 function end(raced){
-  const rank=S.rank.map(i=>[S.names[i],total(i)]).sort((a,b)=>b[1]-a[1]),solo=S.mode==='solo',top=rank[0][1];
+  const rank=S.rank.map(i=>[S.names[i],total(i)]).sort((a,b)=>b[1]-a[1]),solo=S.mode==='solo',top=Math.max(0,rank[0][1]);
   gameScreen(false);fit();playing(false);S.round=null;forget();
   if(!raced&&!solo&&top&&S.log.length>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches)return race(()=>end(true));
   // Gelijke stand deelt een trede: de hoogste score is goud, de volgende zilver, dan brons.
