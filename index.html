@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://thomasbakkeren.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-27.1">
+<meta name="version" content="2026-12-27.2">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -709,7 +709,7 @@ function save(){
   if(!S.round||S.over||!S.log?.length)return;
   const{names,mode,src,device,secs,start,level,decades,genres,mins,i,last,wantFinale,rank}=S;
   try{store.set('game',JSON.parse(JSON.stringify({v:2,at:Date.now(),left:S.mins?left():0,names,mode,src,device,secs,start,level,decades,genres,mins,i,last,wantFinale,rank,log:S.log,
-    queue:S.queue&&[...(S.pending?[S.pending]:[]),...S.queue].slice(0,400),jokers:[...S.jokers],usedArtists:[...S.usedArtists],usedKeys:[...S.usedKeys]},(k,v)=>k==='media'?undefined:v)))}catch{}
+    queue:S.queue&&[...(S.pending?[S.pending]:[]),...S.queue].slice(0,400),jokers:[...S.jokers],usedArtists:[...S.usedArtists],usedKeys:[...S.usedKeys]},(k,v)=>k==='media'||k==='ready'?undefined:v)))}catch{}
 }
 const forget=()=>store.set('game',null);
 const saved=()=>{const g=store.get('game',null);return g?.v===2&&g.log?.length&&Date.now()-g.at<48*36e5&&(g.src==='free'||store.get('token'))?g:null};
@@ -719,7 +719,7 @@ function resume(g){
   const r=S.round=S.log.at(-1),busy=r.joker&&!r.joker.done;
   S.began=Date.now()-S.mins*60000+rest;if(busy||r.finale)S.hold=Date.now();
   if(!timeUp()){S.next=pick();S.next.catch(()=>{})}
-  r.media=findMedia(r.t);stage(roundName(),busy);
+  r.media=findMedia(r.t);if(jokerFor(r)!==null||!r.won.length)readyJoker(r);stage(roundName(),busy);
   if(busy)jokerQuestion();else{clock();question()}
 }
 addEventListener('pagehide',save);
@@ -771,7 +771,7 @@ setInterval(()=>{
   if(!S.round||S.hold||left()>0)return;
   const b=$('#next');if(b){if(!b.disabled)b.textContent='Naar de uitslag';$('#halt')?.remove()}else if($('#q'))timesUp();
 },250);
-function newRound(){S.log.push(S.round);stage(roundName());clock();question()}
+function newRound(){S.log.push(S.round);readyJoker(S.round);stage(roundName());clock();question()}
 // Het speelscherm: grammofoon, statusregel, afspeelknop en daaronder de vraag.
 function stage(title,joker){
   gameScreen(true);
@@ -822,11 +822,10 @@ function question(){
   if(r.step===2)return singQuestion();
   const m=mult(r),half=r.step===0||t.year;
   plate(r.turn,'is aan de beurt');scores(r.turn);
-  const mayJoker=r.step===1&&!r.open&&!r.joker&&r.won[0]===r.turn&&!S.jokers.has(r.turn);
   q.innerHTML=`<div class="card ask">${BACK}<p class="dim">Voor ${pt(st.pts*m)}</p><h1>${st.ask}</h1>
   ${solo?`<form id="f">${r.step?`<input id="g" aria-label="Jaartal" autocomplete="off" enterkeyhint="done" type="number" inputmode="numeric">`:`<input id="g" aria-label="Artiest" placeholder="Artiest" autocomplete="off" autocapitalize="words" enterkeyhint="next"><input id="gt" aria-label="Titel" placeholder="Titel" autocomplete="off" autocapitalize="words" enterkeyhint="done" style="margin-top:10px">`}<button class="main wide" style="margin-top:12px" ${r.heard?'':'disabled'}>Controleer</button></form>`
   :r.open?`<p class="shown ${r.step?'':'both'}">${r.step?esc(st.get(t)):`<span>${esc(t.artists.join(', '))}</span><span>${esc(t.title)}</span>`}</p><div class="row judge ${half?'three':''}"><button class="no" id="no"><i>${CROSS}</i>Fout</button>${half?`<button class="near" id="near"><i>${ABOUT}</i>${r.step?'Bijna':'Alleen artiest'}</button>`:''}<button class="yes" id="yes"><i>${CHECK}</i>${r.step?'Goed':'Allebei'}</button></div>${half?`<p class="dim hint2">${r.step?`Bijna: hooguit ${NEAR} jaar ernaast, ${pt(st.part*m)}`:`Alleen artiest ${pt(st.part*m)}, allebei ${pt(st.pts*m)}`}</p>`:''}`
-  :`<button class="main wide" id="show" ${r.heard?'':'disabled'}>Toon het antwoord</button>`}${mayJoker?`<button class="wide joker" id="joker">${HAT}Joker inzetten</button>`:''}</div>
+  :`<button class="main wide" id="show" ${r.heard?'':'disabled'}>Toon het antwoord</button>`}${jokerButton(r)}</div>
   ${chips(r,t)}`;
   fit();
   if(solo){$('#f').onsubmit=e=>{
@@ -836,8 +835,7 @@ function question(){
     $('#g')?.focus()}}
   else if(r.open){$('#yes').onclick=()=>answer(true);$('#no').onclick=()=>answer(false);if($('#near'))$('#near').onclick=()=>answer(true,true)}
   else $('#show').onclick=()=>{r.open=true;question()};
-  if(mayJoker)$('#joker').onclick=()=>jokerIntro();
-  save();undoButton();
+  bindJoker();save();undoButton();
 }
 /* ---------- Doorzingen ---------- */
 // Het nummer speelt 12 seconden en stopt dan. Daarna is te horen hoe het echt verdergaat.
@@ -852,7 +850,7 @@ function singQuestion(){
   plate(r.sing,'zingt door');scores(r.sing);controls();
   $('#q').innerHTML=`<div class="card ask">${BACK}<p class="dim">Voor ${pt(STEPS[2].pts*m)}</p><h1 id="sh">${sg.check?'Klopte het?':sg.heard?'Nu zingen!':'Zing het liedje door!'}</h1>
   ${sg.check?`<p class="dim mid">Zo gaat het echt verder.</p><div class="row judge"><button class="no" id="no"><i>${CROSS}</i>Fout</button><button class="yes" id="yes"><i>${CHECK}</i>Goed</button></div>`
-  :`<p class="dim mid">De muziek stopt ineens. ${solo?'Zing dan zelf':`Dan zingt ${esc(S.names[r.sing])}`} het volgende stukje.</p><button class="main wide" id="show" style="margin-top:12px" ${sg.heard?'':'disabled'}>Hoor hoe het verdergaat</button><div class="two2"><button class="link" id="cut">Ander stukje</button><button class="link" id="skip">Bij een later nummer</button></div>`}</div>
+  :`<p class="dim mid">De muziek stopt ineens. ${solo?'Zing dan zelf':`Dan zingt ${esc(S.names[r.sing])}`} het volgende stukje.</p><button class="main wide" id="show" style="margin-top:12px" ${sg.heard?'':'disabled'}>Hoor hoe het verdergaat</button><div class="two2"><button class="link" id="cut">Ander stukje</button><button class="link" id="skip">Bij een later nummer</button></div>`}${jokerButton(r)}</div>
   ${chips(r,r.t)}`;
   fit();
   const quiet=()=>wantPlay?stop().catch(()=>{}):null;
@@ -865,14 +863,15 @@ function singQuestion(){
     $('#cut').onclick=()=>{quiet();r.sg=cutSong(r.t,sg.pos);singQuestion()};
     $('#skip').onclick=()=>{quiet();r.sing=null;r.sg=null;question()};
   }
-  save();undoButton();
+  bindJoker();save();undoButton();
 }
 /* ---------- Joker ---------- */
 // Elk team mag één keer per spel, na een goed geraden artiest, een moeilijke vraag over die artiest beantwoorden. Een liedje raden zit er niet bij.
 // Feiten komen van Wikidata, dat artiesten precies aan hun nummer bij Spotify (P1902) of Apple (P2850) koppelt.
 async function wikidata(q){
-  const res=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{signal:AbortSignal.timeout(9000)});
-  return res.ok?(await res.json()).results.bindings:[];
+  const res=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{signal:AbortSignal.timeout(14000)});
+  if(!res.ok)throw Error('wikidata '+res.status);
+  return(await res.json()).results.bindings;
 }
 async function facts(aid,name){
   let who;
@@ -924,28 +923,39 @@ async function otherSongs(t){
     const k=norm(x.title);
     return (t.aid?x.aid===t.aid:norm(x.artists[0])===norm(a))&&!/\b(live|remix|karaoke|instrumental|demo|commentary|intro|interlude)\b/i.test(x.title)&&!seen.has(k)&&seen.add(k)});
 }
+// Wie de artiest goed had, kan de joker inzetten tot het volgende nummer begint.
+const jokerFor=r=>r.joker||r.won[0]==null||S.jokers.has(r.won[0])?null:r.won[0];
+const jokerButton=(r,cls='')=>{const i=jokerFor(r);return i===null?'':`<button class="wide joker ${cls}" id="joker">${HAT}${S.mode==='solo'||r.step===1&&i===r.turn?'Joker inzetten':`Joker van ${esc(S.names[i])}`}</button>`};
+const bindJoker=()=>{const b=$('#joker');if(b)b.onclick=()=>jokerIntro()};
+// De vraag wordt al gezocht terwijl het nummer speelt, want de kennisbank is soms traag.
+function readyJoker(r){if(S.names.some((_,i)=>!S.jokers.has(i))){r.ready=hardQuestion(r.t);r.ready.catch(()=>{})}}
 // Een moeilijke vraag over de artiest. Zijn er geen feiten bekend, dan gaat hij over het jaartal van een ander nummer.
 async function hardQuestion(t){
-  const name=t.artists[0],f=shuffle(await facts(t.aid,name).catch(()=>[])).sort((a,b)=>b.hard-a.hard);
-  if(f.length)return f[0];
+  const name=t.artists[0],f=shuffle(await facts(t.aid,name).catch(()=>sleep(1500).then(()=>facts(t.aid,name))).catch(()=>[])).sort((a,b)=>b.hard-a.hard);
+  return f[0]||otherYear(t);
+}
+async function otherYear(t){
+  const name=t.artists[0];
   for(const x of shuffle(await otherSongs(t).catch(()=>[])).slice(0,2)){
     await Promise.race([findYear(x),sleep(6000)]);
     if(x.year)return{ask:`Uit welk jaar komt ‘${clean(x.title)}’ van ${name}?`,a:String(x.year)};
   }
 }
 function jokerIntro(){
-  const r=S.round,team=S.mode==='solo'?'':esc(S.names[r.turn]);
+  const r=S.round,who=jokerFor(r),team=S.mode==='solo'?'':esc(S.names[who]);
+  if(wantPlay)stop().catch(()=>{});
+  if(!$('#q'))stage(roundName());
+  hold(true);
   $('#q').innerHTML=`<div class="card ask jk"><div class="bighat">${HAT}</div><h1>${team?team+', joker inzetten?':'Joker inzetten?'}</h1><p class="dim">Je krijgt één moeilijke vraag over ${esc(r.t.artists[0])}. Goed is ${JOKER_PTS} punten. Dit kan één keer per spel.${S.mins?' De klok staat zolang stil.':''}</p>
   <button class="main wide" id="jgo">Zet joker in</button><button class="link" id="jno">Toch niet</button></div>`;
   fit();
-  $('#jno').onclick=()=>question();
+  $('#jno').onclick=()=>{hold(false);question()};
   on('#jgo',async()=>{
-    const b=$('#jgo');hold(true);b.textContent='Vraag zoeken…';$('#jno').hidden=true;
+    const b=$('#jgo');b.textContent='Vraag zoeken…';$('#jno').hidden=true;
     try{
-      if(wantPlay)await stop().catch(()=>{});
-      const x=await hardQuestion(r.t);
-      if(!x){question();throw Error(`Over ${r.t.artists[0]} kan ik nu geen goede vraag vinden. De joker blijft bewaard.`)}
-      S.jokers.add(r.turn);r.joker={p:r.turn,x,ok:null,open:false,done:false};
+      const x=await Promise.race([r.ready||hardQuestion(r.t),sleep(8000).then(()=>otherYear(r.t))]).catch(()=>null)||await otherYear(r.t);
+      if(!x){r.ready=null;question();throw Error(`Over ${r.t.artists[0]} kan ik nu geen goede vraag vinden. De joker blijft bewaard.`)}
+      S.jokers.add(who);r.joker={p:who,x,ok:null,open:false,done:false};
     }catch(e){hold(false);throw e}
     stage('',true);jokerQuestion();
   });
@@ -954,7 +964,7 @@ function jokerQuestion(){
   const r=S.round,j=r.joker,x=j.x,team=S.mode==='solo'?'Je':esc(S.names[j.p]),over=j.ok!==null;
   $('#ttl').innerHTML=`<span class="jt">${HAT}Joker</span>`;plate(j.p,'speelt de joker',true);scores(j.p);
   $('#ctl').hidden=$('#swl').hidden=true;
-  $('#q').innerHTML=over?`<div class="card ask jk">${BACK}<div class="bighat">${HAT}</div><h1>${j.ok?`Goed, ${JOKER_PTS} punten!`:'Helaas, geen punten'}</h1><p class="dim">${team} gaat verder met het jaartal.</p><button class="main wide" id="jend">Verder met het nummer</button></div>`
+  $('#q').innerHTML=over?`<div class="card ask jk">${BACK}<div class="bighat">${HAT}</div><h1>${j.ok?`Goed, ${JOKER_PTS} punten!`:'Helaas, geen punten'}</h1><p class="dim">${team==='Je'?'Je joker':'De joker van '+team} is nu gebruikt.</p><button class="main wide" id="jend">Verder met het nummer</button></div>`
   :`<div class="card ask" id="jq">${BACK}<p class="dim">Moeilijke vraag voor ${JOKER_PTS} punten</p><h1>${esc(x.ask)}</h1>
     ${j.open?`<p class="shown">${esc(x.a)}</p><div class="row judge"><button class="no" id="no"><i>${CROSS}</i>Fout</button><button class="yes" id="yes"><i>${CHECK}</i>Goed</button></div>`:'<button class="main wide" id="show">Toon het antwoord</button>'}</div>`;
   // Eerdere antwoorden van deze ronde liggen na de joker vast, want de joker hangt eraan.
@@ -972,10 +982,10 @@ function reveal(){
   <div class="info mid" id="info">${t.img?`<img src="${esc(t.img)}" alt="">`:''}<div><div class="year" id="yr"></div><h1>${esc(t.title)}</h1><p>${esc(t.artists.join(', '))}</p><p class="dim">${esc(t.album)}</p>${t.url?`<p class="dim credit" id="from">Fragment van iTunes, <a href="${esc(t.url)}" target="_blank" rel="noopener">beluister bij Apple</a></p>`:''}</div></div>
   <div class="card steps right" style="--k:${stepsOf(r).length}">${mult(r)>1?'<p class="x2">Slotronde: dubbele punten</p>':''}${stepsOf(r).map((x,i)=>{const w=r.won[i];return`<div class="stage ${w===null?'miss':partly(r,i)?'about':'hit'}"><i>${w===null?CROSS:partly(r,i)?ABOUT:CHECK}</i><span>${x.name}</span><b class="who">${w===null?'Fout':`${solo?'':esc(S.names[w])+' '}+${stepPts(r,i)}`}</b></div>`}).join('')}${allBy(r)?`<p>★ Alles goed${solo?'':', '+esc(S.names[r.won[0]])}: +${BONUS*mult(r)}</p>`:''}${r.joker?`<p>${HAT} Joker${solo?'':' '+esc(S.names[r.joker.p])}: +${jokerPts(r.joker)}</p>`:''}</div>
   <div class="card right"><div class="rank ${S.names.length>4?'two':''}" id="rank"></div></div>
-  <button class="main wide right" id="next">${final?'Naar de uitslag':'Volgende nummer'}</button>${!S.mins&&!final?`<div class="two2 right">${solo||r.finale||S.queue&&S.queue.length+(S.pending?1:0)<S.names.length||S.wantFinale?'':`<button class="link" id="last">${S.i%S.names.length?'Slotronde na deze ronde':'Start de slotronde'}</button>`}<button class="link" id="halt">Stop, toon uitslag</button></div>`:''}`;
+  ${left()>3000||S.hold?jokerButton(r,'right'):''}<button class="main wide right" id="next">${final?'Naar de uitslag':'Volgende nummer'}</button>${!S.mins&&!final?`<div class="two2 right">${solo||r.finale||S.queue&&S.queue.length+(S.pending?1:0)<S.names.length||S.wantFinale?'':`<button class="link" id="last">${S.i%S.names.length?'Slotronde na deze ronde':'Start de slotronde'}</button>`}<button class="link" id="halt">Stop, toon uitslag</button></div>`:''}`;
   $('#yr').textContent=t.year||'Jaar onbekend';scrollTo(0,0);
   r.media.then(m=>{if(S.round===r)showMedia(m)});
-  standings(r);fit();save();
+  standings(r);bindJoker();fit();save();
   on('#next',async()=>{await stop().catch(()=>{});if(timeUp())end();else await nextRound()});
   on('#last',async()=>{S.wantFinale=true;await stop().catch(()=>{});await nextRound()});
   on('#halt',async()=>{await stop().catch(()=>{});end()});
