@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-27.11">
+<meta name="version" content="2026-12-27.13">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -149,7 +149,9 @@ html.game #app>.show{height:36dvh;max-height:none;min-height:0}html.game #app>.m
 .stage>i{flex:0 0 28px;height:28px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font-style:normal;font-size:.86rem;font-weight:600}.stage>span{color:var(--dim)}.stage.now>span{color:var(--ink);font-weight:600}
 .stage.hit>i{background:linear-gradient(#4be07a,#1fae4f);box-shadow:inset 0 1px .5px rgba(255,255,255,.65),0 3px 8px rgba(15,0,7,.3)}.stage.miss>i{background:linear-gradient(#ff6a60,#e2302b);box-shadow:inset 0 1px .5px rgba(255,255,255,.6),0 3px 8px rgba(15,0,7,.3)}
 .stage.now>i{background:var(--acc);color:#2f1c00}.stage.hit>i{color:#fff}
-.rank{position:relative;height:max(calc(var(--n)*38px),118px)}@media(min-height:1000px){.rank{height:220px!important}}.rank svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:none}.rank .gr{stroke:rgba(255,255,255,.13);stroke-width:1}.rank text{fill:var(--dim);font-size:11px;text-anchor:end}.rank .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.rank .ld{fill:none;stroke-width:1;opacity:.55}.rank .dt{stroke:#3d1230;stroke-width:2}#cur[hidden]{display:none}#cur{stroke:#fff;stroke-opacity:.6;stroke-width:1}
+.rank{position:relative;height:max(calc(var(--n)*38px),118px)}@media(min-height:1000px){.rank{height:220px!important}}.rank svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:pan-y}.rank .gr{stroke:rgba(255,255,255,.13);stroke-width:1}.rank text{fill:var(--dim);font-size:11px;text-anchor:end}.rank .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.rank .ld{fill:none;stroke-width:1;opacity:.55}.rank .dt{stroke:#3d1230;stroke-width:2}#cur[hidden]{display:none}#cur{stroke:#fff;stroke-opacity:.6;stroke-width:1}
+.race{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));animation:fade .4s both!important}.race.fl::after{content:"";position:absolute;inset:0;background:#fff8e8;pointer-events:none;animation:flits .6s ease-out both}@keyframes flits{from{opacity:.8}to{opacity:0}}.race h1{margin:0;font-size:2.3rem;height:2.7rem;line-height:2.7rem;white-space:nowrap}.race p{margin:2px 0 8px;font-size:1.12rem;font-weight:600;color:var(--acc);min-height:1.4em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.race canvas{flex:1;min-height:0;width:100%;display:block}.race .link{flex:none;margin:4px auto 0}@media(max-height:500px){.race h1{font-size:1.5rem!important;height:1.8rem;line-height:1.8rem}.race p{margin-bottom:2px}.race .link{position:absolute;right:calc(12px + env(safe-area-inset-right));top:8px}}
+.rank.big{height:max(calc(var(--n)*42px),190px)}.wait2>*{opacity:0}.all svg{animation:wipe 1.8s cubic-bezier(.4,0,.3,1) both}.all .tm{animation:fade .5s 1.5s both}@keyframes wipe{from{clip-path:inset(-20px 100% -20px 0)}to{clip-path:inset(-20px -20px -20px 0)}}
 .go .nw{stroke-dasharray:1;animation:grow .9s var(--ease) both}@keyframes grow{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.go .dt,.go .ld{animation:fade .35s .65s both}@keyframes fade{from{opacity:0}}
 .tm{position:absolute;right:0;display:flex;align-items:center;gap:7px;height:32px;margin-top:-16px;transition:top .9s cubic-bezier(.35,0,.15,1)}.tm i{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.8rem;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}.tm span{display:flex;align-items:baseline;gap:5px;min-width:0;flex:1}.tm em{font-style:normal;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm small{color:var(--ok);font-weight:600;flex:none}.tm>b{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums}
 #tip{position:absolute;top:0;z-index:2;margin:0;padding:8px 12px;border-radius:14px;background:rgba(40,12,30,.94);box-shadow:inset 0 1px .5px rgba(255,255,255,.3),0 8px 22px rgba(0,0,0,.4);font-size:.84rem;pointer-events:none;white-space:nowrap}#tip span{display:block}#tip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
@@ -1416,8 +1418,9 @@ function reveal(){
 }
 // De tussenstand als grafiek: een lijn per team, met naam en punten aan het eind. Eerst staat de oude stand er, dan groeien de lijnen door.
 const TEAMS=['#cc8f00', '#22a9d6', '#e2495f', '#8a5fe6'];
-function standings(r){
-  const box=$('#rank'),n=S.names.length,ids=S.names.map((_,i)=>i),was=i=>total(i)-roundPts(r,i),place=(f,i)=>1+ids.filter(x=>f(x)>f(i)).length;
+// fin: op het eindscherm staat meteen de hele wedstrijd er, en tekenen de lijnen zich van links naar rechts als je erheen scrolt.
+function standings(r,fin){
+  const box=$('#rank'),n=S.names.length,ids=S.names.map((_,i)=>i),was=i=>total(i)-(fin?0:roundPts(r,i)),place=(f,i)=>1+ids.filter(x=>f(x)>f(i)).length;
   // Bij een gelijke stand blijft wie al hoger stond daar staan.
   const old=S.rank,now=[...old].sort((a,b)=>total(b)-total(a));S.rank=now;
   const log=S.log,m=log.length,cum=ids.map(i=>log.reduce((l,x)=>[...l,l.at(-1)+roundPts(x,i)],[0]));
@@ -1460,10 +1463,11 @@ function standings(r){
   };
   const hide=()=>{tip.hidden=true;$('#cur')?.setAttribute('hidden','')};
   svg.onpointerdown=svg.onpointermove=show;svg.onpointerleave=svg.onpointerup=svg.onpointercancel=hide;
-  draw(0);if(calm)go();
+  if(fin){state=1;draw(1)}else{draw(0);if(calm)go()}
   let w0=box.clientWidth,h0=box.clientHeight;
   new ResizeObserver((_,o)=>{if(!box.isConnected)return o.disconnect();if(box.clientWidth!==w0||box.clientHeight!==h0){w0=box.clientWidth;h0=box.clientHeight;draw(state)}}).observe(box);
-  if(!calm){const io=new IntersectionObserver(q=>{if(q.some(v=>v.isIntersecting)){io.disconnect();setTimeout(go,900)}},{threshold:.35});io.observe(box)}
+  if(fin&&!calm){box.classList.add('wait2');setTimeout(()=>{const io=new IntersectionObserver(q=>{if(q.some(v=>v.isIntersecting)){io.disconnect();box.classList.replace('wait2','all')}},{threshold:.5});if(box.isConnected)io.observe(box)},fin)}
+  else if(!calm){const io=new IntersectionObserver(q=>{if(q.some(v=>v.isIntersecting)){io.disconnect();setTimeout(go,900)}},{threshold:.35});io.observe(box)}
 }
 /* ---------- Geluidseffecten ---------- */
 // Alles wordt ter plekke gemaakt, zonder geluidsbestanden. iPhones staan geluid pas toe na een tik.
@@ -1481,6 +1485,9 @@ const sound=(()=>{
   const run=fn=>(...a)=>{if(ready())try{fn(ac.currentTime+.03,...a)}catch{}};
   return{
     tick:run((t,hi)=>{tone(hi?1500:1050,t,.05,.16,'triangle');noise(t,.03,.1,'highpass',3000)}),
+    // Toeter, zoals bij een stadion.
+    horn:run((t,k)=>{for(let i=0;i<k;i++)[233,294,349].forEach(f=>brass(f,t+i*.3,i===k-1?.8:.16,.05))}),
+    pass:run(t=>{[523,784].forEach((f,i)=>brass(f,t+i*.09,.14,.04))}),
     buzz:run(t=>{[196,147].forEach((f,i)=>tone(f,t+i*.2,.28,.22,'sawtooth',900))}),
     bell:run(t=>{for(let k=0;k<9;k++)[2100,2790].forEach(f=>tone(f,t+k*.085,.09,.09,'triangle'));[523,659,784].forEach(f=>tone(f,t+.95,1.1,.1))}),
     sting:run(t=>{[392,523,659,784].forEach((f,i)=>brass(f,t+i*.11,i===3?.9:.12,.045));noise(t+.33,1.1,.12,'highpass',5500)}),
@@ -1491,6 +1498,98 @@ const sound=(()=>{
       [262,392,523,659,784].forEach(f=>brass(f,t+1.4,1.9,.045));noise(t,1.5,.2,'highpass',5000);noise(t+1.4,2.2,.2,'highpass',5000);tone(82,t,.5,.35);tone(65,t+1.4,.9,.35)}),
     hush(){if(off){try{off.gain.value=0;off.disconnect()}catch{}off=null}}};
 })();
+/* ---------- De race ---------- */
+// Voor het schavot wordt het hele spel nagespeeld als race: de camera rijdt mee met de lijnen, tot over de finish.
+const course=()=>S.names.map((_,i)=>S.log.reduce((l,x)=>[...l,l.at(-1)+roundPts(x,i)],[0]));
+function race(done){
+  const n=S.names.length,ids=S.names.map((_,i)=>i),m=S.log.length,cum=course(),best=Math.max(...cum.map(l=>l[m])),winners=ids.filter(i=>cum[i][m]===best);
+  gameScreen(false);
+  app.innerHTML=`<div class="race" id="race"><h1 class="mid" id="rt">De race</h1><p class="mid" id="rs">Zo verliep het spel</p><canvas id="rc" role="img" aria-label="${esc('Verloop van de punten. '+ids.map(i=>`${S.names[i]}: ${cum[i].join(', ')}`).join('. '))}"></canvas><button class="link" id="rskip">Overslaan</button></div>`;
+  scrollTo(0,0);
+  const c=$('#rc'),g=c.getContext('2d'),font=getComputedStyle(document.body).fontFamily,R=Math.random;
+  const LEAD=2.4,RUN=Math.min(15,Math.max(7,3.5+m*.55)),END=5.2,SLOW=.76,stop_=Math.min(1.2,m*.25);
+  let W=0,H=0,t=0,last=0,over=false,turn=0,lead=null,said='',fin=0,rolled=false,shake=0;const bits=[],pops=[];
+  const say=(a,b)=>{const h=$('#rt'),p=$('#rs');if(a!=null&&h.textContent!==a){h.textContent=a;h.style.fontSize=a.length>14?`min(2.3rem,${(150/a.length).toFixed(1)}vw)`:'';h.classList.remove('pop1');void h.offsetWidth;h.classList.add('pop1')}if(b!=null&&p.textContent!==b){p.textContent=b;p.classList.remove('pop1');void p.offsetWidth;p.classList.add('pop1')}};
+  const quit=()=>{if(over)return;over=true;sound.hush();done()};$('#rskip').onclick=quit;
+  // Waar zijn we in het spel? Het laatste stuk gaat in slow motion.
+  const at=x=>{const p=Math.min(1,Math.max(0,x/RUN));if(p<SLOW)return(m-stop_)*p/SLOW;const q=(p-SLOW)/(1-SLOW);return m-stop_+stop_*(1-(1-q)**1.6)};
+  const score=(i,u)=>{const j=Math.floor(u);if(j>=m)return cum[i][m];const f=u-j;return cum[i][j]+(cum[i][j+1]-cum[i][j])*f*f*(3-2*f)};
+  const mix=(a,b,k)=>a+(b-a)*k,round=(x,y,w,h,q)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,q);else g.rect(x,y,w,h)};
+  const crown=(x,y,k)=>{g.save();g.translate(x,y);g.scale(k,k);g.beginPath();[[-10,6],[-12,-6],[-5,-1],[0,-10],[5,-1],[12,-6],[10,6]].forEach(([a,b],q)=>q?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.fillStyle='#ffc658';g.fill();g.lineWidth=1.5;g.strokeStyle='#7a4600';g.stroke();g.restore()};
+  const party=k=>{for(let i=0;i<k;i++){const q=i%2;bits.push({k:'c',x:q?W+6:-6,y:H*.8,vx:(q?-1:1)*(120+R()*W*1.1),vy:-H*(.7+R()*.9),g:H*1.25,l:3.4,a:0,f:R()*7,vf:6+R()*8,c:PARTY[i%PARTY.length],s:5+R()*6})}};
+  const start=()=>{const d=Math.min(2,devicePixelRatio||1);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)};
+  function frame(now){
+    if(over||!c.isConnected)return;
+    if(c.clientWidth!==W||c.clientHeight!==H)start();
+    const dt=Math.min(.05,last?(now-last)/1000:.016);last=now;const was=t;t+=dt;
+    // Aftellen
+    for(let k=0;k<3;k++)if(was<=.3+k*.6&&t>.3+k*.6){say(String(3-k),k?null:'Op je plaatsen');sound.tick(false)}
+    if(was<=LEAD-.3&&t>LEAD-.3){say('Start!','En ze zijn weg!');sound.horn(1)}
+    const x=t-LEAD,u=at(x),z0=Math.min(1,Math.max(0,(x-RUN-.5)/1.3)),z=z0*z0*(3-2*z0);
+    // Bij elke beurt springen de verdiende punten van de lijn.
+    while(turn<Math.floor(u+1e-6)&&turn<m){
+      const e=S.log[turn];turn++;let any=false;
+      ids.forEach(i=>{const p=roundPts(e,i);if(p){any=true;pops.push({i,u:turn,a:0,t:`+${p}`,j:e.joker?.p===i&&e.joker.ok})}});
+      if(turn<m&&any)sound.tick(false);
+    }
+    const now_=ids.map(i=>score(i,u)),order=[...ids].sort((a,b)=>now_[b]-now_[a]||cum[b][m]-cum[a][m]);
+    if(x>0&&!fin){
+      const a=order[0],clear=now_[a]>0&&(n<2||now_[a]-now_[order[1]]>.6);
+      if(clear&&a!==lead){say('De race',lead===null?`${S.names[a]} pakt de kop!`:`${S.names[a]} neemt de leiding over!`);if(lead!==null)sound.pass();lead=a}
+      if(x>RUN*SLOW&&!rolled){rolled=true;say('Laatste stuk!','Nog even tot de finish');sound.roll(RUN*(1-SLOW))}
+      if(x>=RUN){fin=1;shake=1;$('#race').classList.add('fl');sound.hush();sound.horn(3);sound.bell();say('Finish!','');party(150)}
+    }
+    if(fin===1&&x>RUN+1){fin=2;say(winners.length>1?'Gelijkspel!':`${S.names[winners[0]]} wint!`,`met ${best} ${best===1?'punt':'punten'}`);sound.fanfare();party(120)}
+    if(x>RUN+END)return quit();
+    // Camera
+    const head=.6,w0=Math.min(Math.max(m,2),5),w=mix(w0,m/head*1.02,z),left=mix(Math.max(-w0*.14,u-w0*head),-m*.035,z);
+    const lo=mix(Math.min(...ids.map(i=>score(i,Math.max(0,left)))),0,z),hi=Math.max(...now_),span=Math.max(9,hi-lo)*1.3;
+    const T=46,B=30,X=v=>(v-left)/w*W,Y=v=>H-B-(v-lo+span*.07)/span*(H-T-B),off=i=>(i-(n-1)/2)*3;
+    g.clearRect(0,0,W,H);g.save();if(shake>0){shake-=dt*1.8;const q=Math.max(0,shake)*9;g.translate((R()-.5)*q,(R()-.5)*q)}
+    g.lineCap=g.lineJoin='round';g.textBaseline='middle';
+    // Baan
+    g.lineWidth=1;g.font=`500 11px ${font}`;const step=[1,2,5,10,20,25,50,100,200].find(q=>span/q<=6)||500;
+    for(let v=Math.ceil(lo/step)*step;v<lo+span;v+=step){const y=Y(v);if(y<T||y>H-B+6)continue;g.strokeStyle='rgba(255,255,255,.1)';g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.fillStyle='rgba(255,240,245,.5)';g.textAlign='left';g.fillText(v,4,y-8)}
+    const every=Math.max(1,Math.ceil(w/9));
+    for(let j=Math.max(0,Math.ceil(left));j<=Math.min(m,left+w);j++){g.strokeStyle='rgba(255,255,255,.07)';g.beginPath();g.moveTo(X(j),T);g.lineTo(X(j),H-B+4);g.stroke();if(j&&j%every===0&&j<m){g.fillStyle='rgba(255,240,245,.5)';g.textAlign='center';g.fillText(j,X(j),H-12)}}
+    if(X(0)>-20){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=3;g.beginPath();g.moveTo(X(0),T);g.lineTo(X(0),H-B+4);g.stroke();g.fillStyle='#fff';g.font=`700 11px ${font}`;g.textAlign='left';g.fillText('START',X(0)-4,H-12)}
+    // Finishlijn
+    const fx=X(m);if(fx<W+40){
+      const q=9,rows=Math.ceil((H-B+4-T)/q);for(let a=0;a<rows;a++)for(let b=0;b<2;b++){g.fillStyle=(a+b)%2?'rgba(255,255,255,.95)':'rgba(20,4,14,.95)';g.fillRect(fx-q+b*q,T+a*q,q,Math.min(q,H-B+4-T-a*q))}
+      g.font=`800 13px ${font}`;const tw=g.measureText('FINISH').width+22,px=Math.min(W-tw-4,fx-tw/2);round(px,T-32,tw,26,13);g.fillStyle='#ffc658';g.fill();g.fillStyle='#4a2600';g.textAlign='center';g.fillText('FINISH',px+tw/2,T-18.500);
+    }
+    // Lijnen
+    const u0=Math.max(0,left-.2),st=Math.max(.05,w/160);
+    [...order].reverse().forEach(i=>{
+      g.beginPath();g.moveTo(X(u0),Y(score(i,u0))-off(i));for(let v=u0+st;v<u;v+=st)g.lineTo(X(v),Y(score(i,v))-off(i));g.lineTo(X(u),Y(now_[i])-off(i));
+      g.strokeStyle=TEAMS[i];g.globalAlpha=.25;g.lineWidth=12;g.stroke();g.globalAlpha=1;g.lineWidth=4;g.stroke();
+    });
+    // Vonken en muzieknoten achter de koplopers
+    const hx=X(u);if(x>0&&x<RUN)ids.forEach(i=>{if(R()<dt*26)bits.push({k:R()<.22?'n':'p',x:hx-8,y:Y(now_[i])-off(i),vx:-60-R()*110,vy:-30+R()*60-(R()<.3?50:0),g:30,l:.9,a:0,f:0,vf:0,c:TEAMS[i],s:2+R()*2.5})});
+    for(let k=bits.length-1;k>=0;k--){const b=bits[k];b.a+=dt;if(b.a>b.l||b.y>H+30){bits.splice(k,1);continue}b.vy+=b.g*dt;if(b.k==='c')b.vx*=Math.exp(-dt*1.3);b.x+=b.vx*dt;b.y+=b.vy*dt;b.f+=b.vf*dt;if(b.k==='c')continue;
+      g.globalAlpha=1-b.a/b.l;g.fillStyle=b.c;if(b.k==='n'){g.font=`700 18px ${font}`;g.textAlign='center';g.fillText('♪',b.x,b.y)}else{g.beginPath();g.arc(b.x,b.y,b.s,0,7);g.fill()}g.globalAlpha=1}
+    // Naamkaartjes, zonder overlap
+    const gap=Math.min(34,(H-T-B)/n),ty=order.map(i=>Y(now_[i])-off(i));for(let k=1;k<n;k++)ty[k]=Math.max(ty[k],ty[k-1]+gap);ty[n-1]=Math.min(ty[n-1],H-B-4);for(let k=n-2;k>=0;k--)ty[k]=Math.min(ty[k],ty[k+1]-gap);
+    [...order].reverse().forEach(i=>{
+      const k=order.indexOf(i),y=Y(now_[i])-off(i),win=fin===2&&winners.includes(i),jump=win?Math.abs(Math.sin((x-RUN)*5))*9:0,rad=win?18:15,tx=hx+rad+13;
+      const pl=1+ids.filter(q=>cum[q][m]>cum[i][m]).length,pts=String(Math.round(now_[i]));
+      g.font=`600 14px ${font}`;let nm=(fin?pl+'. ':'')+S.names[i];const pw=g.measureText(pts).width,room=W-tx-pw-26;if(g.measureText(nm).width>room){while(nm.length>1&&g.measureText(nm+'…').width>room)nm=nm.slice(0,-1);nm+='…'}
+      const nw=g.measureText(nm).width;g.strokeStyle=TEAMS[i];g.lineWidth=1.5;g.beginPath();g.moveTo(hx,y);g.lineTo(tx,ty[k]);g.stroke();
+      round(tx,ty[k]-14,nw+pw+24,28,14);g.fillStyle=win?'#fff4e2':'rgba(34,8,24,.88)';g.fill();g.stroke();
+      g.textAlign='left';g.fillStyle=win?'#4a0f26':'#fff';g.fillText(nm,tx+9,ty[k]+.5);g.font=`800 14px ${font}`;g.fillText(pts,tx+nw+15,ty[k]+.5);
+      g.beginPath();g.arc(hx,y-jump,rad+5,0,7);g.globalAlpha=.3;g.fillStyle=TEAMS[i];g.fill();g.globalAlpha=1;
+      g.beginPath();g.arc(hx,y-jump,rad,0,7);g.fill();g.lineWidth=2.5;g.strokeStyle='#fff';g.stroke();
+      g.fillStyle='#fff';g.font=`800 ${rad}px ${font}`;g.textAlign='center';g.fillText([...S.names[i]][0]?.toUpperCase()||'?',hx,y-jump+1);
+      if(fin?winners.includes(i):i===lead)crown(hx,y-jump-rad-8,win?1.35:1);
+    });
+    // Verdiende punten
+    for(let k=pops.length-1;k>=0;k--){const p=pops[k];p.a+=dt;if(p.a>1.3){pops.splice(k,1);continue}g.globalAlpha=Math.min(1,(1.3-p.a)*2);g.font=`800 ${p.j?21:18}px ${font}`;g.textAlign='center';const px=Math.max(24,X(p.u)-14),py=Math.max(T+8,Y(cum[p.i][p.u])-off(p.i)-30-p.a*34);g.lineWidth=4;g.strokeStyle='rgba(30,5,20,.85)';const tx=(p.j?'Joker ':'')+p.t;g.strokeText(tx,px,py);g.fillStyle=p.j?'#ffd77a':'#fff';g.fillText(tx,px,py);g.globalAlpha=1}
+    bits.forEach(b=>{if(b.k!=='c')return;g.save();g.translate(b.x,b.y);g.rotate(b.f*.5);g.scale(1,Math.cos(b.f));g.globalAlpha=Math.min(1,(b.l-b.a)*2);g.fillStyle=b.c;g.fillRect(-b.s/2,-b.s/2,b.s,b.s*1.4);g.restore()});
+    g.restore();
+    requestAnimationFrame(frame);
+  }
+  start();requestAnimationFrame(frame);
+}
 /* ---------- Schavot ---------- */
 const PARTY=['#ffc658','#ff6f91','#5fdc9f','#7ab8ff','#c08bff','#fff4e2'];
 // Vlaggetjes aan een touw, over de volle breedte van het scherm.
@@ -1538,9 +1637,10 @@ function confetti(){
   }
   return shoot;
 }
-function end(){
+function end(raced){
   const rank=S.rank.map(i=>[S.names[i],total(i)]).sort((a,b)=>b[1]-a[1]),solo=S.mode==='solo',top=rank[0][1];
   gameScreen(false);fit();playing(false);S.round=null;forget();
+  if(!raced&&!solo&&top&&S.log.length>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches)return race(()=>end(true));
   // Gelijke stand deelt een trede: de hoogste score is goud, de volgende zilver, dan brons.
   const steps=top?[...new Set(rank.map(x=>x[1]))].slice(0,3).map((pts,i)=>({pts,i,names:rank.filter(x=>x[1]===pts).map(x=>x[0])})):[];
   const win=steps[0]?.names||[],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1551,17 +1651,20 @@ function end(){
   const col=x=>`<div class="col c${x.i+1}" style="--t:${at(x.i).toFixed(2)}s"><div class="who2">${names(x.names)}</div><div class="cup"><img src="grammofoon.webp" alt=""></div><div class="blk"><b>${x.i+1}</b><small>${x.pts} ${x.pts===1?'punt':'punten'}</small></div></div>`;
   const rest=rank.filter(x=>x[1]<(steps.at(-1)?.pts??Infinity)),place=p=>1+rank.filter(x=>x[1]>p).length;
   app.innerHTML=`<div class="fest" style="--peak:${peak}s" aria-hidden="true">${n?'<div class="rays"></div>':''}<div class="beam"></div><div class="beam two"></div></div>
-  <section class="final"><h1 class="mid" id="win">${calm||n<2?title:'En de winnaar is…'}</h1>
+  <section class="final"><h1 class="mid" id="win">${calm||raced||n<2?title:'En de winnaar is…'}</h1>
   ${n?`<div class="pod" id="pod" style="--peak:${peak}s">${[steps[1],steps[0],steps[2]].filter(Boolean).map(col).join('')}</div>`:hero('small idle')}
   <button class="main wide" id="again">Nieuw spel</button></section>
   ${rest.length&&n?`<div class="card"><h2>Overige teams</h2><table>${rest.map(x=>`<tr><td>${place(x[1])}. ${esc(x[0])}</td><td>${x[1]}</td></tr>`).join('')}</table></div>`:''}
+  ${top?`<div class="card" id="course"><h2>Verloop van het spel</h2><div class="rank big" id="rank" style="--n:${S.names.length}"></div><p class="dim mid" style="font-size:.88rem;margin:12px 0 0">Houd je vinger op de grafiek om een eerdere stand te zien.</p>${solo||calm||S.log.length<2?'':'<button class="wide" id="rerun" style="margin-top:12px">Bekijk de race opnieuw</button>'}</div>`:''}
   <div class="card"><h2>Gespeelde nummers</h2><table>${S.log.filter(r=>r.t).map(r=>`<tr><td>${r.t.url?`<a href="${esc(r.t.url)}" target="_blank" rel="noopener">${esc(r.t.title)}</a>`:esc(r.t.title)}<br><small>${esc(r.t.artists.join(', '))}</small></td><td>${r.t.year||'?'}</td></tr>`).join('')}</table></div>
   ${n?'<div class="garland" aria-hidden="true"></div><canvas id="party" aria-hidden="true"></canvas>':''}`;
   scrollTo(0,0);on('#again',async()=>{sound.hush();await home()});garland();
+  if($('#rerun'))$('#rerun').onclick=()=>{sound.hush();race(()=>end(true))};
+  if(top)standings(S.log.at(-1),calm||n<2?300:peak*1000);
   if(!n)return;
   const w=$('#win'),shoot=confetti();
-  if(!calm&&n>1)sound.roll(peak);
-  setTimeout(()=>{if(!w.isConnected)return;w.innerHTML=title;w.classList.add('pop1');sound.fanfare();shoot();setTimeout(()=>w.isConnected&&shoot(),1500)},calm?0:peak*1000);
+  if(!calm&&!raced&&n>1)sound.roll(peak);
+  setTimeout(()=>{if(!w.isConnected)return;w.innerHTML=title;w.classList.add('pop1');raced?sound.sting():sound.fanfare();shoot();setTimeout(()=>w.isConnected&&shoot(),1500)},calm?0:peak*1000);
   // Tik op het schavot voor nog een lading confetti.
   let busy=false;$('#pod').onclick=()=>{if(busy||!w.classList.contains('pop1'))return;busy=true;shoot();setTimeout(()=>busy=false,900)};
 }
