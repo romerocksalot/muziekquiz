@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-27.16">
+<meta name="version" content="2026-12-27.17">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -710,7 +710,7 @@ const extra=r=>r.sing!=null||!!r.quiz;
 const partly=(r,i)=>i===0?!!r.half:i===1&&!!r.near;
 const allBy=r=>r.won.length>1&&!r.near&&!r.half&&r.won[0]!==null&&r.won[0]===r.won[1];
 // In de slotronde telt alles dubbel, behalve de joker. Alleen de artiest goed is 2 punten, een jaartal dat er hooguit NEAR jaar naast zit 1 punt.
-const NEAR=2,mult=r=>r.finale&&r.dbl?2:1,stepPts=(r,i)=>(partly(r,i)?stepsOf(r)[i].part:stepsOf(r)[i].pts)*mult(r);
+const NEAR=2,mult=r=>r.finale&&r.dbl?2:1,stepPts=(r,i)=>{const s=stepsOf(r)[i];return s?(partly(r,i)?s.part:s.pts)*mult(r):0};
 const roundPts=(r,p)=>r.won.reduce((s,w,i)=>s+(w===p?stepPts(r,i):0),(allBy(r)&&r.won[0]===p?BONUS*mult(r):0)+(r.joker?.p===p?jokerPts(r.joker):0)-(r.dare?.p===p&&r.dare.ok===false?darePts(r):0));
 // 'Wij weten het beter': een ander team neemt de vraag over artiest en titel over. Klopt het niet, dan gaan die punten eraf.
 const darePts=r=>STEPS[0].pts*mult(r),signed=n=>n<0?'−'+-n:'+'+n;
@@ -975,6 +975,8 @@ const chips=(r,t)=>{const l=stepsOf(r);return`<div class="card steps" style="--k
 const snapshot=r=>r.undo.push({step:r.step,turn:r.turn,open:r.open,won:[...r.won],near:!!r.near,half:!!r.half,dare:r.dare&&{...r.dare}});
 function answer(ok,part=false){
   const r=S.round;
+  // Twee snelle tikken op dezelfde knop tellen maar een keer.
+  if(r.step>=stepsOf(r).length||S.mode!=='solo'&&!r.open)return;
   snapshot(r);
   if(r.step===0)r.half=ok&&part;if(r.step===1)r.near=ok&&part;
   r.won.push(ok?r.turn:null);r.step++;r.open=false;
@@ -1000,8 +1002,8 @@ function dareQuestion(){
   $('#q').innerHTML=r.open?`<div class="card ask">${BACK}<p class="dim">Voor ${pt(x)}</p><h1>Had ${n} artiest en titel goed?</h1>${bothShown(t)}<div class="row judge"><button class="no" id="no"><i>${CROSS}</i>Nee, −${x}</button><button class="yes" id="yes"><i>${CHECK}</i>Ja, +${x}</button></div></div>`
   :`<div class="card ask"><h1>${n}, wat is het dan?</h1><p class="dim mid">Noem de artiest en de titel. Klopt het allebei, dan krijgen jullie ${pt(x)}. Klopt het niet, dan gaan er ${pt(x)} af.</p><button class="main wide" id="show" style="margin-top:12px">Toon het antwoord</button><button class="link" id="dno">Toch niet</button></div>`;
   if(r.open){
-    $('#yes').onclick=()=>{const from=r.turn;snapshot(r);r.dare.ok=true;r.won.push(p);r.half=false;r.step++;r.open=false;r.turn=p;question();turnBanner(`${S.names[p]} wist het beter dan ${S.names[from]}: +${x}`,stepsOf(r)[1])};
-    $('#no').onclick=()=>{snapshot(r);r.dare.ok=false;sound.buzz();question()};
+    $('#yes').onclick=()=>{if(r.dare.ok!==null)return;const from=r.turn;snapshot(r);r.dare.ok=true;r.won.push(p);r.half=false;r.step++;r.open=false;r.turn=p;question();turnBanner(`${S.names[p]} wist het beter dan ${S.names[from]}: +${x}`,stepsOf(r)[1])};
+    $('#no').onclick=()=>{if(r.dare.ok!==null)return;snapshot(r);r.dare.ok=false;sound.buzz();question()};
     undoButton();
   }else{$('#show').onclick=()=>{r.open=true;question()};$('#dno').onclick=()=>{r.dare=null;question()}}
   fit();save();
@@ -1052,7 +1054,7 @@ function singQuestion(){
   fit();
   const quiet=()=>wantPlay?stop().catch(()=>{}):null;
   if(sg.check){
-    const done=ok=>{quiet();r.won.push(ok?r.sing:null);r.step++;question()};
+    const done=ok=>{if(r.step)return;quiet();r.won.push(ok?r.sing:null);r.step++;question()};
     $('#yes').onclick=()=>done(true);$('#no').onclick=()=>done(false);
   }else{
     // Het vervolg start meteen in dezelfde tik; anders houdt een iPhone het geluid tegen.
@@ -1380,9 +1382,9 @@ async function otherSongs(t){
     const k=norm(x.title);
     return (t.aid?x.aid===t.aid:norm(x.artists[0])===norm(a))&&!/\b(live|remix|karaoke|instrumental|demo|commentary|intro|interlude)\b/i.test(x.title)&&!seen.has(k)&&seen.add(k)});
 }
-// Wie de artiest goed had, kan de joker inzetten tot het volgende nummer begint.
-const jokerFor=r=>extra(r)||r.joker||r.won[0]==null||jokersLeft(r.won[0])<1?null:r.won[0];
-const jokerButton=(r,cls='')=>{const i=jokerFor(r);return i===null?'':`<button class="wide joker ${cls}" id="joker">${HAT}${S.mode==='solo'||r.step===1&&i===r.turn?'Joker inzetten':`Joker van ${esc(S.names[i])}`}</button>`};
+// Wie de artiest goed had, kan de joker inzetten zolang het nummer nog loopt, en hooguit een keer. nojoker: er was geen vraag te vinden.
+const jokerFor=r=>extra(r)||r.joker||r.nojoker||r.step>=stepsOf(r).length||r.won[0]==null||jokersLeft(r.won[0])<1?null:r.won[0];
+const jokerButton=r=>{const i=jokerFor(r);return i===null?'':`<button class="wide joker" id="joker">${HAT}${S.mode==='solo'||r.step===1&&i===r.turn?'Joker inzetten':`Joker van ${esc(S.names[i])}`}</button>`};
 const bindJoker=()=>{const b=$('#joker');if(b)b.onclick=()=>jokerIntro()};
 // De vraag wordt al gezocht terwijl het nummer speelt, want de kennisbank is soms traag.
 function readyJoker(r){if(S.names.some((_,i)=>jokersLeft(i)>0)){r.ready=hardQuestion(r.t);r.ready.catch(()=>{})}}
@@ -1411,7 +1413,7 @@ function jokerIntro(){
     const b=$('#jgo');b.textContent='Vraag zoeken…';$('#jno').hidden=true;
     try{
       const x=await Promise.race([r.ready||hardQuestion(r.t),sleep(8000).then(()=>otherYear(r.t))]).catch(()=>null)||await otherYear(r.t);
-      if(!x){r.ready=null;question();throw Error(`Over ${r.t.artists[0]} kan ik nu geen goede vraag vinden. De joker blijft bewaard.`)}
+      if(!x){r.nojoker=true;question();throw Error(`Over ${r.t.artists[0]} kan ik geen goede vraag vinden. Jullie houden de joker voor een volgend nummer.`)}
       r.joker={p:who,x,ok:null,open:false,done:false};
     }catch(e){hold(false);throw e}
     stage('',true);jokerQuestion();
@@ -1446,10 +1448,10 @@ function reveal(){
   <div class="info mid" id="info">${t.img?`<img src="${esc(t.img)}" alt="">`:''}<div><div class="year" id="yr"></div><h1>${esc(t.title)}</h1><p>${esc(t.artists.join(', '))}</p><p class="dim">${esc(t.album)}</p>${t.url?`<p class="dim credit" id="from">Fragment van iTunes, <a href="${esc(t.url)}" target="_blank" rel="noopener">beluister bij Apple</a></p>`:''}</div></div>
   <div class="card steps right" style="--k:${stepsOf(r).length}">${mult(r)>1?'<p class="x2">Slotronde: dubbele punten</p>':''}${stepsOf(r).map((x,i)=>{const w=r.won[i];return`<div class="stage ${w===null?'miss':partly(r,i)?'about':'hit'}"><i>${w===null?CROSS:partly(r,i)?ABOUT:CHECK}</i><span>${x.name}</span><b class="who">${w===null?'Fout':`${solo?'':esc(S.names[w])+' '}+${stepPts(r,i)}`}</b></div>`}).join('')}${allBy(r)?`<p>★ Alles goed${solo?'':', '+esc(S.names[r.won[0]])}: +${BONUS*mult(r)}</p>`:''}${r.dare?.ok===false?`<p style="color:#ffb3aa">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:r.dare?.ok?`<p>${esc(S.names[r.dare.p])} wist het beter!</p>`:''}${r.joker?`<p>${HAT} Joker${solo?'':' '+esc(S.names[r.joker.p])}: +${jokerPts(r.joker)}</p>`:''}</div>
   <div class="card right"><div class="rank" id="rank" style="--n:${S.names.length}"></div></div>
-  ${left()>3000||S.hold?jokerButton(r,'right'):''}${nextButtons(final)}`;
+  ${nextButtons(final)}`;
   $('#yr').textContent=t.year||'Jaar onbekend';scrollTo(0,0);
   r.media.then(m=>{if(S.round===r)showMedia(m)});
-  standings(r);bindJoker();fit();save();
+  standings(r);fit();save();
   bindNext();
 }
 // De tussenstand als grafiek: een lijn per team, met naam en punten aan het eind. Eerst staat de oude stand er, dan groeien de lijnen door.
