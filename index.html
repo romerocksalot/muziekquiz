@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-27.14">
+<meta name="version" content="2026-12-27.15">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -708,8 +708,8 @@ const allBy=r=>r.won.length>1&&!r.near&&!r.half&&r.won[0]!==null&&r.won[0]===r.w
 // In de slotronde telt alles dubbel, behalve de joker. Alleen de artiest goed is 2 punten, een jaartal dat er hooguit NEAR jaar naast zit 1 punt.
 const NEAR=2,mult=r=>r.finale&&r.dbl?2:1,stepPts=(r,i)=>(partly(r,i)?stepsOf(r)[i].part:stepsOf(r)[i].pts)*mult(r);
 const roundPts=(r,p)=>r.won.reduce((s,w,i)=>s+(w===p?stepPts(r,i):0),(allBy(r)&&r.won[0]===p?BONUS*mult(r):0)+(r.joker?.p===p?jokerPts(r.joker):0));
-// Elk team heeft twee jokers per spel, hooguit een per nummer.
-const JOKERS=2,jokersLeft=i=>JOKERS-S.log.filter(r=>r.joker?.p===i).length;
+// Jokers per team: geen bij 5 minuten, een tot en met 20 minuten, daarboven of zonder klok twee. Hooguit een per nummer.
+const jokersFor=mins=>!mins||mins>20?2:mins>5?1:0,jokersLeft=i=>Math.max(0,jokersFor(S.mins)-S.log.filter(r=>r.joker?.p===i).length);
 const JOKER_PTS=5,jokerPts=j=>j.ok?JOKER_PTS:0,pt=n=>`${n} ${n===1?'punt':'punten'}`;
 const total=p=>S.log.reduce((s,r)=>s+roundPts(r,p),0);
 
@@ -799,7 +799,8 @@ async function home(){
     $('#cnt').textContent=n;app.querySelector('[data-d="-1"]').disabled=n<2;app.querySelector('[data-d="1"]').disabled=n>3;
     const c=conf(),q=Math.max(1,Math.round($('#mins').value*60/roundSecs(c.secs,solo?'solo':'group',n))),rd=$('#mins').value*60<roundSecs(c.secs,'group',n)*n*1.3?1:Math.max(2,Math.round(q/n));
     const long=c.secs?c.secs+' seconden per fragment':'helemaal afgespeeld';
-    $('#est').textContent=+$('#mins').value?(solo?`Ongeveer ${q} ${q===1?'nummer':'nummers'}, ${long}`:rd===1?`1 ronde met ${n} nummers, ${long}`:`Ongeveer ${rd} rondes, samen ${rd*n} nummers, ${long}`):`Zonder klok, ${long}. Na elk nummer kunnen jullie stoppen.`;check()};
+    $('#est').textContent=+$('#mins').value?(solo?`Ongeveer ${q} ${q===1?'nummer':'nummers'}, ${long}`:rd===1?`1 ronde met ${n} nummers, ${long}`:`Ongeveer ${rd} rondes, samen ${rd*n} nummers, ${long}`):`Zonder klok, ${long}. Na elk nummer kunnen jullie stoppen.`;
+    const jk=jokersFor(+$('#mins').value);$('#est').textContent=$('#est').textContent.replace(/\.?$/,'.')+` ${solo?'Je hebt':'Elk team heeft'} ${['geen joker','1 joker','2 jokers'][jk]}.`;check()};
   $('#names').oninput=()=>check();
   app.querySelectorAll('select').forEach(x=>x.addEventListener('change',sync));sync();
   // Alleen als er echt een ander apparaat te kiezen valt, verschijnt de keuze. Sonos hoort daar nooit bij: dat staat Spotify niet toe.
@@ -954,7 +955,8 @@ async function offerDevices(){
 const roundName=()=>S.round.quiz?'Tussenvraag':S.round.sing!=null?'Doorzingronde':`Ronde ${Math.ceil(S.i/S.names.length)}`;
 function scores(turn){
   const b=$('#scores');if(!b)return;b.hidden=S.mode==='solo';
-  b.innerHTML=S.names.map((n,i)=>`<div class="${i===turn?'turn':''}"><span>${esc(n)}</span><em role="img" aria-label="Nog ${jokersLeft(i)} van ${JOKERS} jokers">${Array.from({length:JOKERS},(_,k)=>`<i class="${k<JOKERS-jokersLeft(i)?'used':''}">${HAT}</i>`).join('')}</em><b>${total(i)}</b></div>`).join('');
+  const J=jokersFor(S.mins);
+  b.innerHTML=S.names.map((n,i)=>`<div class="${i===turn?'turn':''}"><span>${esc(n)}</span>${J?`<em role="img" aria-label="Nog ${jokersLeft(i)} van ${J} jokers">${Array.from({length:J},(_,k)=>`<i class="${k<J-jokersLeft(i)?'used':''}">${HAT}</i>`).join('')}</em>`:''}<b>${total(i)}</b></div>`).join('');
 }
 // Naamplaatje op de voet van de stolp: wie is er aan de beurt?
 function plate(i,text,joker){
@@ -1289,7 +1291,7 @@ function quizReveal(){
   scrollTo(0,0);standings(r);fit();save();bindNext();
 }
 /* ---------- Joker ---------- */
-// Elk team mag twee keer per spel, na een goed geraden artiest, een moeilijke vraag over die artiest beantwoorden. Een liedje raden zit er niet bij.
+// Een team met een joker mag, na een goed geraden artiest een moeilijke vraag over die artiest beantwoorden. Een liedje raden zit er niet bij.
 // Feiten komen van Wikidata, dat artiesten precies aan hun nummer bij Spotify (P1902) of Apple (P2850) koppelt.
 async function wikidata(q){
   const res=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{signal:AbortSignal.timeout(14000)});
@@ -1369,7 +1371,7 @@ function jokerIntro(){
   if(wantPlay)stop().catch(()=>{});
   if(!$('#q'))stage(roundName());
   hold(true);
-  $('#q').innerHTML=`<div class="card ask jk"><div class="bighat">${HAT}</div><h1>${team?team+', joker inzetten?':'Joker inzetten?'}</h1><p class="dim">Je krijgt één moeilijke vraag over ${esc(r.t.artists[0])}. Goed is ${JOKER_PTS} punten. ${jokersLeft(who)===JOKERS?`Je hebt ${JOKERS} jokers per spel.`:'Dit is je laatste joker.'}${S.mins?' De klok staat zolang stil.':''}</p>
+  $('#q').innerHTML=`<div class="card ask jk"><div class="bighat">${HAT}</div><h1>${team?team+', joker inzetten?':'Joker inzetten?'}</h1><p class="dim">Je krijgt één moeilijke vraag over ${esc(r.t.artists[0])}. Goed is ${JOKER_PTS} punten. ${jokersLeft(who)>1?`Je hebt ${jokersLeft(who)} jokers in dit spel.`:jokersFor(S.mins)>1?'Dit is je laatste joker.':'Je hebt 1 joker in dit spel.'}${S.mins?' De klok staat zolang stil.':''}</p>
   <button class="main wide" id="jgo">Zet joker in</button><button class="link" id="jno">Toch niet</button></div>`;
   fit();
   $('#jno').onclick=()=>{hold(false);question()};
