@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-27.17">
+<meta name="version" content="2026-12-27.18">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -121,7 +121,7 @@ html.game #app>.media{flex:1 1 0;min-height:84px;max-height:min(46dvh,340px);ani
 .steps>p{grid-column:1/-1;text-align:center;font-size:.88rem;color:var(--acc);font-weight:600;padding-top:4px}
 .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px}.players div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 5px;min-width:0;padding:6px 8px 5px;border-radius:15px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.07));box-shadow:inset 0 1px .5px rgba(255,255,255,.35),0 6px 14px rgba(15,0,7,.2)}
 .players span{flex:0 0 100%;min-width:0;text-align:center;font-size:.84rem;line-height:1.25;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players b{order:1;font-size:1.3rem;line-height:1.2;font-variant-numeric:tabular-nums}
-.shown{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.song{text-align:center;font-size:1.08rem;margin:4px 0 2px;overflow-wrap:anywhere}.shown.both{display:block}.both span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.both span+span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.shown{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.shown.both{display:block}.both span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.both span+span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 html.game .opts{display:grid;gap:8px;margin:10px 0 12px}.opts>*{display:flex;align-items:center;gap:12px;min-height:50px;padding:7px 14px;border-radius:16px;text-align:left;background:rgba(255,255,255,.11);box-shadow:inset 0 1px .5px rgba(255,255,255,.28);font-weight:400}.opts i{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.92rem;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}.opts i svg,.bighat.ok svg,.bighat.bad svg{width:86%;height:86%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.opts span{flex:1;min-width:0}.opts b{display:block;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.opts small{display:block}.opts em{font-style:normal;font-weight:700;color:var(--acc)}
 .opts [aria-pressed=true]{background:rgba(255,198,88,.24);box-shadow:inset 0 0 0 1.5px var(--acc)}.opts [aria-pressed=true] i{background:var(--acc);color:#2f1c00;box-shadow:none}.opts.done>*{min-height:44px}.opts .hit i{background:linear-gradient(#4be07a,#1fae4f);box-shadow:none}.opts .miss i{background:linear-gradient(#ff6a60,#e2302b);box-shadow:none}.bighat.ok{background:linear-gradient(#4be07a,#1fae4f)}.bighat.bad{background:linear-gradient(#ff6a60,#e2302b)}.bighat.ok,.bighat.bad{width:52px;height:52px;margin-bottom:8px;box-shadow:inset 0 1px .5px rgba(255,255,255,.6),0 8px 20px rgba(15,0,7,.3)}#note{margin:0;font-weight:600}
 html.game .ask h1{font-size:1.55rem;margin-bottom:12px}html.game .judge{margin:12px 0 0}html.game .judge i{width:72px;height:72px}html.game .judge button{gap:5px}
@@ -605,8 +605,9 @@ async function singTrack(){
   const genre=all.filter(h=>S.genres.includes(h.g)),done=new Set();let n=0;
   for(const h of [both,genre,per,all].flatMap(l=>freshFirst(shuffle(l)))){
     if(done.has(h.title))continue;done.add(h.title);
-    if(++n>4)break;
-    const t=await singHit(h).catch(()=>null);
+    if(++n>8)break;
+    // Antwoordt de muziekbron even niet, dan wachten we even en proberen we een ander nummer.
+    const t=await singHit(h).catch(()=>sleep(Math.min(5000,1000*n)));
     if(t){S.usedKeys.add(key(h.title,h.artists[0]));S.usedKeys.add(key(t.title,t.artists[0]));return t}
   }
   return randomTrack('easy');
@@ -1038,7 +1039,7 @@ function question(){
   bindJoker();save();undoButton();
 }
 /* ---------- Doorzingen ---------- */
-// Het nummer speelt 12 seconden en stopt dan. Daarna is te horen hoe het echt verdergaat.
+// Welk nummer het is, staat pas bij de uitslag. Het speelt 12 seconden en stopt dan. Daarna is te horen hoe het echt verdergaat.
 function cutSong(t,old){
   const len=12000,rest=8000,max=Math.max(0,(free()?29000:t.ms*.75)-len-rest),min=free()?0:Math.min(max,t.ms*.2);let pos=min;
   for(let k=0;k<20;k++){pos=Math.round(min+Math.random()*(max-min));if(old==null||Math.abs(pos-old)>2500)break}
@@ -1048,7 +1049,7 @@ function singNow(){const h=$('#sh');if(h){h.textContent='Nu zingen!';h.classList
 function singQuestion(){
   const r=S.round,sg=r.sg||=cutSong(r.t),m=mult(r),solo=S.mode==='solo';
   plate(r.sing,'zingt door');scores(r.sing);controls();
-  $('#q').innerHTML=`<div class="card ask"><p class="dim">Voor ${pt(STEPS[2].pts*m)}</p><p class="song"><b>${esc(clean(r.t.title))}</b> van ${esc(r.t.artists.join(', '))}</p><h1 id="sh">${sg.check?'Werd er goed meegezongen?':sg.heard?'Nu zingen!':'Zing het liedje door!'}</h1>
+  $('#q').innerHTML=`<div class="card ask"><p class="dim">Voor ${pt(STEPS[2].pts*m)}</p><h1 id="sh">${sg.check?'Werd er goed meegezongen?':sg.heard?'Nu zingen!':'Zing het liedje door!'}</h1>
   ${sg.check?`<div class="row judge"><button class="no" id="no"><i>${CROSS}</i>Fout</button><button class="yes" id="yes"><i>${CHECK}</i>Goed</button></div>`
   :`<p class="dim mid">De muziek stopt ineens. ${solo?'Zing dan zelf':`Dan zingt ${esc(S.names[r.sing])}`} het volgende stukje.</p><button class="main wide" id="show" style="margin-top:12px" ${sg.heard?'':'disabled'}>Verder</button><div class="two2"><button class="link" id="cut">Ander stukje</button></div>`}</div>`;
   fit();
