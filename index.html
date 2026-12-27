@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-27.18">
+<meta name="version" content="2026-12-27.20">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -121,7 +121,7 @@ html.game #app>.media{flex:1 1 0;min-height:84px;max-height:min(46dvh,340px);ani
 .steps>p{grid-column:1/-1;text-align:center;font-size:.88rem;color:var(--acc);font-weight:600;padding-top:4px}
 .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px}.players div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 5px;min-width:0;padding:6px 8px 5px;border-radius:15px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.07));box-shadow:inset 0 1px .5px rgba(255,255,255,.35),0 6px 14px rgba(15,0,7,.2)}
 .players span{flex:0 0 100%;min-width:0;text-align:center;font-size:.84rem;line-height:1.25;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players b{order:1;font-size:1.3rem;line-height:1.2;font-variant-numeric:tabular-nums}
-.shown{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.shown.both{display:block}.both span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.both span+span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.song{text-align:center;font-size:1.08rem;margin:4px 0 2px;overflow-wrap:anywhere}.shown{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.shown.both{display:block}.both span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.both span+span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 html.game .opts{display:grid;gap:8px;margin:10px 0 12px}.opts>*{display:flex;align-items:center;gap:12px;min-height:50px;padding:7px 14px;border-radius:16px;text-align:left;background:rgba(255,255,255,.11);box-shadow:inset 0 1px .5px rgba(255,255,255,.28);font-weight:400}.opts i{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.92rem;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}.opts i svg,.bighat.ok svg,.bighat.bad svg{width:86%;height:86%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.opts span{flex:1;min-width:0}.opts b{display:block;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.opts small{display:block}.opts em{font-style:normal;font-weight:700;color:var(--acc)}
 .opts [aria-pressed=true]{background:rgba(255,198,88,.24);box-shadow:inset 0 0 0 1.5px var(--acc)}.opts [aria-pressed=true] i{background:var(--acc);color:#2f1c00;box-shadow:none}.opts.done>*{min-height:44px}.opts .hit i{background:linear-gradient(#4be07a,#1fae4f);box-shadow:none}.opts .miss i{background:linear-gradient(#ff6a60,#e2302b);box-shadow:none}.bighat.ok{background:linear-gradient(#4be07a,#1fae4f)}.bighat.bad{background:linear-gradient(#ff6a60,#e2302b)}.bighat.ok,.bighat.bad{width:52px;height:52px;margin-bottom:8px;box-shadow:inset 0 1px .5px rgba(255,255,255,.6),0 8px 20px rgba(15,0,7,.3)}#note{margin:0;font-weight:600}
 html.game .ask h1{font-size:1.55rem;margin-bottom:12px}html.game .judge{margin:12px 0 0}html.game .judge i{width:72px;height:72px}html.game .judge button{gap:5px}
@@ -227,7 +227,7 @@ async function api(path,method='GET',body,tries=2){
 }
 
 /* ---------- Afspelen ---------- */
-let player,browserDevice,timer,anim,run=0,wantPlay=false;
+let clipVideo=null,player,browserDevice,timer,anim,run=0,wantPlay=false;
 const readyCbs=[],sleep=ms=>new Promise(f=>setTimeout(f,ms));
 window.onSpotifyWebPlaybackSDKReady=()=>{
   player=new Spotify.Player({name:'Grijsgedraaid',getOAuthToken:cb=>token().then(cb).catch(e=>msg(e.message)),volume:.8});
@@ -235,6 +235,7 @@ window.onSpotifyWebPlaybackSDKReady=()=>{
   player.addListener('not_ready',()=>{browserDevice=null});
   player.addListener('account_error',()=>msg('Afspelen lukt alleen met Spotify Premium.'));
   player.addListener('initialization_error',()=>msg('Afspelen lukt niet in deze browser. Kies bij "Geluid via" een ander apparaat.'));
+  player.addListener('playback_error',()=>{if(wantPlay)msg('Spotify kon dit nummer niet goed afspelen. Tik nog eens op de afspeelknop.')});
   player.addListener('autoplay_failed',()=>msg('Je browser hield het geluid tegen. Tik nog eens op de afspeelknop.'));
   player.connect();
 };
@@ -259,12 +260,28 @@ async function startClip(url,at,id){
   }finally{clearTimeout(tm)}
   if(Math.abs(aud.currentTime-at)>.4)aud.currentTime=at;
 }
+// Speelt de speler in deze browser echt? Alleen als hij zelf zegt dat hij stilstaat, is het antwoord nee.
+async function sounding(id){
+  for(let k=0,still=0;k<16;k++){
+    const st=await Promise.race([player?.getCurrentState?.()?.catch?.(()=>null),sleep(1500)]);
+    if(id!==run||!st)return true;
+    if(!st.paused&&(!st.loading||k>9))return true;
+    if(st.paused&&++still===5)player.resume?.()?.catch?.(()=>{});
+    await sleep(200);
+  }
+  return false;
+}
 async function startTrack(body,id){
+  let mute=0;
   for(let n=0;id===run;n++){
     try{
       if(S.device==='browser'&&(!browserDevice||n===2))await reconnect();
       if(id!==run)return;
-      return await api('/me/player/play?device_id='+encodeURIComponent(S.device==='browser'?browserDevice:S.device),'PUT',body);
+      await api('/me/player/play?device_id='+encodeURIComponent(S.device==='browser'?browserDevice:S.device),'PUT',body);
+      if(S.device!=='browser'||await sounding(id))return;
+      // Spotify zei ja, maar er speelt niets: nog een keer, en desnoods met een nieuwe verbinding.
+      if(++mute>2)throw Error('Spotify start dit nummer niet. Tik nog eens op de afspeelknop.');
+      if(mute===2)await reconnect();
     }catch(e){
       if(e.status!==404)throw e;
       if(n===4)throw Error(S.device==='browser'?'Spotify kan de speler op dit apparaat niet vinden. Tik nog eens op de afspeelknop, of kies hieronder een ander apparaat.':'Spotify kan het gekozen apparaat niet vinden. Open Spotify daar, speel kort iets af en kies het hieronder.');
@@ -275,6 +292,7 @@ async function startTrack(body,id){
 // Spelen gaat verder waar je stopte; met restart begint het fragment opnieuw.
 async function play(restart){
   clearTimeout(timer);const id=++run;wantPlay=true;
+  if(clipVideo){clipVideo.onerror=null;clipVideo.pause();clipVideo.removeAttribute('src');clipVideo.load();clipVideo=null}
   if(!free()&&S.device==='browser')player?.activateElement?.();
   const r=playable(),t=r.t,box=$('#ctl'),at=restart?0:r.at||0;
   r.pos??=free()||S.start==='begin'?0:Math.floor(t.ms*(.2+Math.random()*.4));
@@ -322,7 +340,7 @@ function similar(a,b){
 const key=(t,a)=>norm(t)+'|'+norm(a);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 async function pages(path){const out=[];while(path){const p=await api(path);out.push(...p.items);path=p.next}return out}
-const usable=t=>t?.type==='track'&&t.id&&!t.is_local;
+const usable=t=>t?.type==='track'&&t.id&&!t.is_local&&t.is_playable!==false;
 const toTrack=t=>({uri:t.uri,ms:t.duration_ms,title:t.name,artists:t.artists.map(a=>a.name),aid:t.artists[0]?.id,album:t.album.name,single:t.album.album_type==='single',comp:t.album.album_type==='compilation'||!!t.album.artists?.some(a=>a.name==='Various Artists'),img:t.album.images?.[0]?.url,pop:t.popularity,spYear:+(t.album.release_date||'').slice(0,4)||null});
 async function tracks(id){
   let list;
@@ -588,7 +606,290 @@ nl|2003|Brabant|Guus Meeuwis
 nl|2015|Leef|André Hazes Jr.
 nl|2015|Links Rechts|Snollebollekes
 nl|2017|Zoutelande|BLØF
-nl|2022|Engelbewaarder|Marco Schuitmaker`;
+nl|2022|Engelbewaarder|Marco Schuitmaker
+rock|1954|Rock Around the Clock|Bill Haley & His Comets
+rock|1955|Tutti Frutti|Little Richard
+rock|1956|Hound Dog|Elvis Presley
+rock|1957|Great Balls of Fire|Jerry Lee Lewis
+rock|1958|La Bamba|Ritchie Valens
+pop|1957|Banana Boat (Day-O)|Harry Belafonte
+pop|1958|Volare|Dean Martin
+pop|1959|Oh! Carol|Neil Sedaka
+soul|1961|Hit the Road Jack|Ray Charles
+rock|1961|The Lion Sleeps Tonight|The Tokens
+rock|1963|Twist and Shout|The Beatles
+rock|1963|She Loves You|The Beatles
+country|1963|Ring of Fire|Johnny Cash
+rock|1964|Oh, Pretty Woman|Roy Orbison
+rock|1964|House of the Rising Sun|The Animals
+rock|1964|A Hard Day's Night|The Beatles
+rock|1965|Help!|The Beatles
+soul|1965|My Girl|The Temptations
+soul|1965|I Got You (I Feel Good)|James Brown
+pop|1966|These Boots Are Made for Walkin'|Nancy Sinatra
+pop|1966|Yellow Submarine|The Beatles
+rock|1966|Paint It, Black|The Rolling Stones
+pop|1966|I'm a Believer|The Monkees
+rock|1967|Brown Eyed Girl|Van Morrison
+soul|1967|Respect|Aretha Franklin
+pop|1967|All You Need Is Love|The Beatles
+jazz|1967|What a Wonderful World|Louis Armstrong
+pop|1967|Can't Take My Eyes Off You|Frankie Valli
+soul|1968|(Sittin' On) The Dock of the Bay|Otis Redding
+pop|1968|Mrs. Robinson|Simon & Garfunkel
+pop|1968|Ob-La-Di, Ob-La-Da|The Beatles
+jazz|1969|My Way|Frank Sinatra
+pop|1969|Here Comes the Sun|The Beatles
+rock|1969|Proud Mary|Creedence Clearwater Revival
+rock|1969|Bad Moon Rising|Creedence Clearwater Revival
+soul|1969|Suspicious Minds|Elvis Presley
+soul|1969|I Want You Back|The Jackson 5
+soul|1970|ABC|The Jackson 5
+pop|1970|Bridge Over Troubled Water|Simon & Garfunkel
+pop|1970|Your Song|Elton John
+rock|1971|Have You Ever Seen the Rain|Creedence Clearwater Revival
+rock|1971|Stairway to Heaven|Led Zeppelin
+soul|1972|Lean on Me|Bill Withers
+soul|1971|Ain't No Sunshine|Bill Withers
+pop|1972|Rocket Man|Elton John
+pop|1972|Crocodile Rock|Elton John
+rock|1973|Angie|The Rolling Stones
+rock|1973|Knockin' on Heaven's Door|Bob Dylan
+rock|1974|Sweet Home Alabama|Lynyrd Skynyrd
+pop|1973|Piano Man|Billy Joel
+soul|1974|No Woman, No Cry|Bob Marley & The Wailers
+rock|1975|Sailing|Rod Stewart
+pop|1976|Fernando|ABBA
+pop|1976|Money, Money, Money|ABBA
+rock|1976|Somebody to Love|Queen
+rock|1977|Hotel California|Eagles
+pop|1977|Knowing Me, Knowing You|ABBA
+rock|1977|We Will Rock You|Queen
+dance|1977|How Deep Is Your Love|Bee Gees
+dance|1977|Night Fever|Bee Gees
+soul|1977|Three Little Birds|Bob Marley & The Wailers
+pop|1978|You're the One That I Want|John Travolta
+pop|1978|Summer Nights|John Travolta
+pop|1978|Take a Chance on Me|ABBA
+dance|1978|Rivers of Babylon|Boney M.
+dance|1978|September|Earth, Wind & Fire
+rock|1978|Hold the Line|Toto
+rock|1978|Sultans of Swing|Dire Straits
+rock|1979|I Was Made for Lovin' You|KISS
+pop|1979|Gimme! Gimme! Gimme! (A Man After Midnight)|ABBA
+pop|1979|I Have a Dream|ABBA
+dance|1979|We Are Family|Sister Sledge
+rock|1979|Another Brick in the Wall, Pt. 2|Pink Floyd
+rock|1979|Highway to Hell|AC/DC
+rock|1979|Crazy Little Thing Called Love|Queen
+pop|1980|The Winner Takes It All|ABBA
+pop|1980|Super Trouper|ABBA
+country|1980|9 to 5|Dolly Parton
+rock|1980|You Shook Me All Night Long|AC/DC
+rock|1980|Another One Bites the Dust|Queen
+dance|1980|Celebration|Kool & The Gang
+rock|1981|I Love Rock 'n Roll|Joan Jett & The Blackhearts
+pop|1981|Down Under|Men at Work
+rock|1981|Under Pressure|Queen
+pop|1982|It's Raining Men|The Weather Girls
+pop|1982|Come On Eileen|Dexys Midnight Runners
+soul|1982|Beat It|Michael Jackson
+pop|1983|Sweet Dreams (Are Made of This)|Eurythmics
+pop|1983|Karma Chameleon|Culture Club
+pop|1983|Every Breath You Take|The Police
+pop|1983|Uptown Girl|Billy Joel
+pop|1983|Let's Dance|David Bowie
+pop|1983|99 Luftballons|Nena
+rock|1983|Jump|Van Halen
+pop|1984|Time After Time|Cyndi Lauper
+pop|1984|Careless Whisper|George Michael
+pop|1984|Like a Virgin|Madonna
+rock|1984|I Want to Break Free|Queen
+rock|1984|Radio Ga Ga|Queen
+soul|1984|I Just Called to Say I Love You|Stevie Wonder
+soul|1984|What's Love Got to Do with It|Tina Turner
+pop|1984|Forever Young|Alphaville
+rock|1984|Born in the U.S.A.|Bruce Springsteen
+rock|1984|Dancing in the Dark|Bruce Springsteen
+pop|1984|The Power of Love|Frankie Goes to Hollywood
+pop|1984|You're My Heart, You're My Soul|Modern Talking
+rock|1985|Walk of Life|Dire Straits
+rock|1985|Don't You (Forget About Me)|Simple Minds
+pop|1985|We Are the World|U.S.A. for Africa
+rock|1986|You Give Love a Bad Name|Bon Jovi
+pop|1986|Papa Don't Preach|Madonna
+pop|1987|La Isla Bonita|Madonna
+pop|1987|(I've Had) The Time of My Life|Bill Medley
+rock|1987|With or Without You|U2
+rock|1987|I Still Haven't Found What I'm Looking For|U2
+rock|1987|Sweet Child o' Mine|Guns N' Roses
+rock|1987|Here I Go Again|Whitesnake
+pop|1987|Faith|George Michael
+soul|1988|Man in the Mirror|Michael Jackson
+pop|1988|Don't Worry, Be Happy|Bobby McFerrin
+rock|1988|I'm Gonna Be (500 Miles)|The Proclaimers
+pop|1989|Eternal Flame|The Bangles
+soul|1989|The Best|Tina Turner
+rock|1990|Wind of Change|Scorpions
+pop|1990|Nothing Compares 2 U|Sinéad O'Connor
+hiphop|1990|Ice Ice Baby|Vanilla Ice
+hiphop|1990|U Can't Touch This|MC Hammer
+rock|1991|Smells Like Teen Spirit|Nirvana
+rock|1991|Losing My Religion|R.E.M.
+rock|1991|(Everything I Do) I Do It for You|Bryan Adams
+rock|1991|Nothing Else Matters|Metallica
+rock|1991|The Show Must Go On|Queen
+soul|1991|Black or White|Michael Jackson
+country|1992|Achy Breaky Heart|Billy Ray Cyrus
+dance|1992|Rhythm Is a Dancer|SNAP!
+dance|1993|What Is Love|Haddaway
+dance|1993|No Limit|2 Unlimited
+pop|1993|All That She Wants|Ace of Base
+rock|1993|I'd Do Anything for Love (But I Won't Do That)|Meat Loaf
+pop|1994|Love Is All Around|Wet Wet Wet
+pop|1995|Back for Good|Take That
+pop|1995|Ironic|Alanis Morissette
+rock|1995|Lemon Tree|Fools Garden
+soul|1996|Killing Me Softly With His Song|Fugees
+dance|1996|Macarena|Los Del Rio
+pop|1997|Torn|Natalie Imbruglia
+rock|1997|Bitter Sweet Symphony|The Verve
+pop|1997|Everybody (Backstreet's Back)|Backstreet Boys
+pop|1997|As Long as You Love Me|Backstreet Boys
+rock|1997|Tubthumping|Chumbawamba
+pop|1998|Iris|The Goo Goo Dolls
+pop|1998|Truly Madly Deeply|Savage Garden
+rock|1998|I Don't Want to Miss a Thing|Aerosmith
+country|1998|You're Still the One|Shania Twain
+country|1999|That Don't Impress Me Much|Shania Twain
+pop|1999|Mambo No. 5|Lou Bega
+pop|1999|Livin' la Vida Loca|Ricky Martin
+dance|1998|Blue (Da Ba Dee)|Eiffel 65
+rock|1999|All the Small Things|blink-182
+rock|1999|All Star|Smash Mouth
+pop|2000|Rock DJ|Robbie Williams
+pop|2000|Oops!...I Did It Again|Britney Spears
+rock|2000|It's My Life|Bon Jovi
+pop|2000|Bye Bye Bye|*NSYNC
+pop|2001|Can't Get You Out of My Head|Kylie Minogue
+pop|2001|Whenever, Wherever|Shakira
+pop|2002|Feel|Robbie Williams
+pop|2002|The Ketchup Song (Aserejé)|Las Ketchup
+rock|2002|The Scientist|Coldplay
+soul|2003|Crazy in Love|Beyoncé
+hiphop|2003|Hey Ya!|Outkast
+hiphop|2003|Where Is the Love?|Black Eyed Peas
+rock|2003|Seven Nation Army|The White Stripes
+rock|2004|Boulevard of Broken Dreams|Green Day
+pop|2004|Toxic|Britney Spears
+pop|2005|You're Beautiful|James Blunt
+rock|2005|Fix You|Coldplay
+pop|2005|Bad Day|Daniel Powter
+pop|2006|Hips Don't Lie|Shakira
+soul|2006|Rehab|Amy Winehouse
+soul|2006|Crazy|Gnarls Barkley
+rock|2006|Chasing Cars|Snow Patrol
+soul|2006|Irreplaceable|Beyoncé
+soul|2007|Umbrella|Rihanna
+soul|2007|Valerie|Mark Ronson
+rock|2007|Ruby|Kaiser Chiefs
+pop|2008|I'm Yours|Jason Mraz
+soul|2008|Single Ladies (Put a Ring on It)|Beyoncé
+pop|2008|Hot N Cold|Katy Perry
+pop|2008|Love Story|Taylor Swift
+soul|2008|Halo|Beyoncé
+pop|2009|Bad Romance|Lady Gaga
+hiphop|2009|Empire State of Mind|JAY-Z
+pop|2010|Just the Way You Are|Bruno Mars
+pop|2010|Waka Waka (This Time for Africa)|Shakira
+pop|2010|Baby|Justin Bieber
+soul|2011|Set Fire to the Rain|Adele
+pop|2011|Somebody That I Used to Know|Gotye
+pop|2011|Moves Like Jagger|Maroon 5
+pop|2011|Call Me Maybe|Carly Rae Jepsen
+pop|2011|What Makes You Beautiful|One Direction
+dance|2011|We Found Love|Rihanna
+dance|2011|Titanium|David Guetta
+hiphop|2012|Gangnam Style|PSY
+country|2012|Ho Hey|The Lumineers
+soul|2012|Skyfall|Adele
+pop|2012|Let Her Go|Passenger
+pop|2012|Diamonds|Rihanna
+pop|2013|Roar|Katy Perry
+dance|2013|Get Lucky|Daft Punk
+dance|2013|Hey Brother|Avicii
+soul|2013|All of Me|John Legend
+pop|2013|Let It Go|Idina Menzel
+pop|2014|All About That Bass|Meghan Trainor
+pop|2014|Thinking Out Loud|Ed Sheeran
+pop|2014|Uptown Funk|Mark Ronson
+soul|2014|Stay With Me|Sam Smith
+soul|2013|Take Me to Church|Hozier
+soul|2015|Hello|Adele
+pop|2015|Sorry|Justin Bieber
+pop|2016|Can't Stop the Feeling!|Justin Timberlake
+pop|2017|Despacito|Luis Fonsi
+pop|2017|Havana|Camila Cabello
+pop|2017|A Million Dreams|Ziv Zaifman
+pop|2017|This Is Me|Keala Settle
+rock|2017|Believer|Imagine Dragons
+pop|2019|Señorita|Shawn Mendes
+pop|2019|Blinding Lights|The Weeknd
+pop|2019|Bad Guy|Billie Eilish
+country|2018|Old Town Road|Lil Nas X
+pop|2019|Watermelon Sugar|Harry Styles
+pop|2021|Easy on Me|Adele
+rock|2017|Beggin'|Måneskin
+pop|2022|Anti-Hero|Taylor Swift
+pop|2024|Beautiful Things|Benson Boone
+pop|2024|Espresso|Sabrina Carpenter
+pop|2024|APT.|ROSÉ
+country|2024|Texas Hold 'Em|Beyoncé
+nl|1957|Tulpen uit Amsterdam|Herman Emmink
+nl|1967|Het land van Maas en Waal|Boudewijn de Groot
+nl|1971|Zing, vecht, huil, bid, lach, werk en bewonder|Ramses Shaffy
+nl|1971|Manuela|Jacques Herb
+nl|1973|'t Is weer voorbij die mooie zomer|Gerard Cox
+nl|1975|Malle Babbe|Rob de Nijs
+nl|1975|'t Kleine café aan de haven|Vader Abraham
+nl|1977|Oerend hard|Normaal
+nl|1978|Laat me|Ramses Shaffy
+nl|1981|Zij gelooft in mij|André Hazes
+nl|1981|Er staat een paard in de gang|André van Duin
+nl|1982|De bom|Doe Maar
+nl|1983|Vriendschap|Het Goede Doel
+nl|1983|Pa|Doe Maar
+nl|1983|Annabel|Hans de Booij
+nl|1983|Stiekem gedanst|Toontje Lager
+nl|1984|Zwart wit|Frank Boeijen Groep
+nl|1985|Waarom fluister ik je naam nog|Benny Neyman
+nl|1989|Alles kan een mens gelukkig maken|René Froger
+nl|1990|Kleine jongen|André Hazes
+nl|1990|Papa|Stef Bos
+nl|1992|Vlieg met me mee|Paul de Leeuw
+nl|1992|Bestel mar|Rowwen Hèze
+nl|1996|Per spoor (Kedeng kedeng)|Guus Meeuwis
+nl|1996|De waarheid|Marco Borsato
+nl|1998|Het regent zonnestralen|Acda en de Munnik
+nl|1999|Binnen|Marco Borsato
+nl|2000|Dansen aan zee|BLØF
+nl|2001|Laat de zon in je hart|René Schuurmans
+nl|2004|Afscheid nemen bestaat niet|Marco Borsato
+nl|2005|Geef mij je angst|Guus Meeuwis
+nl|2006|Rood|Marco Borsato
+nl|2006|Als de morgen is gekomen|Jan Smit
+nl|2008|Dochters|Marco Borsato
+nl|2006|Viva Hollandia|Wolter Kroes
+nl|2009|Mag ik dan bij jou|Claudia de Breij
+nl|2011|Ik neem je mee|Gers Pardoel
+nl|2012|Oceaan|Racoon
+nl|2014|Sexy als ik dans|Nielson
+nl|2015|Drank & drugs|Lil Kleine
+nl|2018|Duurt te lang|Davina Michelle
+nl|2019|Jij krijgt die lach niet van mijn gezicht|John de Bever
+nl|2020|Door de wind|Miss Montreal
+nl|2024|Europapa|Joost
+nl|2024|Terug in de tijd|Yves Berendse`;
 const bare=x=>norm(x.replace(/[\(\[].*?[\)\]]/g,' ').trim()||x);
 async function singHit(h){
   const a=h.artists[0],l=free()?(await itunes({entity:'song',term:h.title+' '+a,limit:50})).flatMap(x=>book([x],a))
@@ -653,7 +954,7 @@ function showMedia(m){
   // De muziek stopt, zodat die niet door de video heen speelt.
   stop().catch(()=>{});
   d.innerHTML=`<video src="${esc(m.video.src)}" autoplay muted loop playsinline></video><button type="button" id="snd">Geluid aan</button>`;
-  const v=d.querySelector('video'),c=document.createElement('p');v.muted=true;c.className='dim credit';$('#from')?.remove();
+  const v=clipVideo=d.querySelector('video'),c=document.createElement('p');v.muted=true;c.className='dim credit';$('#from')?.remove();
   c.innerHTML=`Video: ${esc(m.video.title)}${m.video.url?`, <a href="${esc(m.video.url)}" target="_blank" rel="noopener">bekijk bij Apple</a>`:''}`;info.lastElementChild.append(c);fit();
   v.onerror=()=>{c.remove();photo()};v.play()?.catch(()=>{});
   d.querySelector('button').onclick=e=>{v.muted=!v.muted;e.target.textContent=v.muted?'Geluid aan':'Geluid uit';v.play()?.catch(()=>{})};
@@ -1039,17 +1340,18 @@ function question(){
   bindJoker();save();undoButton();
 }
 /* ---------- Doorzingen ---------- */
-// Welk nummer het is, staat pas bij de uitslag. Het speelt 12 seconden en stopt dan. Daarna is te horen hoe het echt verdergaat.
+// Het nummer speelt 12 seconden en stopt dan. Pas op dat moment komen titel en artiest in beeld (r.named). Daarna is te horen hoe het echt verdergaat.
 function cutSong(t,old){
   const len=12000,rest=8000,max=Math.max(0,(free()?29000:t.ms*.75)-len-rest),min=free()?0:Math.min(max,t.ms*.2);let pos=min;
   for(let k=0;k<20;k++){pos=Math.round(min+Math.random()*(max-min));if(old==null||Math.abs(pos-old)>2500)break}
   return{t,sing:true,pos,secs:len/1000,at:0,heard:false};
 }
-function singNow(){const h=$('#sh');if(h){h.textContent='Nu zingen!';h.classList.add('pop1')}}
+const songLine=t=>`<b>${esc(clean(t.title))}</b> van ${esc(t.artists.join(', '))}`;
+function singNow(){const h=$('#sh'),p=$('#song'),r=S.round;if(h){if(p&&r.t){r.named=true;p.innerHTML=songLine(r.t);p.hidden=false;fit();save()}h.textContent='Nu zingen!';h.classList.add('pop1')}}
 function singQuestion(){
   const r=S.round,sg=r.sg||=cutSong(r.t),m=mult(r),solo=S.mode==='solo';
   plate(r.sing,'zingt door');scores(r.sing);controls();
-  $('#q').innerHTML=`<div class="card ask"><p class="dim">Voor ${pt(STEPS[2].pts*m)}</p><h1 id="sh">${sg.check?'Werd er goed meegezongen?':sg.heard?'Nu zingen!':'Zing het liedje door!'}</h1>
+  $('#q').innerHTML=`<div class="card ask"><p class="dim">Voor ${pt(STEPS[2].pts*m)}</p><p class="song" id="song" ${r.named?'':'hidden'}>${r.named?songLine(r.t):''}</p><h1 id="sh">${sg.check?'Werd er goed meegezongen?':sg.heard?'Nu zingen!':'Zing het liedje door!'}</h1>
   ${sg.check?`<div class="row judge"><button class="no" id="no"><i>${CROSS}</i>Fout</button><button class="yes" id="yes"><i>${CHECK}</i>Goed</button></div>`
   :`<p class="dim mid">De muziek stopt ineens. ${solo?'Zing dan zelf':`Dan zingt ${esc(S.names[r.sing])}`} het volgende stukje.</p><button class="main wide" id="show" style="margin-top:12px" ${sg.heard?'':'disabled'}>Verder</button><div class="two2"><button class="link" id="cut">Ander stukje</button></div>`}</div>`;
   fit();
