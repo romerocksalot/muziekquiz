@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-27.10">
+<meta name="version" content="2026-12-27.11">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -490,12 +490,125 @@ async function randomTrack(level=S.level){
   if(!spare)throw err||Error('Ik kon geen nummer vinden. Probeer het nog eens.');
   S.usedKeys.add(key(spare.title,spare.artists[0]));return spare;
 }
+// Voor het doorzingen: alleen nummers die iedereen kan meezingen. Soort, jaar, titel, artiest.
+const SINGS=`pop|1956|Que Sera, Sera|Doris Day
+rock|1956|Love Me Tender|Elvis Presley
+rock|1957|Jailhouse Rock|Elvis Presley
+rock|1958|Johnny B. Goode|Chuck Berry
+rock|1961|Can't Help Falling in Love|Elvis Presley
+soul|1961|Stand by Me|Ben E. King
+pop|1965|Yesterday|The Beatles
+rock|1965|(I Can't Get No) Satisfaction|The Rolling Stones
+pop|1968|Hey Jude|The Beatles
+pop|1969|Sweet Caroline|Neil Diamond
+rock|1969|Venus|Shocking Blue
+pop|1970|Let It Be|The Beatles
+country|1971|Take Me Home, Country Roads|John Denver
+pop|1971|Imagine|John Lennon
+country|1973|Jolene|Dolly Parton
+rock|1973|Radar Love|Golden Earring
+pop|1974|Waterloo|ABBA
+rock|1975|Bohemian Rhapsody|Queen
+pop|1975|Mamma Mia|ABBA
+pop|1976|Dancing Queen|ABBA
+rock|1977|We Are the Champions|Queen
+dance|1977|Stayin' Alive|Bee Gees
+dance|1978|Y.M.C.A.|Village People
+dance|1978|I Will Survive|Gloria Gaynor
+rock|1979|Don't Stop Me Now|Queen
+pop|1981|Tainted Love|Soft Cell
+rock|1981|Don't Stop Believin'|Journey
+rock|1982|Eye of the Tiger|Survivor
+pop|1982|Africa|Toto
+pop|1983|Total Eclipse of the Heart|Bonnie Tyler
+pop|1983|Girls Just Want to Have Fun|Cyndi Lauper
+soul|1982|Billie Jean|Michael Jackson
+pop|1984|Wake Me Up Before You Go-Go|Wham!
+rock|1984|Summer of '69|Bryan Adams
+pop|1985|Take On Me|a-ha
+rock|1986|Livin' on a Prayer|Bon Jovi
+rock|1986|The Final Countdown|Europe
+pop|1987|Never Gonna Give You Up|Rick Astley
+soul|1987|I Wanna Dance with Somebody|Whitney Houston
+pop|1989|Like a Prayer|Madonna
+soul|1992|I Will Always Love You|Whitney Houston
+pop|1992|What's Up?|4 Non Blondes
+rock|1994|Zombie|The Cranberries
+rock|1995|Wonderwall|Oasis
+rock|1996|Don't Look Back in Anger|Oasis
+pop|1996|Wannabe|Spice Girls
+pop|1997|Angels|Robbie Williams
+pop|1997|Barbie Girl|Aqua
+pop|1997|My Heart Will Go On|Céline Dion
+pop|1998|...Baby One More Time|Britney Spears
+pop|1998|Believe|Cher
+country|1997|Man! I Feel Like a Woman!|Shania Twain
+pop|1999|I Want It That Way|Backstreet Boys
+rock|2000|Yellow|Coldplay
+hiphop|1995|Gangsta's Paradise|Coolio
+hiphop|2002|Lose Yourself|Eminem
+rock|2003|Mr. Brightside|The Killers
+rock|2008|Viva la Vida|Coldplay
+rock|2008|Sex on Fire|Kings of Leon
+pop|2008|Poker Face|Lady Gaga
+hiphop|2009|I Gotta Feeling|Black Eyed Peas
+pop|2010|Firework|Katy Perry
+soul|2010|Rolling in the Deep|Adele
+soul|2011|Someone Like You|Adele
+dance|2013|Wake Me Up|Avicii
+pop|2013|Happy|Pharrell Williams
+pop|2014|Shake It Off|Taylor Swift
+pop|2017|Shape of You|Ed Sheeran
+pop|2017|Perfect|Ed Sheeran
+pop|2018|Shallow|Lady Gaga
+pop|2018|Someone You Loved|Lewis Capaldi
+pop|2019|Dance Monkey|Tones and I
+pop|2019|Arcade|Duncan Laurence
+pop|2022|As It Was|Harry Styles
+pop|2023|Flowers|Miley Cyrus
+nl|1974|Het dorp|Wim Sonneveld
+nl|1981|Een beetje verliefd|André Hazes
+nl|1982|België|Het Goede Doel
+nl|1983|Suzanne|VOF de Kunst
+nl|1981|Sinds 1 dag of 2|Doe Maar
+nl|1981|Is dit alles|Doe Maar
+nl|1990|Iedereen is van de wereld|The Scene
+nl|1994|Dromen zijn bedrog|Marco Borsato
+nl|1995|Het is een nacht|Guus Meeuwis
+nl|1996|15 miljoen mensen|Fluitsma & Van Tijn
+nl|1996|Banger hart|Rob de Nijs
+nl|2002|Bloed, zweet en tranen|André Hazes
+nl|2003|Brabant|Guus Meeuwis
+nl|2015|Leef|André Hazes Jr.
+nl|2015|Links Rechts|Snollebollekes
+nl|2017|Zoutelande|BLØF
+nl|2022|Engelbewaarder|Marco Schuitmaker`;
+const bare=x=>norm(x.replace(/[\(\[].*?[\)\]]/g,' ').trim()||x);
+async function singHit(h){
+  const a=h.artists[0],l=free()?book(await itunes({entity:'song',term:h.title+' '+a,limit:50}),a)
+    :((await api('/search?'+new URLSearchParams({q:`track:"${h.title.replace(/"/g,'')}" artist:"${a}"`,type:'track',limit:10}))).tracks?.items||[]).filter(usable).map(toTrack).filter(t=>t.artists.some(x=>norm(x)===norm(a))&&!NOISE.test(t.title));
+  const ok=l.filter(t=>bare(t.title)===bare(h.title)),t=ok.find(t=>!t.comp)||ok[0];
+  return t&&{...t,title:h.title,year:h.year,spYear:h.year};
+}
+async function singTrack(){
+  const all=SINGS.split('\n').map(x=>{const[g,y,title,a]=x.split('|');return{g,year:+y,title,artists:[a]}}).filter(h=>!S.usedKeys.has(key(h.title,h.artists[0])));
+  // Liefst uit de gekozen periode en genres, anders alleen uit de periode, anders maakt het niet uit.
+  const per=all.filter(h=>!S.decades.length||S.decades.some(p=>inPeriod(h.year,p))),both=per.filter(h=>!S.genres.length||S.genres.includes(h.g));
+  const genre=all.filter(h=>S.genres.includes(h.g)),done=new Set();let n=0;
+  for(const h of [both,genre,per,all].flatMap(l=>freshFirst(shuffle(l)))){
+    if(done.has(h.title))continue;done.add(h.title);
+    if(++n>4)break;
+    const t=await singHit(h).catch(()=>null);
+    if(t){S.usedKeys.add(key(h.title,h.artists[0]));S.usedKeys.add(key(t.title,t.artists[0]));return t}
+  }
+  return randomTrack('easy');
+}
 // Nummers die pas gespeeld zijn, ook in eerdere spellen, komen achteraan of worden overgeslagen.
 const recent=()=>store.get('hist',[]);
 const remember=t=>{const k=key(t.title,t.artists[0]);store.set('hist',[...recent().filter(x=>x!==k),k].slice(-600))};
 function freshFirst(l){const at=new Map(recent().map((k,i)=>[k,i])),n=t=>at.get(key(t.title,t.artists[0]))??-1;return[...l.filter(t=>n(t)<0),...l.filter(t=>n(t)>=0).sort((a,b)=>n(a)-n(b))]}
 async function pick(){
-  if(!S.queue)return randomTrack(toSing()?'easy':S.level);
+  if(!S.queue)return toSing()?singTrack():randomTrack();
   const t=S.queue.shift();if(!t)return null;
   S.pending=t;
   await findYear(t);return t;
