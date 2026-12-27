@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-27.9">
+<meta name="version" content="2026-12-27.10">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -283,7 +283,7 @@ async function play(restart){
   const secs=secsOf(r);
   if(secs){
     const all=secs*1000,ring=$('#ring');
-    timer=setTimeout(()=>{r.at=0;stop().catch(e=>msg(e.message));if(r.sing){unlock(r);singNow()}},all-at);
+    timer=setTimeout(()=>{r.at=0;stop().catch(e=>msg(e.message));if(r.sing){unlock(r);if(!r.check)singNow()}},all-at);
     if(ring){anim?.cancel();anim=ring.animate([{strokeDashoffset:1-at/all},{strokeDashoffset:0}],{duration:all-at})}
   }
 }
@@ -896,8 +896,8 @@ function singQuestion(){
   const r=S.round,sg=r.sg||=cutSong(r.t),m=mult(r),solo=S.mode==='solo';
   plate(r.sing,'zingt door');scores(r.sing);controls();
   $('#q').innerHTML=`<div class="card ask"><p class="dim">Voor ${pt(STEPS[2].pts*m)}</p><p class="song"><b>${esc(clean(r.t.title))}</b> van ${esc(r.t.artists.join(', '))}</p><h1 id="sh">${sg.check?'Werd er goed meegezongen?':sg.heard?'Nu zingen!':'Zing het liedje door!'}</h1>
-  ${sg.check?`<p class="dim mid">Zo gaat het echt verder.</p><div class="row judge"><button class="no" id="no"><i>${CROSS}</i>Fout</button><button class="yes" id="yes"><i>${CHECK}</i>Goed</button></div>`
-  :`<p class="dim mid">De muziek stopt ineens. ${solo?'Zing dan zelf':`Dan zingt ${esc(S.names[r.sing])}`} het volgende stukje.</p><button class="main wide" id="show" style="margin-top:12px" ${sg.heard?'':'disabled'}>Verder</button><div class="two2"><button class="link" id="cut">Ander stukje</button>${S.queue&&S.queue.length<S.names.length*2?'':'<button class="link" id="skip">Ander nummer</button>'}</div>`}</div>`;
+  ${sg.check?`<div class="row judge"><button class="no" id="no"><i>${CROSS}</i>Fout</button><button class="yes" id="yes"><i>${CHECK}</i>Goed</button></div>`
+  :`<p class="dim mid">De muziek stopt ineens. ${solo?'Zing dan zelf':`Dan zingt ${esc(S.names[r.sing])}`} het volgende stukje.</p><button class="main wide" id="show" style="margin-top:12px" ${sg.heard?'':'disabled'}>Verder</button><div class="two2"><button class="link" id="cut">Ander stukje</button></div>`}</div>`;
   fit();
   const quiet=()=>wantPlay?stop().catch(()=>{}):null;
   if(sg.check){
@@ -907,11 +907,6 @@ function singQuestion(){
     // Het vervolg start meteen in dezelfde tik; anders houdt een iPhone het geluid tegen.
     $('#show').onclick=()=>{r.sg={t:r.t,sing:true,check:true,pos:sg.pos+sg.secs*1000,secs:8,at:0,heard:true};singQuestion();$('#play').click()};
     $('#cut').onclick=()=>{quiet();r.sg=cutSong(r.t,sg.pos);singQuestion()};
-    on('#skip',async()=>{
-      quiet();const p=S.next||pick();S.next=null;const t=await p;if(S.round!==r)return;
-      if(!t)throw Error('Er is geen ander nummer meer.');
-      S.pending=null;S.next=pick();S.next.catch(()=>{});
-      r.t=t;r.sg=null;remember(t);r.media=findMedia(t);singQuestion()});
   }
   save();
 }
