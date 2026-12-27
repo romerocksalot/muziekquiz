@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://thomasbakkeren.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-27.4">
+<meta name="version" content="2026-12-27.6">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -85,8 +85,8 @@ summary::after{content:"";width:8px;height:8px;border:solid var(--dim);border-wi
 @keyframes ken{from{transform:scale(1.02) translate(-1%,0)}to{transform:scale(1.24) translate(2%,2.5%)}}
 .media button{position:absolute;right:12px;top:12px;z-index:1;min-height:40px;padding:7px 15px;font-size:.9rem;-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .status{display:flex;justify-content:center;align-items:center;gap:14px;color:var(--dim)}.clock{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 7px;border-radius:99px;background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:inset 0 1px .5px rgba(255,255,255,.4),0 5px 14px rgba(15,0,7,.25);color:var(--ink)}
-.clock svg{width:26px;height:26px;transform:rotate(-90deg);fill:none;stroke-width:3.4;stroke-linecap:round}.clock circle:first-child{stroke:rgba(255,255,255,.18)}.clock circle:last-child{stroke:var(--acc);stroke-dasharray:1;transition:stroke-dashoffset .4s linear}
-.clock b{font-size:1.12rem;font-weight:600;font-variant-numeric:tabular-nums;min-width:2.7em;text-align:center}.clock.low{color:#ffb3aa}.clock.low circle:last-child{stroke:#ff5a50}.clock.low b{animation:tik 1s ease-in-out infinite}@keyframes tik{50%{opacity:.55}}
+.clock svg{width:22px;height:30px;overflow:visible}.hg .gl{fill:rgba(255,255,255,.12);stroke:rgba(255,255,255,.75);stroke-width:1.3;stroke-linejoin:round}.hg .rim{stroke:#ffe2a6;stroke-width:2.4;stroke-linecap:round}.hg .sa,.hg .sb{fill:var(--acc);transition:transform .4s linear}.hg .sa{transform:translateY(calc(var(--p,0)*11px))}.hg .sb{transform:translateY(calc((1 - var(--p,0))*11.5px))}.hg .st{stroke:var(--acc);stroke-width:1.1;stroke-dasharray:1.6 1;animation:sand .5s linear infinite}@keyframes sand{to{stroke-dashoffset:-2.6}}#watch svg{width:30px;height:40px}#watch b{font-size:1.3rem}
+.clock b{font-size:1.12rem;font-weight:600;font-variant-numeric:tabular-nums;min-width:2.7em;text-align:center}.clock.low{color:#ffb3aa}.clock.low :is(.sa,.sb){fill:#ff6a5e}.clock.low .st{stroke:#ff6a5e}.clock.low b{animation:tik 1s ease-in-out infinite}@keyframes tik{50%{opacity:.55}}
 /* Spelschermen passen altijd precies in beeld, zonder scrollen */
 html.game,html.game body{overflow:hidden;height:100%;overscroll-behavior:none}html.game body{position:fixed;inset:0;min-height:0}
 html.game main{height:100dvh;display:flex;flex-direction:column;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}
@@ -130,8 +130,7 @@ button.joker{display:flex;align-items:center;justify-content:center;gap:9px;marg
 .players em{order:2;font-size:.76rem;line-height:1;color:#c9a0ff}.players .turn em{color:#7a35d6}.players em{display:inline-flex;gap:3px}.players em i{display:block;font-style:normal}.players em .used{color:#fff;opacity:.28}.players .turn em .used{color:#4a0f26;opacity:.25}
 .jk{text-align:center}.jk h1{margin:8px 0!important}.jk .main{margin-top:14px}.jk .link{margin-top:4px}.bighat{width:68px;height:68px;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:1.75rem;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0) 52%),linear-gradient(#a05cf0,#6a2bc4);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),0 12px 26px rgba(100,40,200,.45);animation:pop .5s var(--ease)}
 .jt{display:inline-flex;align-items:center;gap:8px;color:#d9bdff;font-weight:600}
-.rank.two{grid-template-columns:repeat(2,minmax(0,1fr))}.rank>div{min-width:0}.rank.two small{display:none}.rank.two>div{gap:8px}html.game .rank{gap:6px}html.game .rank>div{min-height:44px;padding:5px 14px 5px 8px;border-radius:15px}
-@media(max-height:700px){html.game #app,#q{gap:9px}html.game .judge i{width:62px;height:62px}html.game .card{padding:12px 14px}.info>img{width:88px;height:88px}.info h1{font-size:1.25rem}.year{font-size:1.9rem}html.game .shown{padding:11px;font-size:1.25rem}html.game .rank>div{min-height:38px}}
+@media(max-height:700px){html.game #app,#q{gap:9px}html.game .judge i{width:62px;height:62px}html.game .card{padding:12px 14px}.info>img{width:88px;height:88px}.info h1{font-size:1.25rem}.year{font-size:1.9rem}html.game .shown{padding:11px;font-size:1.25rem}html.game .rank{height:max(calc(var(--n)*34px),100px)}}
 /* Telefoon op zijn kant: twee kolommen */
 @media(orientation:landscape) and (max-height:560px){html.game main{max-width:940px}
 html.game #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:auto;column-gap:20px;align-content:center}html.game #app>*{grid-column:1}html.game #app>#q,html.game #app>.right{grid-column:2}html.game #app>#q{grid-row:1/span 6;align-self:center}
@@ -150,10 +149,10 @@ html.game #app>.show{height:36dvh;max-height:none;min-height:0}html.game #app>.m
 .stage>i{flex:0 0 28px;height:28px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font-style:normal;font-size:.86rem;font-weight:600}.stage>span{color:var(--dim)}.stage.now>span{color:var(--ink);font-weight:600}
 .stage.hit>i{background:linear-gradient(#4be07a,#1fae4f);box-shadow:inset 0 1px .5px rgba(255,255,255,.65),0 3px 8px rgba(15,0,7,.3)}.stage.miss>i{background:linear-gradient(#ff6a60,#e2302b);box-shadow:inset 0 1px .5px rgba(255,255,255,.6),0 3px 8px rgba(15,0,7,.3)}
 .stage.now>i{background:var(--acc);color:#2f1c00}.stage.hit>i{color:#fff}
-.rank{display:grid;gap:8px;position:relative}.rank>div{position:relative;display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 16px 8px 12px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05));box-shadow:inset 0 1px .5px rgba(255,255,255,.28)}
-.rank i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:.9rem;background:rgba(0,0,0,.26)}.rank .first i{background:linear-gradient(#ffe09a,#f9ab2b);color:#2f1c00;box-shadow:inset 0 1px .5px rgba(255,255,255,.8)}
-.rank span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank small{color:var(--ok);font-weight:600}.rank b{margin-left:auto;font-size:1.2rem;font-weight:600;font-variant-numeric:tabular-nums}
-.rank .up small{color:#dcffe9}.rank .up{z-index:2;animation:lift 2.4s ease-out}@keyframes lift{0%,60%{background-color:#2f9d5c;box-shadow:inset 0 1px .5px rgba(255,255,255,.5),0 14px 30px rgba(15,0,7,.45)}}
+.rank{position:relative;height:max(calc(var(--n)*38px),118px)}@media(min-height:1000px){.rank{height:220px!important}}.rank svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:none}.rank .gr{stroke:rgba(255,255,255,.13);stroke-width:1}.rank text{fill:var(--dim);font-size:11px;text-anchor:end}.rank .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.rank .ld{fill:none;stroke-width:1;opacity:.55}.rank .dt{stroke:#3d1230;stroke-width:2}#cur[hidden]{display:none}#cur{stroke:#fff;stroke-opacity:.6;stroke-width:1}
+.go .nw{stroke-dasharray:1;animation:grow .9s var(--ease) both}@keyframes grow{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.go .dt,.go .ld{animation:fade .35s .65s both}@keyframes fade{from{opacity:0}}
+.tm{position:absolute;right:0;display:flex;align-items:center;gap:7px;height:32px;margin-top:-16px;transition:top .9s cubic-bezier(.35,0,.15,1)}.tm i{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.8rem;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}.tm span{display:flex;align-items:baseline;gap:5px;min-width:0;flex:1}.tm em{font-style:normal;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm small{color:var(--ok);font-weight:600;flex:none}.tm>b{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums}
+#tip{position:absolute;top:0;z-index:2;margin:0;padding:8px 12px;border-radius:14px;background:rgba(40,12,30,.94);box-shadow:inset 0 1px .5px rgba(255,255,255,.3),0 8px 22px rgba(0,0,0,.4);font-size:.84rem;pointer-events:none;white-space:nowrap}#tip span{display:block}#tip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 table{width:100%;border-collapse:collapse}td{padding:11px 0;border-top:.5px solid var(--line)}tr:first-child td{border-top:0}td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .over{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(20,0,12,.62);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);animation:fade .3s both}@keyframes fade{from{opacity:0}}
 .over div{text-align:center;animation:slam .7s var(--ease) both}@keyframes slam{from{opacity:0;transform:scale(2.2)}}.over b{display:block;font-size:2.5rem;font-weight:700;letter-spacing:-.03em;margin-top:10px}
@@ -792,7 +791,7 @@ function clock(){
   const c=$('#clock');if(!c)return;
   const ms=Math.max(0,left()),n=Math.ceil(ms/1000);
   c.querySelector('b').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
-  c.querySelector('circle:last-child').style.strokeDashoffset=1-ms/(S.mins*60000);
+  c.style.setProperty('--p',1-ms/(S.mins*60000));
   c.classList.toggle('low',n<=30);
 }
 // Staat de klok op 0, dan is het spel meteen afgelopen. Bij de uitslag van een nummer gaat eerst de knop om.
@@ -809,15 +808,17 @@ async function banner(html,ms){
 let ticked=0,beat=0;
 setInterval(()=>{
   clock();watch();controls();if(++beat%20===0)save();
-  if(S.round&&!S.hold&&$('#clock')){const n=Math.ceil(left()/1000);if(n>0&&n<=10&&n!==ticked){ticked=n;sound.tick(n<=3)}}
+  if(S.round&&!S.over&&!S.hold&&($('#q')||$('#clock'))){const n=Math.ceil(left()/1000);if(n>0&&n<=10&&n!==ticked){ticked=n;sound.tick(n<=3)}}
   if(!S.round||S.hold||left()>0)return;
   const b=$('#next');if(b){if(!b.disabled)b.textContent='Naar de uitslag';$('#halt')?.remove()}else if($('#q'))timesUp();
 },250);
 function newRound(){S.log.push(S.round);if(!extra(S.round))readyJoker(S.round);stage(roundName());clock();question()}
+// Zandloper: het zand loopt van boven naar beneden, --p is het deel van de tijd dat om is.
+const GLASS='<svg class="hg" viewBox="0 0 24 32" aria-hidden="true"><defs><clipPath id="hga"><path d="M5.500 4h13c0 6-1.500 8.500-5.700 12h-1.600C7 12.500 5.500 10 5.500 4z"/></clipPath><clipPath id="hgb"><path d="M5.500 28h13c0-6-1.500-8.500-5.700-12h-1.600C7 19.500 5.500 22 5.500 28z"/></clipPath></defs><path class="gl" d="M5.500 4h13c0 6-1.500 8.500-5.700 12 4.200 3.500 5.700 6 5.700 12h-13c0-6 1.500-8.500 5.700-12C7 12.500 5.500 10 5.500 4z"/><g clip-path="url(#hga)"><rect class="sa" x="3" y="5" width="18" height="12"/></g><path class="st" d="M12 15v12"/><g clip-path="url(#hgb)"><path class="sb" d="M3 18.500q9-3 18 0V31H3z"/></g><path class="rim" d="M4 3h16M4 29h16"/></svg>';
 // Het speelscherm: grammofoon, statusregel, afspeelknop en daaronder de vraag.
 function stage(title,joker){
   gameScreen(true);
-  const f=S.round.finale,badge=S.round.quiz?`<span class="clock" id="watch" role="timer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="9.5" pathLength="1"/></svg><b></b></span>`:joker||S.round.sing!=null?'':f?`<span class="clock fin">${S.round.dbl?'<em>×2</em>Slotronde':'Laatste ronde'}</span>`:!S.mins?'':`<span class="clock" id="clock" role="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="9.5" pathLength="1"/></svg><b></b></span>`;
+  const f=S.round.finale,badge=S.round.quiz?`<span class="clock" id="watch" role="timer" hidden>${GLASS}<b></b></span>`:joker||S.round.sing!=null?'':f?`<span class="clock fin">${S.round.dbl?'<em>×2</em>Slotronde':'Laatste ronde'}</span>`:'';
   app.innerHTML=`<div class="players" id="scores" aria-label="Stand"></div><div class="show">${hero('small')}<div class="plate" id="turn" role="status" hidden></div></div><div class="status"><span id="ttl">${title}</span>${badge}</div>
   <div class="ctl" id="ctl"><span id="sec"></span><button id="play" aria-label="Speel af"><svg class="ringy" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="39"/><circle id="ring" cx="42" cy="42" r="39" pathLength="1"/></svg><svg class="ic pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.200 5.300v13.400L19 12z"/></svg><svg class="ic st" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.500" y="6.500" width="11" height="11" rx="1.500"/></svg></button><button id="rep" aria-label="Opnieuw vanaf het begin" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.600 8.200A7.600 7.600 0 1 0 19.600 12M19.200 4v4.500h-4.500"/></svg></button></div>
   <label id="swl" hidden><span>Geluid via</span><select id="swd"></select></label><div id="q"></div>`;
@@ -1135,7 +1136,7 @@ function watch(){
   const c=$('#watch'),q=S.round?.quiz;if(!c||!q?.end||S.round.step)return;
   const ms=Math.max(0,q.end-Date.now()),n=Math.ceil(ms/1000);
   c.hidden=false;c.querySelector('b').textContent='0:'+String(n).padStart(2,'0');
-  c.querySelector('circle:last-child').style.strokeDashoffset=1-ms/(QUIZ_SECS*1000);c.classList.toggle('low',n<=10);
+  c.style.setProperty('--p',1-ms/(QUIZ_SECS*1000));c.classList.toggle('low',n<=10);
   if(n>0&&n<=10&&n!==ticked){ticked=n;sound.tick(n<=3)}
   if(!ms){sound.buzz();quizDone(q.pick.length<q.good.length)}
 }
@@ -1168,7 +1169,7 @@ function quizReveal(){
   gameScreen(true);
   app.innerHTML=`<div class="card ask"><div class="bighat ${ok?'ok':'bad'}">${ok?CHECK:CROSS}</div><h1>${ok?`Goed${solo?'':', '+esc(S.names[r.turn])}! +${stepPts(r,0)}`:q.late?'De tijd is om':'Helaas, fout'}</h1><p class="dim mid">${esc(q.order?'Dit is de goede volgorde:':q.ask)}</p>
   <div class="opts done">${l.map((i,k)=>{const o=q.opts[i],hit=q.order?q.pick[k]===i:q.good[0]===i,bad=q.order?!hit&&!q.late:q.pick[0]===i&&!hit;return`<div class="${hit?'hit':bad?'miss':''}"><i>${q.order?k+1:hit?CHECK:bad?CROSS:''}</i><span><b>${esc(o.n)}</b>${o.sub?`<small>${esc(o.sub)}</small>`:''}</span>${o.year?`<em>${o.year}</em>`:''}</div>`}).join('')}</div>${q.note?`<p class="mid" id="note">${esc(q.note)}</p>`:''}</div>
-  <div class="card right"><div class="rank" id="rank"></div></div>${nextButtons(timeUp())}`;
+  <div class="card right"><div class="rank" id="rank" style="--n:${S.names.length}"></div></div>${nextButtons(timeUp())}`;
   scrollTo(0,0);standings(r);fit();save();bindNext();
 }
 /* ---------- Joker ---------- */
@@ -1281,8 +1282,9 @@ function jokerQuestion(){
   const u=$('#undo');u.hidden=!over;u.onclick=()=>{j.ok=null;jokerQuestion()};
   fit();
 }
-const nextButtons=final=>`<button class="main wide right" id="next">${final?'Naar de uitslag':S.round.quiz||!toSing()&&toAsk()?'Verder':'Volgende nummer'}</button>${!S.mins&&!final?`<div class="two2 right">${S.mode==='solo'||quizRound()?.finale||songsLeft()<S.names.length||S.wantFinale?'':`<button class="link" id="last">${S.i%S.names.length||toSing()||toAsk()?'Slotronde na deze ronde':'Start de slotronde'}</button>`}<button class="link" id="halt">Stop, toon uitslag</button></div>`:''}`;
+const nextButtons=final=>`${S.mins&&!final&&!quizRound()?.finale?`<div class="status right"><span>Nog te spelen</span><span class="clock" id="clock" role="timer">${GLASS}<b></b></span></div>`:''}<button class="main wide right" id="next">${final?'Naar de uitslag':S.round.quiz||!toSing()&&toAsk()?'Verder':'Volgende nummer'}</button>${!S.mins&&!final?`<div class="two2 right">${S.mode==='solo'||quizRound()?.finale||songsLeft()<S.names.length||S.wantFinale?'':`<button class="link" id="last">${S.i%S.names.length||toSing()||toAsk()?'Slotronde na deze ronde':'Start de slotronde'}</button>`}<button class="link" id="halt">Stop, toon uitslag</button></div>`:''}`;
 function bindNext(){
+  clock();
   on('#next',async()=>{await stop().catch(()=>{});if(timeUp())end();else await nextRound()});
   on('#last',async()=>{S.wantFinale=true;await stop().catch(()=>{});await nextRound()});
   on('#halt',async()=>{await stop().catch(()=>{});end()});
@@ -1293,37 +1295,63 @@ function reveal(){
   app.innerHTML=`<div class="media" id="media">${t.img?`<img class="big" src="${esc(t.img)}" alt="Albumhoes van ${esc(t.album)}">`:''}</div>
   <div class="info mid" id="info">${t.img?`<img src="${esc(t.img)}" alt="">`:''}<div><div class="year" id="yr"></div><h1>${esc(t.title)}</h1><p>${esc(t.artists.join(', '))}</p><p class="dim">${esc(t.album)}</p>${t.url?`<p class="dim credit" id="from">Fragment van iTunes, <a href="${esc(t.url)}" target="_blank" rel="noopener">beluister bij Apple</a></p>`:''}</div></div>
   <div class="card steps right" style="--k:${stepsOf(r).length}">${mult(r)>1?'<p class="x2">Slotronde: dubbele punten</p>':''}${stepsOf(r).map((x,i)=>{const w=r.won[i];return`<div class="stage ${w===null?'miss':partly(r,i)?'about':'hit'}"><i>${w===null?CROSS:partly(r,i)?ABOUT:CHECK}</i><span>${x.name}</span><b class="who">${w===null?'Fout':`${solo?'':esc(S.names[w])+' '}+${stepPts(r,i)}`}</b></div>`}).join('')}${allBy(r)?`<p>★ Alles goed${solo?'':', '+esc(S.names[r.won[0]])}: +${BONUS*mult(r)}</p>`:''}${r.joker?`<p>${HAT} Joker${solo?'':' '+esc(S.names[r.joker.p])}: +${jokerPts(r.joker)}</p>`:''}</div>
-  <div class="card right"><div class="rank ${S.names.length>4?'two':''}" id="rank"></div></div>
+  <div class="card right"><div class="rank" id="rank" style="--n:${S.names.length}"></div></div>
   ${left()>3000||S.hold?jokerButton(r,'right'):''}${nextButtons(final)}`;
   $('#yr').textContent=t.year||'Jaar onbekend';scrollTo(0,0);
   r.media.then(m=>{if(S.round===r)showMedia(m)});
   standings(r);bindJoker();fit();save();
   bindNext();
 }
-// Toont eerst de oude stand; zodra die in beeld is, tellen de punten op en schuiven teams naar hun nieuwe plek.
+// De tussenstand als grafiek: een lijn per team, met naam en punten aan het eind. Eerst staat de oude stand er, dan groeien de lijnen door.
+const TEAMS=['#cc8f00', '#22a9d6', '#e2495f', '#8a5fe6'];
 function standings(r){
-  const box=$('#rank'),old=S.rank,was=i=>total(i)-roundPts(r,i),place=(l,f,i)=>1+l.filter(x=>f(x)>f(i)).length;
+  const box=$('#rank'),n=S.names.length,ids=S.names.map((_,i)=>i),was=i=>total(i)-roundPts(r,i),place=(f,i)=>1+ids.filter(x=>f(x)>f(i)).length;
   // Bij een gelijke stand blijft wie al hoger stond daar staan.
-  const now=[...old].sort((a,b)=>total(b)-total(a));S.rank=now;
-  box.innerHTML=old.map(i=>`<div data-i="${i}" class="${was(i)&&place(old,was,i)===1?'first':''}"><i>${place(old,was,i)}</i><span>${esc(S.names[i])}</span><small></small><b>${was(i)}</b></div>`).join('');
-  const rows=new Map([...box.children].map(e=>[+e.dataset.i,e])),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const old=S.rank,now=[...old].sort((a,b)=>total(b)-total(a));S.rank=now;
+  const log=S.log,m=log.length,cum=ids.map(i=>log.reduce((l,x)=>[...l,l.at(-1)+roundPts(x,i)],[0]));
+  const top=Math.max(5,...cum.map(l=>l[m])),step=[1,2,5,10,20,25,50,100,200].find(x=>top/x<=4)||500;
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  box.innerHTML=`<svg role="img" aria-label="${esc('Verloop van de stand. '+now.map(i=>`${S.names[i]||'Punten'}: ${cum[i].join(', ')}`).join('. '))}"></svg>${now.map(i=>`<div class="tm" data-i="${i}"><i style="background:${TEAMS[i]}">${place(was,i)}</i><span><em>${esc(S.names[i]||'Punten')}</em><small></small></span><b>${was(i)}</b></div>`).join('')}<p id="tip" hidden></p>`;
+  const svg=box.firstChild,rows=new Map([...box.querySelectorAll('.tm')].map(e=>[+e.dataset.i,e])),tip=box.lastChild;
+  let W,H,L=26,R,x,y;
+  // Namen die te dicht op elkaar staan, schuiven uit elkaar.
+  const spread=(order,f)=>{const gap=Math.min(38,H/n),p=order.map(i=>y(f(i)));for(let k=1;k<n;k++)p[k]=Math.max(p[k],p[k-1]+gap);p[n-1]=Math.min(p[n-1],H-gap/2);for(let k=n-2;k>=0;k--)p[k]=Math.min(p[k],p[k+1]-gap);p[0]=Math.max(p[0],gap/2);for(let k=1;k<n;k++)p[k]=Math.max(p[k],p[k-1]+gap);return new Map(order.map((i,k)=>[i,p[k]]))};
+  const draw=(k,anim)=>{
+    W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;
+    R=W-Math.min(170,W*.44);x=j=>L+(R-L-16)*j/m;y=v=>H-12-(H-24)*v/top;
+    const off=i=>(i-(n-1)/2)*2.2,py=(i,v)=>(y(v)-off(i)).toFixed(1),at=spread(k?now:old,k?total:was);
+    const path=(i,to)=>'M'+cum[i].slice(0,to+1).map((v,j)=>x(j).toFixed(1)+' '+py(i,v)).join('L');
+    let g='';for(let v=0;v<=top;v+=step)g+=`<path class="gr" d="M${L} ${y(v).toFixed(1)}H${(R-8).toFixed(1)}"/><text x="${L-7}" y="${(y(v)+4).toFixed(1)}">${v}</text>`;
+    const e=k?m:m-1;
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svg.innerHTML=g+[...now].reverse().map(i=>`<path class="ln" stroke="${TEAMS[i]}" d="${path(i,m-1)}"/>${k?`<path class="ln nw" pathLength="1" stroke="${TEAMS[i]}" d="M${x(m-1).toFixed(1)} ${py(i,cum[i][m-1])}L${x(m).toFixed(1)} ${py(i,cum[i][m])}"/>`:''}`).join('')+now.map(i=>`<path class="ld" stroke="${TEAMS[i]}" d="M${x(e).toFixed(1)} ${py(i,cum[i][e])}L${(R-3).toFixed(1)} ${at.get(i).toFixed(1)}"/>`).join('')+[...now].reverse().map(i=>`<circle class="dt" fill="${TEAMS[i]}" cx="${x(e).toFixed(1)}" cy="${py(i,cum[i][e])}" r="5"/>`).join('')+'<path id="cur" hidden/>';
+    svg.classList.toggle('go',!!anim);
+    rows.forEach((el,i)=>{el.style.left=R+'px';el.style.top=at.get(i)+'px'});
+  };
+  let state=0;
   const go=()=>{
-    if(!box.isConnected)return;
-    const top=new Map(now.map(i=>[i,[rows.get(i).offsetLeft,rows.get(i).offsetTop]]));
-    now.forEach(i=>box.append(rows.get(i)));
-    now.forEach((i,pos)=>{
-      const e=rows.get(i),pts=roundPts(r,i),up=old.indexOf(i)-pos,from=was(i),dx=top.get(i)[0]-e.offsetLeft,dy=top.get(i)[1]-e.offsetTop,num=e.querySelector('b');
-      e.querySelector('i').textContent=place(now,total,i);
-      e.querySelector('small').textContent=pts?`+${pts}`:'';
-      e.classList.toggle('first',total(i)>0&&place(now,total,i)===1);
-      if(up>0)e.classList.add('up');
-      if(calm){num.textContent=total(i);return}
-      if(dx||dy)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx*.45}px,${dy*.45}px) scale(${up>0?1.05:.97})`,offset:.5},{transform:'none'}],{duration:1100,easing:'cubic-bezier(.35,0,.15,1)'});
-      if(pts){const t0=performance.now(),tick=t=>{const k=Math.min(1,Math.max(0,(t-t0)/900));num.textContent=Math.round(from+pts*k);if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+    if(!box.isConnected)return;state=1;draw(1,!calm);
+    now.forEach(i=>{
+      const e=rows.get(i),pts=roundPts(r,i),from=was(i),num=e.querySelector('b');
+      e.querySelector('i').textContent=place(total,i);e.querySelector('small').textContent=pts?`+${pts}`:'';
+      if(calm||!pts){num.textContent=total(i);return}
+      const t0=performance.now(),tick=t=>{const k=Math.min(1,Math.max(0,(t-t0)/900));num.textContent=Math.round(from+pts*k);if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);
     });
   };
-  if(calm)return go();
-  const io=new IntersectionObserver(x=>{if(x.some(y=>y.isIntersecting)){io.disconnect();setTimeout(go,900)}},{threshold:.35});io.observe(box);
+  // Houd je vinger op de grafiek om een eerdere stand te zien.
+  const show=e=>{
+    if(!state||!x)return;const b=box.getBoundingClientRect(),z=b.width/box.offsetWidth||1,j=Math.max(0,Math.min(m,Math.round(((e.clientX-b.left)/z-L)/(R-L-16)*m))),c=$('#cur');
+    if((e.clientX-b.left)/z>R)return hide();
+    c.setAttribute('d',`M${x(j)} 4V${H-6}`);c.removeAttribute('hidden');tip.hidden=false;
+    tip.innerHTML=`<b>${j?`Na beurt ${j}`:'Begin'}</b>${[...ids].sort((a,b)=>cum[b][j]-cum[a][j]).map(i=>`<span><i style="background:${TEAMS[i]}"></i>${esc(S.names[i]||'Punten')} <b>${cum[i][j]}</b></span>`).join('')}`;
+    tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x(j)<W/2?x(j)+10:x(j)-10-tip.offsetWidth))+'px';
+  };
+  const hide=()=>{tip.hidden=true;$('#cur')?.setAttribute('hidden','')};
+  svg.onpointerdown=svg.onpointermove=show;svg.onpointerleave=svg.onpointerup=svg.onpointercancel=hide;
+  draw(0);if(calm)go();
+  let w0=box.clientWidth,h0=box.clientHeight;
+  new ResizeObserver((_,o)=>{if(!box.isConnected)return o.disconnect();if(box.clientWidth!==w0||box.clientHeight!==h0){w0=box.clientWidth;h0=box.clientHeight;draw(state)}}).observe(box);
+  if(!calm){const io=new IntersectionObserver(q=>{if(q.some(v=>v.isIntersecting)){io.disconnect();setTimeout(go,900)}},{threshold:.35});io.observe(box)}
 }
 /* ---------- Geluidseffecten ---------- */
 // Alles wordt ter plekke gemaakt, zonder geluidsbestanden. iPhones staan geluid pas toe na een tik.
