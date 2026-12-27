@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-27.20">
+<meta name="version" content="2026-12-27.21">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -901,17 +901,21 @@ async function singHit(h){
 }
 async function singTrack(){
   const all=SINGS.split('\n').map(x=>{const[g,y,title,a]=x.split('|');return{g,year:+y,title,artists:[a]}}).filter(h=>!S.usedKeys.has(key(h.title,h.artists[0])));
-  // Liefst uit de gekozen periode en genres, anders alleen uit de periode, anders maakt het niet uit.
+  // Liefst uit de gekozen periode en genres, anders alleen uit de periode, anders maakt het niet uit. Bij een eigen afspeellijst telt dat niet.
+  if(S.queue)return firstHit(freshFirst(shuffle(all)));
   const per=all.filter(h=>!S.decades.length||S.decades.some(p=>inPeriod(h.year,p))),both=per.filter(h=>!S.genres.length||S.genres.includes(h.g));
-  const genre=all.filter(h=>S.genres.includes(h.g)),done=new Set();let n=0;
-  for(const h of [both,genre,per,all].flatMap(l=>freshFirst(shuffle(l)))){
+  const genre=all.filter(h=>S.genres.includes(h.g));
+  return await firstHit([both,genre,per,all].flatMap(l=>freshFirst(shuffle(l))))||randomTrack('easy');
+}
+async function firstHit(list){
+  const done=new Set();let n=0,err=0;
+  for(const h of list){
     if(done.has(h.title))continue;done.add(h.title);
-    if(++n>8)break;
+    if(++n>8||err>3)break;
     // Antwoordt de muziekbron even niet, dan wachten we even en proberen we een ander nummer.
-    const t=await singHit(h).catch(()=>sleep(Math.min(5000,1000*n)));
+    const t=await singHit(h).catch(()=>sleep(1000*++err));
     if(t){S.usedKeys.add(key(h.title,h.artists[0]));S.usedKeys.add(key(t.title,t.artists[0]));return t}
   }
-  return randomTrack('easy');
 }
 // Nummers die pas gespeeld zijn, ook in eerdere spellen, komen achteraan of worden overgeslagen.
 const recent=()=>store.get('hist',[]);
@@ -919,6 +923,11 @@ const remember=t=>{const k=key(t.title,t.artists[0]);store.set('hist',[...recent
 function freshFirst(l){const at=new Map(recent().map((k,i)=>[k,i])),n=t=>at.get(key(t.title,t.artists[0]))??-1;return[...l.filter(t=>n(t)<0),...l.filter(t=>n(t)>=0).sort((a,b)=>n(a)-n(b))]}
 async function pick(){
   if(!S.queue)return toSing()?singTrack():randomTrack();
+  // Doorzingen gaat altijd met een bekende meezinger. Staat die ook in de afspeellijst, dan komt hij daar niet nog eens.
+  if(toSing()){
+    const t=await singTrack();
+    if(t){const k=key(t.title,t.artists[0]);S.queue=S.queue.filter(x=>key(x.title,x.artists[0])!==k);return t}
+  }
   const t=S.queue.shift();if(!t)return null;
   S.pending=t;
   await findYear(t);return t;
@@ -1107,7 +1116,7 @@ async function home(){
     $('#cnt').textContent=n;app.querySelector('[data-d="-1"]').disabled=n<2;app.querySelector('[data-d="1"]').disabled=n>3;
     const c=conf(),q=Math.max(1,Math.round($('#mins').value*60/roundSecs(c.secs,solo?'solo':'group',n))),rd=$('#mins').value*60<roundSecs(c.secs,'group',n)*n*1.3?1:Math.max(2,Math.round(q/n));
     const long=c.secs?c.secs+' seconden per fragment':'helemaal afgespeeld';
-    $('#est').textContent=+$('#mins').value?(solo?`Ongeveer ${q} ${q===1?'nummer':'nummers'}, ${long}`:rd===1?`1 ronde met ${n} nummers, ${long}`:`Ongeveer ${rd} rondes, samen ${rd*n} nummers, ${long}`):`Zonder klok, ${long}. Na elk nummer kunnen jullie stoppen.`;
+    $('#est').textContent=+$('#mins').value?(solo?`Ongeveer ${q} ${q===1?'nummer':'nummers'}, ${long}`:rd===1?`1 ronde met ${n} nummers, ${long}`:`Ongeveer ${rd} rondes, samen ${rd*n} nummers, ${long}`):`Zonder klok, ${long}. ${solo?'Na elk nummer kun je stoppen.':'Jullie kiezen zelf wanneer de slotronde begint.'}`;
     const jk=jokersFor(+$('#mins').value);$('#est').textContent=$('#est').textContent.replace(/\.?$/,'.')+` ${solo?'Je hebt':'Elk team heeft'} ${['geen joker','1 joker','2 jokers'][jk]}.`;check()};
   $('#names').oninput=()=>check();
   app.querySelectorAll('select').forEach(x=>x.addEventListener('change',sync));sync();
@@ -1737,7 +1746,7 @@ function jokerQuestion(){
   const u=$('#undo');u.hidden=!over;u.onclick=()=>{j.ok=null;jokerQuestion()};
   fit();
 }
-const nextButtons=final=>`${S.mins&&!final&&!quizRound()?.finale?`<div class="status right"><span>Nog te spelen</span><span class="clock" id="clock" role="timer">${GLASS}<b></b></span></div>`:''}<button class="main wide right" id="next">${final?'Naar de uitslag':S.round.quiz||!toSing()&&toAsk()?'Verder':'Volgende vraag'}</button>${!S.mins&&!final?`<div class="two2 right">${S.mode==='solo'||quizRound()?.finale||songsLeft()<S.names.length||S.wantFinale?'':`<button class="link" id="last">${S.i%S.names.length||toSing()||toAsk()?'Slotronde na deze ronde':'Start de slotronde'}</button>`}<button class="link" id="halt">Stop, toon uitslag</button></div>`:''}`;
+const nextButtons=final=>`${S.mins&&!final&&!quizRound()?.finale?`<div class="status right"><span>Nog te spelen</span><span class="clock" id="clock" role="timer">${GLASS}<b></b></span></div>`:''}<button class="main wide right" id="next">${final?'Naar de uitslag':S.round.quiz||!toSing()&&toAsk()?'Verder':'Volgende vraag'}</button>${!S.mins&&!final?`<div class="two2 right">${S.mode==='solo'||quizRound()?.finale||songsLeft()<S.names.length||S.wantFinale?'':`<button class="link" id="last">${S.i%S.names.length||toSing()||toAsk()?'Slotronde na deze ronde':'Start de slotronde'}</button>`}${S.mode==='solo'?'<button class="link" id="halt">Stop, toon uitslag</button>':''}</div>`:''}`;
 function bindNext(){
   clock();
   on('#next',async()=>{await stop().catch(()=>{});if(timeUp())end();else await nextRound()});
