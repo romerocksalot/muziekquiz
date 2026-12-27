@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-27.13">
+<meta name="version" content="2026-12-27.14">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -587,9 +587,11 @@ nl|2017|Zoutelande|BLØF
 nl|2022|Engelbewaarder|Marco Schuitmaker`;
 const bare=x=>norm(x.replace(/[\(\[].*?[\)\]]/g,' ').trim()||x);
 async function singHit(h){
-  const a=h.artists[0],l=free()?book(await itunes({entity:'song',term:h.title+' '+a,limit:50}),a)
+  const a=h.artists[0],l=free()?(await itunes({entity:'song',term:h.title+' '+a,limit:50})).flatMap(x=>book([x],a))
     :((await api('/search?'+new URLSearchParams({q:`track:"${h.title.replace(/"/g,'')}" artist:"${a}"`,type:'track',limit:10}))).tracks?.items||[]).filter(usable).map(toTrack).filter(t=>t.artists.some(x=>norm(x)===norm(a))&&!NOISE.test(t.title));
-  const ok=l.filter(t=>bare(t.title)===bare(h.title)),t=ok.find(t=>!t.comp)||ok[0];
+  // Liefst de originele opname: het jaartal klopt en het is geen remix, latere versie of verzamelalbum.
+  const off=t=>(Math.abs((t.spYear||9999)-h.year)>1?4:0)+(/\b(re)?mix(es)?\b|\bvs\b|\bpiano\b|\bacoustic\b|\bversion\b|\bversie\b/i.test(t.title)?3:0)+(/remix|stripped|acoustic|karaoke/i.test(t.album)?2:0)+(t.comp?1:0);
+  const t=l.filter(t=>bare(t.title)===bare(h.title)).sort((x,y)=>off(x)-off(y))[0];
   return t&&{...t,title:h.title,year:h.year,spYear:h.year};
 }
 async function singTrack(){
