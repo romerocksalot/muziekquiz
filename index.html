@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deuntje"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=3"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png?v=2"><link rel="icon" href="apple-touch-icon.png?v=2">
-<meta name="version" content="2026-12-28.34">
+<meta name="version" content="2026-12-28.35">
 <title>Deuntje</title>
 <style>
 :root{color-scheme:dark;--bg:var(--n0);--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--accd:#ff97a4;--acc:var(--accd);--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -216,7 +216,7 @@ em{font-style:normal}.over em{display:inline-grid;place-items:center;width:128px
 @media(max-width:500px){.steps.many .stage>span{min-height:2.5em;line-height:1.25}}
 .steps .stage>i.num{flex-basis:46px;width:46px;height:46px;font-size:1.45rem;font-weight:800;line-height:1;color:#fff;text-shadow:0 1.5px 2px rgba(0,0,0,.35)}
 .sings.hush{display:none}
-button.joker{line-height:1.25;padding-block:9px}button.joker svg{flex:none}button.joker span{text-wrap:balance}.jk .dim{text-wrap:balance}
+button.joker{line-height:1.25;padding-block:9px}button.joker svg{flex:none}button.joker span{text-wrap:balance;font-size:.92rem;font-weight:500}button.joker b{display:block;font-size:1.1rem;font-weight:700;margin-bottom:2px}.jk .dim{text-wrap:balance}
 .bare>.joker{margin:28px 0 0;visibility:hidden}.bare>.joker.up{visibility:visible;animation:up .5s var(--ease) both}
 
 /* Thema's: de vier kleuren uit het logo, elk met een donkere en een dagversie */
@@ -2068,7 +2068,7 @@ async function otherSongs(t){
     return (t.aid?x.aid===t.aid:norm(x.artists[0])===norm(a))&&!/\b(live|remix|karaoke|instrumental|demo|commentary|intro|interlude)\b/i.test(x.title)&&!seen.has(k)&&seen.add(k)});
 }
 const mayJoker=r=>S.mode!=='solo'&&!extra(r)&&r.step===0&&!r.open&&!r.played&&!r.dare&&!r.joker&&jokersLeft(r.turn)>0;
-const jokerButton=r=>mayJoker(r)?`<button class="wide joker ${jokerUp(r)?'up':''}" id="joker">${HAT}<span>${esc(S.names[r.turn])} weet heel veel van deze artiest: joker inzetten</span></button>`:'';
+const jokerButton=r=>mayJoker(r)?`<button class="wide joker ${jokerUp(r)?'up':''}" id="joker">${HAT}<span><b>Joker inzetten?</b> ${esc(S.names[r.turn])}, alleen doen als je heel veel weet van deze artiest</span></button>`:'';
 const setJoker=(r,auto)=>{r.joker={p:r.turn,x2:true,auto:!!auto,qs:[],ok:[],k:0,open:false,intro:true,done:false}};
 // Wie voor de slotronde nog jokers over heeft, zet ze vanzelf in: een per nummer, op de laatste nummers voor de slotronde.
 function autoJoker(r){
