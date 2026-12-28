@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-28.15">
+<meta name="version" content="2026-12-28.16">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -1126,7 +1126,7 @@ const roundPts=(r,p)=>r.won.reduce((s,w,i)=>s+(w===p?stepPts(r,i):0),(r.joker?.p
 // 'Wij weten het beter': een ander team neemt de vraag over artiest en titel over. Klopt het niet, dan gaan die punten eraf.
 const darePts=r=>STEPS[0].pts*mult(r),signed=n=>n<0?'−'+-n:'+'+n;
 // Jokers per team: een bij 10 of 15 ronden, twee bij meer. Hooguit een per nummer.
-const ROUNDS=[10,15,20,25],jokersFor=rounds=>rounds>15?2:1,jokersLeft=i=>Math.max(0,jokersFor(S.rounds)-S.log.filter(r=>r.joker?.p===i).length);
+const ROUNDS=[5,10,15,20,25],jokersFor=rounds=>rounds>15?2:1,jokersLeft=i=>Math.max(0,jokersFor(S.rounds)-S.log.filter(r=>r.joker?.p===i).length);
 // Per joker komen er twee vragen. Een ouder bewaard spel had er een van 5 punten (pts).
 const JOKER_PTS=3,JOKER_N=2,jokerPts=j=>j.ok.filter(Boolean).length*(j.pts||JOKER_PTS),pt=n=>`${n} ${n===1?'punt':'punten'}`;
 const total=p=>S.log.reduce((s,r)=>s+roundPts(r,p),0);
