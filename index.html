@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deuntje"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=3"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png?v=2"><link rel="icon" href="apple-touch-icon.png?v=2">
-<meta name="version" content="2026-12-28.28">
+<meta name="version" content="2026-12-28.29">
 <title>Deuntje</title>
 <style>
 :root{color-scheme:dark;--bg:var(--n0);--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -254,6 +254,8 @@ html[data-k=paars] button.joker{background:linear-gradient(rgba(255,255,255,.2),
 /* Is er hoogte over, dan staat de ronde groter en wat lager, los van het logo en de scores */
 @media(min-height:720px) and (orientation:portrait){#ttl{font-size:clamp(2.4rem,12vw,3.4rem)}html.game #app>.head+.status{margin-top:clamp(12px,calc((100dvh - 700px)*.22),52px)}}
 html.game .plate.sing h1{font-size:clamp(2.1rem,10vw,3rem);font-weight:800;letter-spacing:-.025em;margin-top:18px}@media(max-height:700px){html.game .plate.sing h1{font-size:1.9rem;margin-top:10px}}
+/* Een antwoord op een jokervraag staat er altijd helemaal; hoe langer, hoe kleiner de letters */
+html.game .shown.vol{display:block;overflow:visible;text-wrap:balance}html.game .shown.l{font-size:1.18rem;line-height:1.32}html.game .shown.xl{font-size:1.02rem;line-height:1.36;font-weight:600}html.game .gv{margin-top:12px}
 /* Uiterlijk kiezen */
 .kl{margin-left:auto;display:flex;gap:4px;padding-right:4px}.kl button{width:44px;height:44px;min-height:0;padding:7px;border-radius:50%;background:none!important;box-shadow:none!important}.kl i{display:block;width:100%;height:100%;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}.kl [aria-pressed=true] i{box-shadow:0 0 0 3px var(--pop),0 0 0 5.5px var(--ink)}
 .r input.sw{flex:none;margin:0 6px 0 auto;width:56px;height:34px;min-height:0;padding:0;border-radius:99px;background:rgba(120,110,120,.45);cursor:pointer;position:relative;transition:background .25s}.sw::before{content:"";position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .25s var(--ease)}.r input.sw:checked{background:#25b866}.sw:checked::before{transform:translateX(22px)}
@@ -2042,13 +2044,13 @@ SERVICE wikibase:label { bd:serviceParam wikibase:language "nl,en,mul". } }`;
     add(1,`Op welke school of opleiding zat ${name}?`,d.P69&&some(d.P69));
     add(1,`In welk jaar is ${name} overleden?`,year('P570'));
     add(0,`In welk jaar is ${name} geboren?`,year('P569'));
-    if(d.P463)add(0,`Noem een groep waar ${name} bij hoorde.`,some(d.P463));
+    if(d.P463)add(0,`Noem een groep waar ${name} bij hoorde.`,some(d.P463,12));
   }else{
     add(1,`In welke plaats is ${name} begonnen?`,d.P740&&some(d.P740));add(1,`In welk jaar is ${name} opgericht?`,year('P571'));add(1,`In welk jaar is ${name} gestopt?`,year('P576'));
-    if(d.P527?.length>2)add(1,`Noem drie leden of oud-leden van ${name}.`,some(d.P527,8));
+    if(d.P527?.length>2)add(1,`Noem drie leden of oud-leden van ${name}.`,some(d.P527,12));
     else if(d.P527)add(0,`Hoe heten de leden van ${name}?`,some(d.P527));
   }
-  add(1,`Noem een platenlabel waar ${name} bij ${was?'zat':'zit of zat'}.`,d.P264&&some(d.P264));
+  add(1,`Noem een platenlabel waar ${name} bij ${was?'zat':'zit of zat'}.`,d.P264&&some([...new Set(d.P264.map(l=>l.replace(/\s+(records|recordings)$/i,'')))],12));
   return out;
 }
 async function otherSongs(t){
@@ -2110,7 +2112,7 @@ function jokerQuestion(){
   $('#q').innerHTML=j.intro?`<div class="card ask jk">${BACK}<div class="bighat">${HAT}</div><h1>${team} had de joker ingezet</h1><p class="dim">Daarom nu nog ${n} extra vragen over ${esc(r.t.artists[0])}. Elke vraag is ${pt(pts)} waard.</p><button class="main wide" id="jstart">Naar vraag 1</button></div>`
   :!x?`<div class="card ask jk">${BACK}<div class="bighat">${HAT}</div><h1>De joker is uitgespeeld</h1><button class="main wide" id="jend">Naar de uitslag</button></div>`
   :`<div class="card ask" id="jq">${BACK}<p class="dim">Jokervraag ${n>1?`${j.k+1} van ${n}, `:''}voor ${pt(pts)}</p><h1>${esc(x.ask)}</h1>
-    ${j.open?`<p class="shown">${esc(x.a)}</p><p class="dim mid">Werd dit goed geraden door ${team}?</p><div class="row judge"><button class="no" id="no"><i class="num">0</i>Fout</button><button class="yes" id="yes"><i class="num">${pts}</i>Goed</button></div>`:checkBtn(j.p)}</div>`;
+    ${j.open?`<p class="shown vol ${x.a.length>130?'xl':x.a.length>50?'l':''}">${esc(x.a)}</p><p class="dim mid gv">Werd dit goed geraden door ${team}?</p><div class="row judge"><button class="no" id="no"><i class="num">0</i>Fout</button><button class="yes" id="yes"><i class="num">${pts}</i>Goed</button></div>`:checkBtn(j.p)}</div>`;
   if(j.intro)on('#jstart',async()=>{
     const full=l=>l?.length===JOKER_N?l:null;let l=j.qs;
     if(!l.length){
