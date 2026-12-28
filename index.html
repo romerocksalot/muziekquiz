@@ -3,10 +3,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deuntje"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=3"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png?v=2"><link rel="icon" href="apple-touch-icon.png?v=2">
-<meta name="version" content="2026-12-28.30">
+<meta name="version" content="2026-12-28.31">
 <title>Deuntje</title>
 <style>
-:root{color-scheme:dark;--bg:var(--n0);--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
+:root{color-scheme:dark;--bg:var(--n0);--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--accd:#ff97a4;--acc:var(--accd);--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{background:var(--bg)}
@@ -81,7 +81,7 @@ summary::after{content:"";width:8px;height:8px;border:solid var(--dim);border-wi
 .media.has::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px .5px rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.12);pointer-events:none}
 .media video,.media img.photo{width:100%;height:100%;object-fit:cover;display:block;margin:0;border-radius:0;box-shadow:none}.media img.photo{object-position:50% 25%;animation:ken 18s ease-in-out infinite alternate}
 @keyframes ken{from{transform:scale(1.02) translate(-1%,0)}to{transform:scale(1.24) translate(2%,2.5%)}}
-.media button{position:absolute;right:12px;top:12px;z-index:1;min-height:40px;padding:7px 15px;font-size:.9rem;-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.media button{position:absolute;right:8px;top:8px;z-index:1;width:40px;height:40px;min-height:0;padding:9px;-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .status{display:flex;justify-content:center;align-items:center;gap:14px;color:var(--dim)}.clock{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 7px;border-radius:99px;background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:inset 0 1px .5px rgba(255,255,255,.4),0 5px 14px rgba(15,0,7,.25);color:var(--ink)}
 /* Spelschermen passen altijd precies in beeld, zonder scrollen */
 html.game,html.game body{overflow:hidden;height:100%;overscroll-behavior:none}html.game body{position:fixed;inset:0;min-height:0}
@@ -100,15 +100,14 @@ html.game #app>.plate,html.game #app>.plate[hidden]+.ctl,html.game #app>.plate[h
 .ringy{position:absolute;inset:-7px;width:90px;height:90px;transform:rotate(-90deg);fill:none;stroke-width:3.5;stroke-linecap:round}.ringy circle:first-child{stroke:rgba(255,255,255,.16)}#ring{stroke:#fff;stroke-dasharray:1 2;stroke-dashoffset:1}
 .wait .ringy{animation:spin1 1s linear infinite}.wait .ringy circle:first-child{stroke:#fff;stroke-dasharray:60 200}@keyframes spin1{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
 #play.op{color:rgba(255,255,255,.5);background:linear-gradient(#8a8086,#665d63);box-shadow:inset 0 1px .5px rgba(255,255,255,.3)}#play.op .ringy{opacity:.35}
-html.game .ask{position:relative}.judge{align-items:start}.back:not([hidden])+p{min-height:34px;margin-top:-2px}.clock.fin:not(:has(em)){padding-left:14px}
+html.game .ask{position:relative}.judge{align-items:start}.clock.fin:not(:has(em)){padding-left:14px}
 #q{display:flex;flex-direction:column;gap:12px}
-.back{position:absolute!important;left:12px;top:12px;width:36px;height:36px;min-height:0;padding:8px;color:var(--ink);z-index:2}.back svg{display:block;width:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-html.game #app>.media{flex:1 1 0;min-height:84px;max-height:min(46dvh,340px);animation:none}
-.media{position:relative;display:grid;place-items:center;min-width:0}.media.has{border-radius:28px;overflow:hidden;background:#000;box-shadow:0 20px 46px rgba(10,0,5,.5)}
+html.game .res{padding:14px;display:grid;gap:12px}.res .media{height:clamp(96px,18dvh,190px);animation:none}.res .media.has{width:auto;aspect-ratio:16/9;max-width:100%;justify-self:center}
+.media{position:relative;display:grid;place-items:center;min-width:0}.media.has{border-radius:18px;overflow:hidden;background:#000;box-shadow:0 10px 26px rgba(10,0,5,.4)}
 .media .big{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.45);animation:cover .8s var(--ease) both}
 @keyframes cover{from{opacity:0;transform:perspective(900px) rotateY(-75deg) scale(.8)}}
 .media.has video,.media.has .photo{position:absolute;inset:0}
-.info{display:flex;align-items:center;gap:16px}.info>img{width:104px;height:104px;border-radius:16px;box-shadow:0 12px 28px rgba(0,0,0,.45);flex:none}.info>div{min-width:0;flex:1}.info.mid>img{display:none}
+.info{display:flex;align-items:center;gap:16px}.info>img{width:104px;height:104px;border-radius:16px;box-shadow:0 12px 28px rgba(0,0,0,.45);flex:none}.info>div{min-width:0;flex:1}.info.mid>img{display:none}.res .info{gap:14px}.res .info>img{width:84px;height:84px;border-radius:12px}.res .info.mid{text-align:center}
 .info h1{font-size:1.45rem;margin:0}.info h1,.info p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.info p{font-size:.95rem;line-height:1.3;-webkit-line-clamp:1}
 .year{font-size:2.3rem;font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--zin);font-variant-numeric:tabular-nums}.credit{font-size:.76rem!important}
 .text{display:inline;min-height:0;padding:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--zin);font:inherit;text-decoration:underline;text-underline-offset:3px;border-radius:4px}.text::before,.text::after{display:none}
@@ -126,18 +125,18 @@ html.game #app>.media{flex:1 1 0;min-height:84px;max-height:min(46dvh,340px);ani
 .players>div{transition:background .5s,box-shadow .5s}.players>div.tel{--g:75,224,122;position:relative;z-index:2;animation:gloei .9s ease-in-out infinite alternate}.players>div.tel.min{--g:255,82,72}.players>div.min .gain{color:#fff;background:linear-gradient(#ff7a70,#e2302b)}@keyframes gloei{from{background:rgba(var(--g),.3);box-shadow:inset 0 0 0 2px rgba(var(--g),.8),0 0 16px rgba(var(--g),.45)}to{background:rgba(var(--g),.55);box-shadow:inset 0 0 0 2px rgb(var(--g)),0 0 40px 6px rgba(var(--g),.85);transform:scale(1.03)}}.tik1{animation:tik1 .35s ease-out}@keyframes tik1{from{transform:scale(1.7)}}
 html.game .both small{color:inherit}.both small{font-size:.95rem;font-weight:500;letter-spacing:0;opacity:.72;margin-top:3px}@media(max-height:700px){.both img{width:80px}.both b{font-size:1.2rem}.both span{font-size:1rem}}
 html.game .opts{display:grid;gap:8px;margin:10px 0 12px}.opts>*{display:flex;align-items:center;gap:12px;min-height:50px;padding:7px 14px;border-radius:16px;text-align:left;background:rgba(255,255,255,.11);box-shadow:inset 0 1px .5px rgba(255,255,255,.28);font-weight:400}.opts i{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.92rem;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}.opts i svg,.bighat.ok svg,.bighat.bad svg{width:86%;height:86%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.opts span{flex:1;min-width:0}.opts b{display:block;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.opts small{display:block}.opts em{font-style:normal;font-weight:700;color:var(--zin)}
-.opts [aria-pressed=true]{background:rgba(255,198,88,.24);box-shadow:inset 0 0 0 1.5px var(--acc)}.opts [aria-pressed=true] i{background:var(--acc);color:#2f1c00;box-shadow:none}.opts.done>*{min-height:44px}html.game .opts.six{grid-template-columns:repeat(2,minmax(0,1fr))}.six>*{padding:7px 10px;gap:9px}.six b{font-size:.95rem;hyphens:auto}.opts .lost{color:var(--zin);font-weight:600}.opts .hit i{background:linear-gradient(#4be07a,#1fae4f);box-shadow:none}.opts .miss i{background:linear-gradient(#ff6a60,#e2302b);box-shadow:none}.bighat.ok{background:linear-gradient(#4be07a,#1fae4f)}.bighat.bad{background:linear-gradient(#ff6a60,#e2302b)}.bighat.ok,.bighat.bad{width:52px;height:52px;margin-bottom:8px;box-shadow:inset 0 1px .5px rgba(255,255,255,.6),0 8px 20px rgba(15,0,7,.3)}#note{margin:0;font-weight:600}
+.opts [aria-pressed=true]{background:var(--mg);box-shadow:inset 0 0 0 1.5px var(--acc)}.opts [aria-pressed=true] i{background:var(--acc);color:#2f1c00;box-shadow:none}.opts.done>*{min-height:44px}html.game .opts.six{grid-template-columns:repeat(2,minmax(0,1fr))}.six>*{padding:7px 10px;gap:9px}.six b{font-size:.95rem;hyphens:auto}.opts .lost{color:var(--zin);font-weight:600}.opts .hit i{background:linear-gradient(#4be07a,#1fae4f);box-shadow:none}.opts .miss i{background:linear-gradient(#ff6a60,#e2302b);box-shadow:none}.bighat.ok{background:linear-gradient(#4be07a,#1fae4f)}.bighat.bad{background:linear-gradient(#ff6a60,#e2302b)}.bighat.ok,.bighat.bad{width:52px;height:52px;margin-bottom:8px;box-shadow:inset 0 1px .5px rgba(255,255,255,.6),0 8px 20px rgba(15,0,7,.3)}#note{margin:0;font-weight:600}
 html.game .ask h1{font-size:1.55rem;margin-bottom:12px}html.game .judge{margin:12px 0 0}html.game .judge i{width:72px;height:72px}html.game .judge button{gap:5px}
 .hat{width:1.35em;height:1.35em;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vertical-align:-.3em;flex:none}.hat circle{stroke:none}
 button.dare{margin-top:10px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button.joker{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:10px;font-weight:600;color:#fff;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0) 52%),linear-gradient(#a05cf0,#6a2bc4);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1.5px 1px rgba(40,0,90,.4),0 10px 26px rgba(120,50,220,.35)}
 .players em{order:2;font-size:.76rem;line-height:1;color:var(--vio)}.players em{display:inline-flex;gap:3px}.players em i{display:block;font-style:normal}.players em .used{color:#fff;opacity:.28}
 .bighat b{font-size:2.5rem;font-weight:800;line-height:1;color:#fff;text-shadow:0 1.5px 2px rgba(0,0,0,.35)}.jk{text-align:center}.jk h1{margin:8px 0!important}.jk .main{margin-top:14px}.jk .link{margin-top:4px}.bighat{width:68px;height:68px;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:1.75rem;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0) 52%),linear-gradient(#a05cf0,#6a2bc4);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),0 12px 26px rgba(100,40,200,.45);animation:pop .5s var(--ease)}
 .jt{display:inline-flex;align-items:center;gap:8px;color:var(--vio);font-weight:600}
-@media(max-height:700px){html.game #app,#q{gap:9px}html.game .judge i{width:62px;height:62px}html.game .card{padding:12px 14px}.info>img{width:88px;height:88px}.info h1{font-size:1.25rem}.year{font-size:1.9rem}html.game .shown{padding:11px;font-size:1.25rem}html.game .rank{height:max(calc(var(--n)*34px),100px)}}
+@media(max-height:700px){html.game #app,#q{gap:9px}html.game .judge i{width:62px;height:62px}html.game .card{padding:12px 14px}.res .info>img{width:72px;height:72px}.info h1{font-size:1.25rem}.year{font-size:1.9rem}html.game .shown{padding:11px;font-size:1.25rem}html.game .rank{height:max(calc(var(--n)*34px),100px)}}
 /* Telefoon op zijn kant: twee kolommen */
 @media(orientation:landscape) and (max-height:560px){html.game main{max-width:940px}
 html.game #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:auto;column-gap:20px;align-content:center}html.game #app>*{grid-column:1}html.game #app>#q,html.game #app>.right{grid-column:2}html.game #app>#q{grid-row:1/span 6;align-self:center}
-html.game #app>:is(.plate,.ctl,#q){margin-block:0!important}html.game #app>.top{grid-row:1}#ttl{font-size:1.6rem}html.game #app>.media{height:36dvh;grid-row:2/span 2}html.game #app>.info{grid-row:4/span 2}html.game #app>.steps{grid-row:1/span 2;align-self:start}html.game #app>button.right{align-self:center}}
+html.game #app>:is(.plate,.ctl,#q){margin-block:0!important}html.game #app>.top{grid-row:1}#ttl{font-size:1.6rem}html.game #app>.res{grid-row:2/span 4}html.game .res .media{height:34dvh}html.game #app>.steps{grid-row:1/span 2;align-self:start}html.game #app>button.right{align-self:center}}
 /* Beurten en stappen */
 
 .ask{text-align:center}.ask p{margin-bottom:4px}.ask h1{font-size:1.75rem;margin-bottom:16px}.ask input{text-align:center;font-size:1.15rem}
@@ -161,14 +160,14 @@ html.game #app>:is(.plate,.ctl,#q){margin-block:0!important}html.game #app>.top{
 table{width:100%;border-collapse:collapse}td{padding:11px 0;border-top:.5px solid var(--line)}tr:first-child td{border-top:0}td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .over{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(20,0,12,.62);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);animation:fade .3s both}@keyframes fade{from{opacity:0}}
 .over div{text-align:center;animation:slam .7s var(--ease) both}@keyframes slam{from{opacity:0;transform:scale(2.2)}}.over b{display:block;font-size:2.5rem;font-weight:700;letter-spacing:-.03em;margin-top:10px}
-.over svg{width:128px;height:128px;fill:none;stroke:#ffc658;stroke-width:1.500;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 10px 26px rgba(255,170,40,.5));animation:ring .13s linear .5s 10 alternate}@keyframes ring{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
-em{font-style:normal}.over em{display:inline-grid;place-items:center;width:128px;height:128px;border-radius:50%;font-size:3.300rem;font-weight:800;letter-spacing:-.04em;color:#6b3a00;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,0) 50%),linear-gradient(#ffdf83,#e39a1b);box-shadow:inset 0 2px 1px rgba(255,255,255,.9),0 18px 60px rgba(255,170,40,.5)}.over p{color:var(--dim);margin:8px 24px 0;font-size:1.100rem;text-wrap:balance}.over em svg{width:68px;height:68px;stroke:#6b3a00;stroke-width:2.4;filter:none;animation:none}.over b{margin-left:20px;margin-right:20px;overflow-wrap:anywhere}.over em+p{margin-top:20px}.over .tn{color:var(--ink);font-size:1.5rem;font-weight:600;margin:0 24px 14px}.over p+.tn{margin-top:18px}.over b{padding:0 20px;overflow-wrap:anywhere;line-height:1.1}.over p+b{font-size:clamp(3rem,14vw,4.2rem)}@media(min-width:700px) and (min-height:700px){.over div{zoom:1.4}}
-.fin{padding:5px 14px 5px 6px;font-weight:600}.fin em{display:grid;place-items:center;min-width:34px;height:28px;border-radius:99px;font-size:.95rem;font-weight:800;color:#6b3a00;background:linear-gradient(#ffdf83,#e39a1b);box-shadow:inset 0 1px .5px rgba(255,255,255,.8)}
+.over svg{width:128px;height:128px;fill:none;stroke:var(--accd);stroke-width:1.500;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 10px 26px var(--mg));animation:ring .13s linear .5s 10 alternate}@keyframes ring{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+em{font-style:normal}.over em{display:inline-grid;place-items:center;width:128px;height:128px;border-radius:50%;font-size:3.300rem;font-weight:800;letter-spacing:-.04em;color:var(--mi);background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 50%),linear-gradient(var(--m1),var(--m3));box-shadow:inset 0 2px 1px rgba(255,255,255,.7),0 18px 60px var(--mg)}.over p{color:var(--dim);margin:8px 24px 0;font-size:1.100rem;text-wrap:balance}.over em svg{width:68px;height:68px;stroke:var(--mi);stroke-width:2.4;filter:none;animation:none}.over b{margin-left:20px;margin-right:20px;overflow-wrap:anywhere}.over em+p{margin-top:20px}.over .tn{color:var(--ink);font-size:1.5rem;font-weight:600;margin:0 24px 14px}.over p+.tn{margin-top:18px}.over b{padding:0 20px;overflow-wrap:anywhere;line-height:1.1}.over p+b{font-size:clamp(3rem,14vw,4.2rem)}@media(min-width:700px) and (min-height:700px){.over div{zoom:1.4}}
+.fin{padding:5px 14px 5px 6px;font-weight:600}.fin em{display:grid;place-items:center;min-width:34px;height:28px;border-radius:99px;font-size:.95rem;font-weight:800;color:var(--mi);background:linear-gradient(var(--m1),var(--m3));box-shadow:inset 0 1px .5px rgba(255,255,255,.6)}
 .steps>p.x2{padding:0 0 6px}.two2{display:flex;justify-content:center;flex-wrap:wrap;gap:0 10px}.two2 button{min-height:40px;padding:6px 8px}.wide2{display:block;margin:4px auto -8px}
 .judge i.num{font-style:normal;font-size:2.3rem;font-weight:800;line-height:1;color:#fff;text-shadow:0 1.5px 2px rgba(0,0,0,.35)}.judge.three{gap:clamp(8px,2.5vw,24px)}.judge.three button{flex:1 1 0;max-width:150px;min-width:0;line-height:1.2}.judge .near i{background:linear-gradient(#ffd36b,#f09a1c);box-shadow:inset 0 1.500px 1px rgba(255,255,255,.7),inset 0 -2px 3px rgba(130,60,0,.3),0 10px 24px rgba(255,160,40,.35)}
 .stage.about>i{background:linear-gradient(#ffd36b,#f09a1c);box-shadow:inset 0 1px .5px rgba(255,255,255,.65),0 3px 8px rgba(15,0,7,.3)}
 .plate{display:grid;grid-template-columns:auto minmax(0,auto);justify-content:center;align-items:center;column-gap:18px;padding:4px 6px;color:var(--ink)}.plate[hidden]{display:none}
-.plate>.ava{grid-row:1/span 2;width:84px;height:84px;box-shadow:0 0 0 6px rgba(255,198,88,.14),0 0 44px rgba(255,180,70,.42),0 14px 26px rgba(10,0,6,.5)}
+.plate>.ava{grid-row:1/span 2;width:84px;height:84px;box-shadow:0 0 0 6px var(--mg),0 0 44px var(--mg),0 14px 26px rgba(10,0,6,.5)}
 .plate b{align-self:end;font-size:clamp(2.2rem,10vw,3.4rem);line-height:1.12;font-weight:800;letter-spacing:-.035em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 .06em .04em 0;background:linear-gradient(var(--ink) 25%,var(--pt));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px rgba(10,0,6,.45))}.plate span{align-self:start;font-size:1.15rem;font-weight:600;line-height:1.25;color:var(--zin)}
 .chk{margin:0 0 10px!important;text-align:center;font-size:1.1rem;font-weight:600;line-height:1.3;color:var(--ink);text-wrap:balance}.card .chk{margin-top:14px!important}
 .nk{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%;align-self:end}.nk b{min-width:0}.kr{flex:none;display:grid;width:44px;height:44px;color:#b98aff;filter:drop-shadow(0 0 12px rgba(167,103,242,.95));animation:klop 1.1s ease-in-out infinite}.kr.top{width:64px;height:64px;margin:-46px auto 4px;position:relative;z-index:2}@media(max-height:480px){.kr.top{position:absolute;right:-8px;top:-9px;margin:0;width:36px;height:36px}}.kr svg{width:100%;height:100%;fill:currentColor;stroke:none}@keyframes klop{0%,55%,100%{transform:scale(1)}15%{transform:scale(1.28)}30%{transform:scale(1.04)}42%{transform:scale(1.18)}}@media(min-width:700px) and (min-height:900px){.kr{width:60px;height:60px}.kr.top{width:84px;height:84px;margin-top:-60px}}
@@ -209,25 +208,25 @@ em{font-style:normal}.over em{display:inline-grid;place-items:center;width:128px
 @media(max-height:700px){.head .players{gap:4px}.head .players div{min-height:32px!important;padding-block:2px!important}.head .players:has(>:nth-child(3)) div{min-height:27px!important}.head .players .ava{width:26px!important;height:26px!important}.head .players:has(>:nth-child(3)) .ava{width:22px!important;height:22px!important}.head .players span{font-size:.92rem}.head .players b{font-size:1.1rem}}
 .head{grid-template-columns:clamp(104px,33vw,190px) minmax(0,230px);justify-content:space-between}@media(max-height:700px){.head{grid-template-columns:clamp(96px,16vw,130px) minmax(0,210px)}}.head .players span{color:var(--ink)}
 .bonus{text-align:center;margin:0 0 10px!important}.bonus span{display:inline-block;padding:5px 15px;border-radius:99px;font-weight:700;font-size:.95rem;color:var(--mi);background:linear-gradient(var(--m1),var(--m3));box-shadow:inset 0 1px .5px rgba(255,255,255,.6),0 6px 16px var(--mg)}.plate.ext{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.plate.ext>.ava{grid-row:auto;margin-bottom:8px}.plate.ext b{max-width:100%}.plate.ext span{max-width:25em;color:var(--ink);opacity:.86;font-weight:500;line-height:1.35;text-wrap:balance}.plate.ext h1{margin:14px 0 0;font-size:clamp(1.5rem,6.4vw,2.1rem);line-height:1.15;color:var(--zin);text-wrap:balance}
-.bare .back:not([hidden]){position:static!important;margin:14px auto 0}.bare{display:flex;flex-direction:column}.bare .back{order:9}
+.bare{display:flex;flex-direction:column}
 .bare{padding:10px 14px 0}.bare .main{margin-top:0}.bare.hush>*{visibility:hidden}.bare.show>:not(.joker){animation:up .6s var(--ease) both}.bare.show>.dare{animation-delay:.1s}@keyframes up{from{opacity:0;transform:translateY(18px)}}
 .judge small{display:block;margin-top:-4px;font-size:.92rem;font-weight:600;line-height:1.3;color:var(--ink);text-wrap:balance}
-html.game .steps.many{padding-inline:56px}@media(max-width:500px){html.game .steps.many{padding-inline:50px 6px}.steps.many .stage>span{min-height:2.5em;line-height:1.25}}
+@media(max-width:500px){.steps.many .stage>span{min-height:2.5em;line-height:1.25}}
 .steps .stage>i.num{flex-basis:46px;width:46px;height:46px;font-size:1.45rem;font-weight:800;line-height:1;color:#fff;text-shadow:0 1.5px 2px rgba(0,0,0,.35)}
 .sings.hush{display:none}
 button.joker{line-height:1.25;padding-block:9px}button.joker svg{flex:none}button.joker span{text-wrap:balance}.jk .dim{text-wrap:balance}
 .bare>.joker{margin:0 0 10px;visibility:hidden}.bare>.joker.up{visibility:visible;animation:up .5s var(--ease) both}
 
 /* Thema's: de vier kleuren uit het logo, elk met een donkere en een dagversie */
-html[data-k=geel]{--m1:#ffe09a;--m2:#ffc04a;--m3:#f9ab2b;--mi:#2f1c00;--ms:0 1px 0 rgba(255,255,255,.35);--mw:rgba(255,244,200,.85);--mg:rgba(255,170,40,.32);--n1:#ad6200;--n2:#5e3203;--n0:#1a0d02;--pop:#4d2a05;--deep:#4a2600;--soft:#ffecc9;--dot:#8f7455;--b1:rgba(255,190,60,.34);--b2:rgba(255,100,70,.26);--b3:rgba(255,215,90,.22)}
-html[data-k=paars]{--m1:#a183ff;--m2:#7a4cf0;--m3:#6a3be0;--mw:rgba(210,190,255,.35);--mg:rgba(130,85,255,.4);--n1:#5a33c6;--n2:#321a78;--n0:#0e0720;--pop:#2f1a6b;--deep:#2c1470;--soft:#e9e0ff;--dot:#7565a0;--b1:rgba(150,110,255,.36);--b2:rgba(255,80,150,.26);--b3:rgba(90,150,255,.24)}
-html[data-k=groen]{--m1:#22b98a;--m2:#078058;--m3:#04704c;--mw:rgba(150,255,210,.3);--mg:rgba(20,190,135,.32);--n1:#08795a;--n2:#05463a;--n0:#02140f;--pop:#08443a;--deep:#04382b;--soft:#d6f6e8;--dot:#5b8a7a;--b1:rgba(50,225,160,.3);--b2:rgba(50,150,230,.26);--b3:rgba(220,230,80,.18)}
+html[data-k=geel]{--accd:#ffc658;--m1:#ffe09a;--m2:#ffc04a;--m3:#f9ab2b;--mi:#2f1c00;--ms:0 1px 0 rgba(255,255,255,.35);--mw:rgba(255,244,200,.85);--mg:rgba(255,170,40,.32);--n1:#ad6200;--n2:#5e3203;--n0:#1a0d02;--pop:#4d2a05;--deep:#4a2600;--soft:#ffecc9;--dot:#8f7455;--b1:rgba(255,190,60,.34);--b2:rgba(255,100,70,.26);--b3:rgba(255,215,90,.22)}
+html[data-k=paars]{--accd:#b9a0ff;--m1:#a183ff;--m2:#7a4cf0;--m3:#6a3be0;--mw:rgba(210,190,255,.35);--mg:rgba(130,85,255,.4);--n1:#5a33c6;--n2:#321a78;--n0:#0e0720;--pop:#2f1a6b;--deep:#2c1470;--soft:#e9e0ff;--dot:#7565a0;--b1:rgba(150,110,255,.36);--b2:rgba(255,80,150,.26);--b3:rgba(90,150,255,.24)}
+html[data-k=groen]{--accd:#62dfb1;--m1:#22b98a;--m2:#078058;--m3:#04704c;--mw:rgba(150,255,210,.3);--mg:rgba(20,190,135,.32);--n1:#08795a;--n2:#05463a;--n0:#02140f;--pop:#08443a;--deep:#04382b;--soft:#d6f6e8;--dot:#5b8a7a;--b1:rgba(50,225,160,.3);--b2:rgba(50,150,230,.26);--b3:rgba(220,230,80,.18)}
 html.dag{color-scheme:light;--ink:#2b0a18;--dim:rgba(50,14,32,.7);--fill:rgba(60,10,30,.07);--line:rgba(60,10,30,.14);--card:#fff;--ok:#0b7a43;--bad:#c22b1c;--vio:#7436d6;--acc:#c0143a;--pt:var(--acc);--zin:var(--acc);--pop:#fff;--dot:rgba(60,10,30,.3);--t1:#ffa9b6;--t2:#ffe0e4;--bg:#fff5f5;--b1:rgba(255,130,120,.3);--b2:rgba(255,120,190,.2);--b3:rgba(255,190,90,.25)}
 html.dag[data-k=geel]{--ink:#2b1703;--dim:rgba(50,30,8,.72);--acc:#945400;--t1:#ffcb63;--t2:#ffefc9;--bg:#fffaf0;--b1:rgba(255,180,50,.32);--b2:rgba(255,140,90,.2);--b3:rgba(255,220,80,.3)}
 html.dag[data-k=paars]{--ink:#1a0d38;--dim:rgba(32,18,66,.7);--acc:#6431d8;--t1:#bfa6ff;--t2:#e9e0ff;--bg:#f9f6ff;--b1:rgba(150,110,255,.26);--b2:rgba(255,120,200,.18);--b3:rgba(110,170,255,.22)}
 html.dag[data-k=groen]{--ink:#06261d;--dim:rgba(8,42,32,.72);--acc:#04704f;--t1:#86e3c2;--t2:#d5f6ea;--bg:#f3fdf9;--b1:rgba(40,200,150,.24);--b2:rgba(70,170,240,.18);--b3:rgba(230,225,90,.24)}
 /* Overdag blijven de grote aankondigingen en de race donker */
-:where(html.dag) :is(.over,.race,#tip){--ink:#fff8f5;--dim:rgba(255,232,240,.72);--acc:#ffc658;--zin:#fff;--ok:#5fdc9f;color:var(--ink)}
+:where(html.dag) :is(.over,.race,#tip){--ink:#fff8f5;--dim:rgba(255,232,240,.72);--acc:var(--accd);--zin:#fff;--ok:#5fdc9f;color:var(--ink)}
 :where(html.dag) .race{background:radial-gradient(90% 60% at 50% 0,var(--n1),var(--n2) 42%,transparent),var(--n0)}
 html.dag body::after{opacity:.8}
 :where(html.dag) .over{background:color-mix(in srgb,var(--n2) 88%,transparent)}
@@ -393,7 +392,7 @@ async function halt(){const r=playable();r.at=Math.max(0,performance.now()-r.fro
 function controls(){
   const p=$('#play');if(!p||!S.round)return;
   const r=playable(),on=document.body.classList.contains('playing'),at=on?performance.now()-r.from:r.at||0;
-  p.setAttribute('aria-label',on?'Stop':r.played?'Fragment is al gespeeld':'Speel af');p.disabled=!!r.played||!!S.round.back;p.classList.toggle('op',!!r.played);
+  p.setAttribute('aria-label',on?'Stop':r.played?'Fragment is al gespeeld':'Speel af');p.disabled=!!r.played;p.classList.toggle('op',!!r.played);
   if(jokerUp(S.round))$('#joker')?.classList.add('up');
   if($('.bare.hush')&&!early(S.round)){const b=$('.bare');b.classList.remove('hush');b.classList.add('show')}
   const secs=secsOf(r);
@@ -1043,6 +1042,7 @@ async function findMedia(t){
   const photo=async()=>{if(t.aid&&!free())m.photo=(await api('/artists/'+t.aid)).images?.[0]?.url};
   await Promise.allSettled([video(),photo()]);return m;
 }
+const SPK=off=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;width:100%"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor"/>${off?'<path d="m16 9.500 5 5m0-5-5 5"/>':'<path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>'}</svg>`;
 function showMedia(m){
   const d=$('#media'),info=$('#info');if(!d||(!m.video&&!m.photo))return;
   const cover=d.innerHTML,has=v=>{d.classList.toggle('has',v);info.classList.toggle('mid',!v);fit()};
@@ -1051,11 +1051,11 @@ function showMedia(m){
   if(!m.video)return photo();
   // De muziek stopt, zodat die niet door de video heen speelt.
   stop().catch(()=>{});
-  d.innerHTML=`<video src="${esc(m.video.src)}" autoplay muted loop playsinline></video><button type="button" id="snd">Geluid aan</button>`;
+  d.innerHTML=`<video src="${esc(m.video.src)}" autoplay muted loop playsinline></video><button type="button" id="snd" aria-label="Geluid aan">${SPK(true)}</button>`;
   const v=clipVideo=d.querySelector('video'),c=document.createElement('p');v.muted=true;c.className='dim credit';$('#from')?.remove();
-  c.innerHTML=`Video: ${esc(m.video.title)}${m.video.url?`, <a href="${esc(m.video.url)}" target="_blank" rel="noopener">bekijk bij Apple</a>`:''}`;info.lastElementChild.append(c);fit();
+  const same=similar(m.video.title,S.round.t.title);c.innerHTML=`${same?'':`Video: ${esc(m.video.title)}`}${m.video.url?`${same?'':', '}<a href="${esc(m.video.url)}" target="_blank" rel="noopener">${same?'Bekijk':'bekijk'} bij Apple</a>`:''}`;info.lastElementChild.append(c);fit();
   v.onerror=()=>{c.remove();photo()};v.play()?.catch(()=>{});
-  d.querySelector('button').onclick=e=>{v.muted=!v.muted;e.target.textContent=v.muted?'Geluid aan':'Geluid uit';v.play()?.catch(()=>{})};
+  d.querySelector('button').onclick=e=>{v.muted=!v.muted;const b=e.currentTarget;b.innerHTML=SPK(v.muted);b.setAttribute('aria-label',v.muted?'Geluid aan':'Geluid uit');v.play()?.catch(()=>{})};
 }
 
 /* ---------- Logo ---------- */
@@ -1314,7 +1314,6 @@ function pickAvatar(now,taken,who,genres,done){
 }
 const SWAP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
 const HAT='<svg class="hat" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 17.5 3.4 9.3c2.300-.4 4 .5 5 2.300C8.600 8.200 9.700 5.700 12 4c2.300 1.700 3.400 4.200 3.600 7.600 1-1.800 2.700-2.700 5-2.300l-1.800 8.200z"/><path d="M5.200 20.300h13.600"/><circle cx="3.300" cy="8.300" r="1.700"/><circle cx="12" cy="3.200" r="1.700"/><circle cx="20.700" cy="8.300" r="1.700"/></svg>';
-const BACK='<button class="back" id="undo" aria-label="Vorige antwoord terugdraaien" hidden><svg viewBox="0 0 24 24"><path d="M8.500 5 4 9.500 8.500 14M4.500 9.500H14a5.500 5.500 0 0 1 0 11h-3"/></svg></button>';
 const STEPS=[
   {name:'Artiest en titel',ask:'Wie is de artiest en hoe heet het nummer?',pts:5,part:2,get:t=>t.artists.join(', ')+'\n'+t.title},
   {name:'Jaartal',turn:'Uit welk jaar komt het nummer?',ask:'Uit welk jaar komt het?',pts:2,part:1,get:t=>String(t.year||'Onbekend')},
@@ -1369,6 +1368,7 @@ async function openHome(src){
   try{await home()}catch(e){if(src!=='spotify')throw e;setup();throw e}
 }
 async function home(){
+  sound.loud(false);
   gameScreen(false);fit();
   const src=source(),sp=src==='spotify';seekDevices=null;
   if(sp){loadSdk();app.innerHTML=hero()+'<p class="mid dim">Afspeellijsten laden…</p>'}
@@ -1486,6 +1486,7 @@ function save(){
 const forget=()=>store.set('game',null);
 const saved=()=>{const g=store.get('game',null);return g?.v===3&&g.log?.length&&Date.now()-g.at<48*36e5&&(g.src==='free'||store.get('token'))?g:null};
 function resume(g){
+  sound.loud(false);
   const{v,at,...x}=g;
   S={src:'spotify',...x,usedArtists:new Set(g.usedArtists),usedKeys:new Set(g.usedKeys)};
   // Een ouder bewaard spel telde de ronden anders; er blijft altijd nog een slotronde over.
@@ -1531,7 +1532,7 @@ function askRound(){
   const n=S.names.length,c=S.log.filter(r=>r.quiz).length,first=c%n===0;
   // Alle teams krijgen dezelfde soort vraag, dat is het eerlijkst.
   if(first){S.kinds=S.kinds?.length?S.kinds:kindOrder();S.kind=S.kinds.shift()}
-  S.round={t:null,quiz:makeQuiz(S.kind),step:0,turn:c%n,won:[],undo:[],finale:0,sing:null};newRound();
+  S.round={t:null,quiz:makeQuiz(S.kind),step:0,turn:c%n,won:[],finale:0,sing:null};newRound();
   if(first){sound.sting();banner(`<em>?</em><b>Nu zonder muziek!</b><p>${n>1?'Elk team krijgt een vraag':'Je krijgt een vraag'}.</p>${starts()}`,3200)}
 }
 async function nextRound(){
@@ -1542,7 +1543,7 @@ async function nextRound(){
   if(toSing(have)){
     const first=!S.log.some(r=>r.sing!=null),sing=S.names.findIndex((_,i)=>!S.log.some(r=>r.sing===i));
     S.last=S.queue?.length===0;S.pending=null;
-    S.round={t,step:0,turn:sing,won:[],undo:[],finale:0,sing};
+    S.round={t,step:0,turn:sing,won:[],finale:0,sing};
     if(!timeUp()){S.next=pick();S.next.catch(()=>{})}
     remember(t);S.round.media=findMedia(t);newRound();
     if(first){sound.sting();banner(`<em>♪</em><b>Doorzingen!</b><p>${n>1?'Elk team krijgt een nummer':'Je krijgt een nummer'}. De muziek stopt ineens, en dan zing je zelf verder.</p>${starts()}`,3200)}
@@ -1556,7 +1557,7 @@ async function nextRound(){
   const tight=have<(first?3:2)*n||S.log.length>=(S.rounds-1)*n;
   // finale telt mee: het hoeveelste nummer van de slotronde is dit? 0 is een gewoon nummer. Is er maar een ronde, dan telt die gewoon.
   const finale=S.mode==='solo'?0:before?before+1:(S.i-1)%n===0&&have>=n&&tight?1:0,dbl=finale>1?wasDbl:finale&&!first?3:false;
-  S.round={t,step:0,turn:(S.i-1)%n,open:false,won:[],undo:[],finale,dbl,sing:null};
+  S.round={t,step:0,turn:(S.i-1)%n,open:false,won:[],finale,dbl,sing:null};
   if(!timeUp()){S.next=pick();S.next.catch(()=>{})}
   remember(t);S.round.media=findMedia(t);newRound();
   if(finale===1&&dbl){sound.sting();sound.ready();banner(`<em>×3</em><b>Slotronde!</b><p>Elk team krijgt nog één nummer. Alle punten tellen keer 3.</p>${starts()}`,3200)}
@@ -1577,7 +1578,7 @@ function stage(title,joker){
   <div class="ctl" id="ctl"><button id="play" aria-label="Speel af"><svg class="ringy" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="39"/><circle id="ring" cx="42" cy="42" r="39" pathLength="1"/></svg><svg class="ic pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.200 5.300v13.400L19 12z"/></svg><svg class="ic st" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.500" y="6.500" width="11" height="11" rx="1.500"/></svg></button></div>
   <label id="swl" hidden><span>Geluid via</span><select id="swd"></select></label><div id="q"></div>`;
   // Alleen als afspelen mislukt, kun je hier een ander apparaat kiezen.
-  const start=async()=>{const r=playable();if(r.played)return;try{await play()}catch(e){wantPlay=false;r.since=null;unlock(r);if(r.check&&!S.round.back)$('#ctl').hidden=false;await offerDevices().catch(()=>{});throw e}};
+  const start=async()=>{const r=playable();if(r.played)return;try{await play()}catch(e){wantPlay=false;r.since=null;unlock(r);if(r.check)$('#ctl').hidden=false;await offerDevices().catch(()=>{});throw e}};
   on('#play',()=>document.body.classList.contains('playing')?halt():start());controls();
   $('#swd').onchange=async e=>{const v=e.target.value;await stop().catch(()=>{});S.device=v};
   scrollTo(0,0);
@@ -1624,12 +1625,10 @@ function plate(i,text,joker,ask){
   const who=i+text+!!joker;if(p.dataset.who!==who){p.dataset.who=who;p.innerHTML=html;p.classList.remove('new');void p.offsetWidth;p.classList.add('new')}
 }
 // Legt een antwoord vast. part: alleen de artiest of alleen de titel goed, of een jaartal dat er net naast zit.
-const snapshot=r=>r.undo.push({step:r.step,turn:r.turn,open:r.open,won:[...r.won],near:!!r.near,half:!!r.half,dare:r.dare&&{...r.dare}});
 function answer(ok,part=false){
   const r=S.round;
   // Twee snelle tikken op dezelfde knop tellen maar een keer.
   if(r.step>=stepsOf(r).length||S.mode!=='solo'&&!r.open)return;
-  snapshot(r);
   if(r.step===0)r.half=ok&&part;if(r.step===1)r.near=ok&&part;
   r.won.push(ok?r.turn:null);r.step++;r.open=false;
   // Het jaartal wordt alleen gevraagd als artiest en titel allebei goed zijn.
@@ -1641,8 +1640,8 @@ const turnBanner=(why,next)=>banner(`<em>${avaOf(S.round.turn)}</em><p>${esc(why
 const passBanner=()=>banner(`<em>${avaOf(S.round.turn)}</em><p>De beurt gaat naar</p><b>${esc(S.names[S.round.turn])}</b><p>${roundName()}</p>`,2400,true);
 const starts=()=>S.mode==='solo'?'':`<p class="tn beg">${avaOf(S.round.turn)}${esc(S.names[S.round.turn])} begint</p>`;
 /* ---------- Wij weten het beter ---------- */
-// Niet als het team dat raadt een joker heeft ingezet: dat nummer is dan helemaal van hen.
-const canDare=r=>S.mode!=='solo'&&!extra(r)&&r.step===0&&!r.open&&!r.dare&&!r.joker;
+// Niet als het team dat raadt een joker heeft ingezet (dat nummer is dan helemaal van hen) en niet in de slotronde.
+const canDare=r=>S.mode!=='solo'&&!extra(r)&&r.step===0&&!r.open&&!r.dare&&!r.joker&&!(r.finale&&r.dbl);
 const others=r=>S.names.map((_,i)=>i).filter(i=>i!==r.turn);
 function pickDare(){
   const r=S.round,l=others(r),go=i=>{r.dare={p:i,ok:null};question()};
@@ -1653,24 +1652,16 @@ function pickDare(){
 function dareQuestion(){
   const r=S.round,t=r.t,p=r.dare.p,n=esc(S.names[p]),x=darePts(r);
   plate(p,'weet het beter');scores(p);
-  $('#q').innerHTML=r.open?`<div class="card ask">${BACK}<p class="dim">Voor ${pt(x)}</p><h1>Had ${n} artiest en titel goed?</h1>${bothShown(t)}<div class="row judge"><button class="no" id="no"><i class="num">−${x}</i>Fout</button><button class="yes" id="yes"><i class="num">${x}</i>Goed</button></div></div>`
+  $('#q').innerHTML=r.open?`<div class="card ask"><p class="dim">Voor ${pt(x)}</p><h1>Had ${n} artiest en titel goed?</h1>${bothShown(t)}<div class="row judge"><button class="no" id="no"><i class="num">−${x}</i>Fout</button><button class="yes" id="yes"><i class="num">${x}</i>Goed</button></div></div>`
   :`<div class="card ask"><h1>${n}, wat is het dan?</h1><p class="dim mid">Noem de artiest en de titel. Klopt het allebei, dan krijgen jullie ${pt(x)}. Klopt het niet, dan gaan er ${pt(x)} af.</p>${checkBtn(p)}<button class="link" id="dno">Toch niet</button></div>`;
   if(r.open){
-    $('#yes').onclick=()=>{if(r.dare.ok!==null)return;const from=r.turn;snapshot(r);r.dare.ok=true;r.won.push(p);r.half=false;r.step++;r.open=false;r.turn=p;question();turnBanner(`${S.names[p]} wist het beter dan ${S.names[from]}: +${x}`,stepsOf(r)[1])};
-    $('#no').onclick=()=>{if(r.dare.ok!==null)return;snapshot(r);r.dare.ok=false;sound.buzz();question()};
-    undoButton();
+    $('#yes').onclick=()=>{if(r.dare.ok!==null)return;const from=r.turn;r.dare.ok=true;r.won.push(p);r.half=false;r.step++;r.open=false;r.turn=p;question();turnBanner(`${S.names[p]} wist het beter dan ${S.names[from]}: +${x}`,stepsOf(r)[1])};
+    $('#no').onclick=()=>{if(r.dare.ok!==null)return;r.dare.ok=false;sound.buzz();question()};
   }else{$('#show').onclick=()=>{r.open=true;question()};$('#dno').onclick=()=>{r.dare=null;question()}}
   fit();save();
 }
 // Het antwoord met de hoes erbij. Het jaartal staat er bewust niet: dat is nog een bonusvraag.
 const bothShown=t=>`<div class="shown both">${t.img?`<img src="${esc(t.img)}" alt="">`:''}<div><b>${esc(t.title)}</b><span>${esc(t.artists.join(', '))}</span>${t.album?`<small>${esc(t.album)}</small>`:''}</div></div>`;
-// Na een stap terug is het antwoord al gezien. De muziek is dan niet nog eens af te spelen.
-function noReplay(){const c=$('#ctl');if(S.round?.back&&c&&!c.hidden){c.hidden=true;fit()}}
-function undoButton(){
-  const r=S.round,b=$('#undo');b.hidden=!r.undo.length;
-  b.onclick=()=>{Object.assign(r,r.undo.pop());r.back=true;stop().catch(()=>{});question();noReplay()};
-  noReplay();
-}
 function question(){
   if(S.round.joker&&!S.round.joker.done&&S.round.step>=stepsOf(S.round).length)return jokerQuestion();
   const r=S.round,t=r.t,st=stepsOf(r)[r.step],solo=S.mode==='solo',q=$('#q');
@@ -1687,7 +1678,7 @@ function question(){
   scores(r.turn);
   // Is het nummer uitgespeeld, dan is de afspeelknop niet meer nodig, net als bij de bonusvraag en het beoordelen; muziek die nog loopt, speelt gewoon uit.
   $('#ctl').hidden=!solo&&!!(r.step||r.open||r.played);
-  q.innerHTML=`<div class="${bare?`ask bare${early(r)?' hush':''}`:'card ask'}">${BACK}${bare?'':(jokerX(r,r.turn)>1?`<i class="kr top" role="img" aria-label="Joker ingezet">${HAT}</i>`:'')+(r.step?`<p class="bonus"><span>Bonusvraag voor ${pt(st.pts*m)}</span></p>`:'')+`<h1>${missed?`Had ${esc(S.names[r.turn])} het wel goed?`:r.open&&!solo?`${r.step?'Werd het jaartal':'Werd artiest en/of titel'} goed geraden door ${esc(S.names[r.turn])}?`:st.ask}</h1>`}${missed?`<p class="dim mid">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:''}
+  q.innerHTML=`<div class="${bare?`ask bare${early(r)?' hush':''}`:'card ask'}">${bare?'':(jokerX(r,r.turn)>1?`<i class="kr top" role="img" aria-label="Joker ingezet">${HAT}</i>`:'')+(r.step?`<p class="bonus"><span>Bonusvraag voor ${pt(st.pts*m)}</span></p>`:'')+`<h1>${missed?`Had ${esc(S.names[r.turn])} het wel goed?`:r.open&&!solo?`${r.step?'Werd het jaartal':'Werd artiest en/of titel'} goed geraden door ${esc(S.names[r.turn])}?`:st.ask}</h1>`}${missed?`<p class="dim mid">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:''}
   ${solo?`<form id="f">${r.step?`<input id="g" aria-label="Jaartal" autocomplete="off" enterkeyhint="done" type="number" inputmode="numeric">`:`<input id="g" aria-label="Artiest" placeholder="Artiest" autocomplete="off" autocapitalize="words" enterkeyhint="next"><input id="gt" aria-label="Titel" placeholder="Titel" autocomplete="off" autocapitalize="words" enterkeyhint="done" style="margin-top:10px">`}<button class="main wide" style="margin-top:12px" ${r.heard?'':'disabled'}>Controleer</button></form>`
   :r.open?`${r.step?`<p class="shown">${esc(st.get(t))}</p>`:bothShown(t)}<div class="row judge ${half?'three':''}"><button class="no" id="no"><i class="num">0</i>${r.step?'Fout':'Artiest en titel fout'}</button>${half?`<button class="near" id="near"><i class="num">${st.part*m}</i>${r.step?`Bijna<small>${nearYears(t.year)}</small>`:'Alleen artiest of alleen titel'}</button>`:''}<button class="yes" id="yes"><i class="num">${st.pts*m}</i>${r.step?'Goed':'Allebei goed'}</button></div>`
   :`${jokerButton(r)}${checkBtn(r.turn,r.heard?'':'disabled')}${canDare(r)?`<button class="wide dare" id="dare" ${r.heard?'':'disabled'}>${others(r).length===1?esc(S.names[others(r)[0]])+': wij':'Wij'} weten het beter!</button>`:''}`}</div>`;
@@ -1701,7 +1692,7 @@ function question(){
   else $('#show').onclick=()=>{r.open=true;question()};
   if($('#dare'))$('#dare').onclick=pickDare;
   bindJoker();
-  save();undoButton();
+  save();
 }
 /* ---------- Doorzingen ---------- */
 // Het nummer speelt 12 seconden en stopt dan. Pas op dat moment komen titel en artiest in beeld (r.named). Daarna is te horen hoe het echt verdergaat.
@@ -1721,7 +1712,7 @@ function singQuestion(){
   $('#q').innerHTML=`<div class="card ask sings ${sg.heard?'':'hush'}"><p class="song" id="song" ${r.named?'':'hidden'}>${r.named?songLine(r.t):''}</p><h1 id="sh">${sg.check?`Werd er ${solo?'':`door ${esc(S.names[r.sing])} `}goed meegezongen?`:sg.heard?'Nu zingen!':'Zing het liedje door!'}</h1>
   ${sg.check?`<div class="row judge"><button class="no" id="no"><i class="num">0</i>Fout</button><button class="yes" id="yes"><i class="num">${STEPS[2].pts*m}</i>Goed</button></div>`
   :`<button class="main wide" id="show" style="margin-top:12px" ${sg.heard?'':'disabled'}>Uitgezongen?</button><div class="two2"><button class="link" id="cut">Ander stukje</button></div>`}</div>`;
-  noReplay();fit();
+  fit();
   const quiet=()=>wantPlay?stop().catch(()=>{}):null;
   if(sg.check){
     const done=ok=>{if(r.step)return;quiet();r.won.push(ok?r.sing:null);r.step++;question()};
@@ -2023,35 +2014,42 @@ async function facts(aid,name){
     who=`VALUES ?a {<${best.a.value}>}`;
   }else return[];
   const q=`SELECT ?a ?p ?v ?vLabel ?pr WHERE { ${who}
-{ VALUES ?p {wdt:P31 wdt:P19 wdt:P27 wdt:P495 wdt:P740 wdt:P527 wdt:P1477 wdt:P1303 wdt:P463 wdt:P69 wdt:P264} ?a ?p ?v. }
-UNION { VALUES (?p ?s) {(p:P569 psv:P569)(p:P570 psv:P570)(p:P571 psv:P571)(p:P576 psv:P576)} ?a ?p ?st. ?st a wikibase:BestRank; ?s ?t. ?t wikibase:timeValue ?v; wikibase:timePrecision ?pr. FILTER(?pr>=9) }
+{ VALUES ?p {wdt:P31 wdt:P27 wdt:P495 wdt:P527 wdt:P1303} ?a ?p ?v. }
+UNION { { ?a wdt:P463 ?v } UNION { ?v wdt:P527 ?a } ?v wdt:P31/wdt:P279* wd:Q215380. BIND(wdt:P463 AS ?p) }
+UNION { VALUES (?p ?s) {(p:P569 psv:P569)} ?a ?p ?st. ?st a wikibase:BestRank; ?s ?t. ?t wikibase:timeValue ?v; wikibase:timePrecision ?pr. FILTER(?pr>=9) }
 SERVICE wikibase:label { bd:serviceParam wikibase:language "nl,en,mul". } }`;
-  const rows=await wikidata(q),d={};let human=false,born;
+  const rows=await wikidata(q),d={};let human=false;
   for(const x of rows){
     if(x.a.value!==rows[0].a.value)continue;
     const p=x.p.value.split('/').pop(),v=x.vLabel?.value||'';
     if(p==='P31'&&x.v.value.endsWith('/Q5'))human=true;
-    if(p==='P569'&&+x.pr?.value>=11)born=v;
     if(v&&!/^Q\d+$/.test(v)&&!d[p]?.includes(v))(d[p]||=[]).push(v);
   }
-  const year=p=>d[p]&&String(Math.min(...d[p].map(v=>parseInt(v)))),some=(l,n=6)=>l.slice(0,n).join(', ')+(l.length>n?' en meer':''),out=[];
-  const add=(hard,ask,a)=>{if(a)out.push({ask,a,hard})},was=d.P570||d.P576;
+  // Vragen die een gewone muziekliefhebber kan weten: k is het soort vraag, extra zijn de reservevragen.
+  const out=[],own=v=>(' '+norm(v)+' ').includes(' '+norm(name)+' '),add=(k,ask,a,extra)=>{if(a)out.push({k,ask,a,extra:!!extra})};
+  const land=[...new Set(((human?d.P27:d.P495)||[]).map(v=>LANDNAAM[v]||v))].filter(v=>!/\b(rijk|unie|republiek van weimar|sovjet)/i.test(v));
+  if(land.length&&land.length<4)add('land',`Uit welk land komt ${name}?`,land.join(' of '));
   if(human){
-    const real=d.P1477?.[0],day=born&&new Date(born);
-    if(real&&norm(real)!==norm(name))add(1,`Wat is de echte naam van ${name}?`,real);
-    add(1,`In welke plaats is ${name} geboren?`,d.P19&&some(d.P19));
-    if(day&&!isNaN(day))add(1,`Op welke dag en in welke maand is ${name} geboren?`,day.toLocaleDateString('nl-NL',{day:'numeric',month:'long',timeZone:'UTC'}));
-    add(1,`Op welke school of opleiding zat ${name}?`,d.P69&&some(d.P69));
-    add(1,`In welk jaar is ${name} overleden?`,year('P570'));
-    add(0,`In welk jaar is ${name} geboren?`,year('P569'));
-    if(d.P463)add(0,`Noem een groep waar ${name} bij hoorde.`,some(d.P463,12));
-  }else{
-    add(1,`In welke plaats is ${name} begonnen?`,d.P740&&some(d.P740));add(1,`In welk jaar is ${name} opgericht?`,year('P571'));add(1,`In welk jaar is ${name} gestopt?`,year('P576'));
-    if(d.P527?.length>2)add(1,`Noem drie leden of oud-leden van ${name}.`,some(d.P527,12));
-    else if(d.P527)add(0,`Hoe heten de leden van ${name}?`,some(d.P527));
-  }
-  add(1,`Noem een platenlabel waar ${name} bij ${was?'zat':'zit of zat'}.`,d.P264&&some([...new Set(d.P264.map(l=>l.replace(/\s+(records|recordings)$/i,'')))],12));
+    add('band',`In welke band heeft ${name} ook gezeten?`,listing((d.P463||[]).filter(v=>!own(v)&&!/cancer|\baid\b|for africa|artists (stand|united|for)|all[- ]?stars/i.test(v))));
+    add('instrument',`Welk instrument bespeelt ${name}?`,listing((d.P1303||[]).filter(v=>!/stem|zang|voice|vocal/i.test(v))),true);
+    const y=d.P569&&Math.min(...d.P569.map(v=>parseInt(v)));
+    if(y>1880)add('geboren',`In welk tienjarig tijdperk is ${name} geboren? Bijvoorbeeld de jaren 40.`,`${y>=2000?'Vanaf 2000':`Jaren ${String(y).slice(2,3)}0`} (${y})`,true);
+  }else if(d.P527?.length>1)add('leden',d.P527.length>2?`Noem twee leden of oud-leden van ${name}.`:`Wie zijn de twee leden van ${name}?`,listing(d.P527));
   return out;
+}
+const LANDNAAM={'Koninkrijk der Nederlanden':'Nederland','Verenigde Staten van Amerika':'Verenigde Staten'};
+const listing=(l,n=12)=>l.slice(0,n).join(', ')+(l.length>n?' en meer':'');
+// De gewone albums van een artiest, zonder verzamelaars, liveplaten en singles.
+const albumBook=new Map();
+function albumsOf(a){
+  if(!albumBook.has(a)){
+    const p=itunes({entity:'album',attribute:'artistTerm',term:a,limit:100}).then(l=>{
+      const seen=new Set();
+      return l.filter(x=>x.collectionName&&norm(x.artistName||'')===norm(a)&&x.trackCount>6&&!/ - (Single|EP)$/.test(x.collectionName)&&!MIXED.test(x.collectionName)&&!/\b(bootleg|sessions?|demos|remix(es)?|rmx|mix|karaoke|instrumentals?|box|complete|volume|vol)\b/i.test(x.collectionName))
+        .map(x=>({n:x.collectionName.replace(/\s*[\(\[][^\)\]]*[\)\]]/g,'').trim()||x.collectionName,y:(x.releaseDate||'').slice(0,4)}))
+        .filter(x=>!seen.has(norm(x.n))&&seen.add(norm(x.n))).slice(0,16).sort((x,y)=>x.y-y.y).map(x=>x.n)});
+    albumBook.set(a,p);p.catch(()=>albumBook.delete(a))}
+  return albumBook.get(a);
 }
 async function otherSongs(t){
   const a=t.artists[0],q=off=>api('/search?'+new URLSearchParams({q:`artist:"${a.replace(/"/g,' ')}"`,type:'track',limit:10,offset:off})).then(x=>x.tracks?.items||[]);
@@ -2062,7 +2060,7 @@ async function otherSongs(t){
     const k=norm(x.title);
     return (t.aid?x.aid===t.aid:norm(x.artists[0])===norm(a))&&!/\b(live|remix|karaoke|instrumental|demo|commentary|intro|interlude)\b/i.test(x.title)&&!seen.has(k)&&seen.add(k)});
 }
-const mayJoker=r=>S.mode!=='solo'&&!extra(r)&&r.step===0&&!r.open&&!r.back&&!r.played&&!r.dare&&!r.joker&&jokersLeft(r.turn)>0;
+const mayJoker=r=>S.mode!=='solo'&&!extra(r)&&r.step===0&&!r.open&&!r.played&&!r.dare&&!r.joker&&jokersLeft(r.turn)>0;
 const jokerButton=r=>mayJoker(r)?`<button class="wide joker ${jokerUp(r)?'up':''}" id="joker">${HAT}<span>${esc(S.names[r.turn])} weet heel veel van deze artiest: joker inzetten</span></button>`:'';
 const setJoker=(r,auto)=>{r.joker={p:r.turn,x2:true,auto:!!auto,qs:[],ok:[],k:0,open:false,intro:true,done:false}};
 // Wie voor de slotronde nog jokers over heeft, zet ze vanzelf in: een per nummer, op de laatste nummers voor de slotronde.
@@ -2077,19 +2075,23 @@ function jokerBanner(r){
   banner(`<em class="jkr">${HAT}</em><b>${n} speelt de joker!</b><p>${left>1?`De slotronde komt eraan, over ${left} muziekronden.`:next?'Na deze ronde komt de slotronde.':'Dit is de laatste muziekronde voor de slotronde.'} Jokers die nog over zijn, worden daarom nu vanzelf ingezet.</p><p>Dit nummer telt dubbel en daarna komen er ${JOKER_N} extra vragen.</p><p class="tik">Tik om verder te gaan</p>`,9e3,true);
 }
 // De vragen worden al gezocht terwijl het nummer speelt, want de kennisbank is soms traag.
-function readyJoker(r){if(S.names.some((_,i)=>jokersLeft(i)>0)){r.ready=hardQuestions(r.t);r.ready.catch(()=>{})}}
-// Moeilijke vragen over de artiest. Zijn er te weinig feiten bekend, dan gaat het over het jaartal van een ander nummer.
-async function hardQuestions(t){
-  const name=t.artists[0],has=x=>(' '+norm(x)+' ').includes(' '+norm(name)+' ');
-  const f=shuffle(await facts(t.aid,name).catch(()=>sleep(1500).then(()=>facts(t.aid,name))).catch(()=>[])).filter(x=>!has(x.a)).sort((a,b)=>b.hard-a.hard).slice(0,JOKER_N);
-  return f.length<JOKER_N?[...f,...await otherYears(t,JOKER_N-f.length)]:f;
+function readyJoker(r){if(S.names.some((_,i)=>jokersLeft(i)>0)){r.ready=artistQuestions(r.t);r.ready.catch(()=>{})}}
+// Twee vragen over de artiest, telkens van een ander soort. Zijn er te weinig, dan gaat het over het jaartal van een ander nummer.
+async function artistQuestions(t){
+  const name=t.artists[0],[f,al,so]=await Promise.all([facts(t.aid,name).catch(()=>sleep(1500).then(()=>facts(t.aid,name))).catch(()=>[]),albumsOf(name).catch(()=>[]),otherSongs(t).catch(()=>[])]);
+  if(al.length>2)f.push({k:'albums',ask:`Noem twee albums van ${name}.`,a:listing(al,16)});
+  if(so.length>3)f.push({k:'nummers',ask:`Noem nog twee andere nummers van ${name}.`,a:'Bijvoorbeeld '+so.slice(0,10).map(x=>clean(x.title)).join(', ')});
+  // Soorten die in dit spel al langskwamen, komen achteraan.
+  const used=S.log.flatMap(r=>r.joker?.qs||[]).map(q=>q.k),n=q=>used.filter(k=>k===q.k).length+(q.extra?100:0);
+  const l=shuffle(f).sort((a,b)=>n(a)-n(b)).slice(0,JOKER_N);
+  return l.length<JOKER_N?[...l,...await otherYears(t,JOKER_N-l.length)]:l;
 }
 async function otherYears(t,n=JOKER_N){
   const out=[];
   for(const x of shuffle(await otherSongs(t).catch(()=>[])).slice(0,4)){
     if(out.length===n)break;
     await Promise.race([findYear(x),sleep(4000)]);
-    if(x.year)out.push({ask:`Uit welk jaar komt ‘${clean(x.title)}’ van ${t.artists[0]}?`,a:String(x.year)});
+    if(x.year)out.push({ask:`Uit welk jaar komt ‘${clean(x.title)}’ van ${t.artists[0]}? Twee jaar ernaast mag.`,a:`${x.year} (goed is ${x.year-2} tot en met ${x.year+2})`});
   }
   return out;
 }
@@ -2109,27 +2111,23 @@ function jokerQuestion(){
   $('#ttl').innerHTML=`<span class="jt">${HAT}Joker</span>`;scores(j.p);
   if(x&&!j.intro&&!j.open)plate(j.p,'speelt de joker',true);else $('#turn').hidden=true;
   $('#ctl').hidden=$('#swl').hidden=true;
-  $('#q').innerHTML=j.intro?`<div class="card ask jk">${BACK}<div class="bighat">${HAT}</div><h1>${team} had de joker ingezet</h1><p class="dim">Daarom nu nog ${n} extra vragen over ${esc(r.t.artists[0])}. Elke vraag is ${pt(pts)} waard.</p><button class="main wide" id="jstart">Naar vraag 1</button></div>`
-  :!x?`<div class="card ask jk">${BACK}<div class="bighat">${HAT}</div><h1>De joker is uitgespeeld</h1><button class="main wide" id="jend">Naar de uitslag</button></div>`
-  :`<div class="card ask" id="jq">${BACK}<p class="dim">Jokervraag ${n>1?`${j.k+1} van ${n}, `:''}voor ${pt(pts)}</p><h1>${esc(x.ask)}</h1>
+  $('#q').innerHTML=j.intro?`<div class="card ask jk"><div class="bighat">${HAT}</div><h1>${team} had de joker ingezet</h1><p class="dim">Daarom nu nog ${n} extra vragen over ${esc(r.t.artists[0])}. Elke vraag is ${pt(pts)} waard.</p><button class="main wide" id="jstart">Naar vraag 1</button></div>`
+  :!x?`<div class="card ask jk"><div class="bighat">${HAT}</div><h1>De joker is uitgespeeld</h1><button class="main wide" id="jend">Naar de uitslag</button></div>`
+  :`<div class="card ask" id="jq"><p class="dim">Jokervraag ${n>1?`${j.k+1} van ${n}, `:''}voor ${pt(pts)}</p><h1>${esc(x.ask)}</h1>
     ${j.open?`<p class="shown vol ${x.a.length>130?'xl':x.a.length>50?'l':''}">${esc(x.a)}</p><p class="dim mid gv">Werd dit goed geraden door ${team}?</p><div class="row judge"><button class="no" id="no"><i class="num">0</i>Fout</button><button class="yes" id="yes"><i class="num">${pts}</i>Goed</button></div>`:checkBtn(j.p)}</div>`;
   if(j.intro)on('#jstart',async()=>{
     const full=l=>l?.length===JOKER_N?l:null;let l=j.qs;
     if(!l.length){
-      $('#jstart').textContent='Vragen zoeken…';$('#undo').hidden=true;
-      l=full(await Promise.race([r.ready||hardQuestions(r.t),sleep(5000)]).catch(()=>null))||full(await otherYears(r.t).catch(()=>null));
+      $('#jstart').textContent='Vragen zoeken…';
+      l=full(await Promise.race([r.ready||artistQuestions(r.t),sleep(5000)]).catch(()=>null))||full(await otherYears(r.t).catch(()=>null));
       if(S.round!==r||!j.intro)return;
       if(!l){j.done=true;question();throw Error('Over deze artiest zijn geen extra vragen te vinden. De dubbele punten blijven staan.')}
     }
-    j.qs=l.map(({ask,a})=>({ask,a}));j.intro=false;jokerQuestion();
+    j.qs=l.map(({k,ask,a})=>({k,ask,a}));j.intro=false;jokerQuestion();
   });
   else if(!x)on('#jend',()=>{j.done=true;question()});
   else if(j.open){let once=false;const go=ok=>{if(once)return;once=true;j.ok.push(ok);j.k++;j.open=false;jokerQuestion()};$('#yes').onclick=()=>go(true);$('#no').onclick=()=>go(false)}
   else $('#show').onclick=()=>{j.open=true;jokerQuestion()};
-  // Terug naar het beoordelen van het nummer of van de vorige jokervraag.
-  const u=$('#undo');
-  if(u&&j.intro){u.hidden=!r.undo.length;u.onclick=()=>{Object.assign(r,r.undo.pop());r.back=true;stop().catch(()=>{});stage(roundName());question();noReplay()}}
-  else if(u){u.hidden=!j.k||j.open;u.onclick=()=>{j.k--;j.ok.pop();j.open=true;jokerQuestion()}}
   save();fit();
 }
 // Een kruimelspoor van alle ronden: geweest is goud, de huidige heeft een nummer, de laatste is de slotronde.
@@ -2138,7 +2136,7 @@ const crumbs=()=>{const now=roundNow(),all=lastRound();return`<div class="crumbs
 const topBar=()=>`<div class="top"><div class="players" id="scores" aria-label="Stand"></div>${crumbs()}</div>`;
 const nextButtons=final=>`<button class="main wide right" id="next">${final?'Naar de uitslag':'Volgende vraag'}</button>`;
 function bindNext(){
-  on('#next',async()=>{await stop().catch(()=>{});if(timeUp())return end();
+  on('#next',async()=>{if(timeUp()&&S.mode!=='solo')sound.fresh();await stop().catch(()=>{});if(timeUp())return end();
     await nextRound();
     // Een nieuwe soort ronde heeft al een eigen aankondiging, met de naam van wie begint.
     if(S.mode!=='solo'&&$('#q')&&!document.querySelector('.over'))passBanner()});
@@ -2150,14 +2148,13 @@ function reveal(){
   const jk=r.joker?.ok||[],jp=r.joker?.pts||JOKER_PTS;
   // Het jaartal hoort alleen bij de uitslag als ernaar gevraagd is.
   const askedYear=r.sing==null&&!skipped(r,1),done=stepsOf(r).filter((_,i)=>!skipped(r,i));
-  app.innerHTML=`${topBar()}<div class="media" id="media">${t.img?`<img class="big" src="${esc(t.img)}" alt="Albumhoes van ${esc(t.album)}">`:''}</div>
-  <div class="info mid" id="info">${t.img?`<img src="${esc(t.img)}" alt="">`:''}<div>${askedYear?`<div class="year">${t.year||'Jaar onbekend'}</div>`:''}<h1>${esc(t.title)}</h1><p>${esc(t.artists.join(', '))}</p><p class="dim">${esc(t.album)}</p>${t.url?`<p class="dim credit" id="from">Fragment van iTunes, <a href="${esc(t.url)}" target="_blank" rel="noopener">beluister bij Apple</a></p>`:''}</div></div>
-  <div class="card steps right ask${done.length+jk.length>2?' many':''}" style="--k:${done.length+jk.length}">${BACK}${mult(r)>1?`<p class="x2">Slotronde: punten keer ${mult(r)}</p>`:''}${done.map((x,i)=>{const w=r.won[i];return`<div class="stage ${w===null?'miss':partly(r,i)?'about':'hit'}"><i class="num">${w===null?0:stepPts(r,i)}</i><span>${x.name}</span><b class="who">${w===null?'Fout':partly(r,i)?(i?'Bijna goed':'Een van de twee goed'):'Goed'}</b></div>`}).join('')}${jk.map((ok,i)=>`<div class="stage ${ok?'hit':'miss'}"><i class="num">${ok?jp:0}</i><span>Joker ${i+1}</span><b class="who">${ok?'Goed':'Fout'}</b></div>`).join('')}${r.dare?.ok===false?`<p style="color:#ffb3aa">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:r.dare?.ok?`<p>${esc(S.names[r.dare.p])} wist het beter!</p>`:''}${solo?`<p>Totaal: ${pt(total(0))}</p>`:''}${r.joker?`<p>${HAT} Joker was ingezet</p>`:''}</div>
+  app.innerHTML=`${topBar()}<div class="card res"><div class="media" id="media">${t.img?`<img class="big" src="${esc(t.img)}" alt="Albumhoes van ${esc(t.album)}">`:''}</div>
+  <div class="info mid" id="info">${t.img?`<img src="${esc(t.img)}" alt="">`:''}<div>${askedYear?`<div class="year">${t.year||'Jaar onbekend'}</div>`:''}<h1>${esc(t.title)}</h1><p>${esc(t.artists.join(', '))}</p><p class="dim">${esc(t.album)}</p>${t.url?`<p class="dim credit" id="from">Fragment van iTunes, <a href="${esc(t.url)}" target="_blank" rel="noopener">beluister bij Apple</a></p>`:''}</div></div></div>
+  <div class="card steps right ask${done.length+jk.length>2?' many':''}" style="--k:${done.length+jk.length}">${mult(r)>1?`<p class="x2">Slotronde: punten keer ${mult(r)}</p>`:''}${done.map((x,i)=>{const w=r.won[i];return`<div class="stage ${w===null?'miss':partly(r,i)?'about':'hit'}"><i class="num">${w===null?0:stepPts(r,i)}</i><span>${x.name}</span><b class="who">${w===null?'Fout':partly(r,i)?(i?'Bijna goed':'Een van de twee goed'):'Goed'}</b></div>`}).join('')}${jk.map((ok,i)=>`<div class="stage ${ok?'hit':'miss'}"><i class="num">${ok?jp:0}</i><span>Joker ${i+1}</span><b class="who">${ok?'Goed':'Fout'}</b></div>`).join('')}${r.dare?.ok===false?`<p style="color:#ffb3aa">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:r.dare?.ok?`<p>${esc(S.names[r.dare.p])} wist het beter!</p>`:''}${solo?`<p>Totaal: ${pt(total(0))}</p>`:''}${r.joker?`<p>${HAT} Joker was ingezet</p>`:''}</div>
   ${nextButtons(final)}`;
   scrollTo(0,0);
   r.media.then(m=>{if(S.round===r)showMedia(m)});
   scores(-1);fit();save();
-  const u=$('#undo');u.hidden=!r.undo.length;u.onclick=()=>{stop().catch(()=>{});Object.assign(r,r.undo.pop());r.back=true;stage(roundName());question();noReplay()};
   bindNext();
 }
 // De tussenstand als grafiek: een lijn per team, met naam en punten aan het eind. Eerst staat de oude stand er, dan groeien de lijnen door.
@@ -2232,10 +2229,15 @@ const sound=(()=>{
   const files={},on={};
   const load=n=>files[n]??=fetch(n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no)?.catch?.(()=>{}))).catch(()=>{delete files[n]});
   const stop=(n,d=.4)=>{const x=on[n];if(!x)return;delete on[n];x.off=true;try{const t=ac.currentTime;x.g.gain.cancelScheduledValues(t);x.g.gain.setValueAtTime(x.v,t);x.g.gain.linearRampToValueAtTime(0,t+d);x.s.stop(t+d+.05)}catch{}};
-  const play=(n,v)=>{if(!ready())return;stop(n);const x=on[n]={v},t0=ac.currentTime;load(n).then(b=>{
+  // Is het geluid net door de iPhone stilgezet, dan proberen we het eerst weer aan te krijgen.
+  const play=async(n,v)=>{if(!ac||document.hidden)return;if(ac.state!=='running')await Promise.race([ac.resume(),sleep(900)]).catch(()=>{});if(!ready())return;stop(n);const x=on[n]={v},t0=ac.currentTime;load(n).then(b=>{
     const late=ac.currentTime-t0;if(!b||x.off||late>3||!ready())return;
     x.s=ac.createBufferSource();x.g=ac.createGain();x.s.buffer=b;x.g.gain.value=v;x.s.connect(x.g).connect(ac.destination);x.s.start(0,late>.15?late:0)}).catch(()=>{})};
   return{
+    // Tijdens de race en het schavot speelt het geluid als muziek: dan is het er ook als de iPhone op stil staat. Daarna weer gewoon.
+    loud(yes){try{if(navigator.audioSession)navigator.audioSession.type=yes?'playback':'auto'}catch{}},
+    // Vanuit een tik een verse geluidsuitgang: na veel muziek of een andere luidspreker kan de oude stilgevallen zijn.
+    fresh(){try{const old=ac;this.loud(true);ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{});Object.keys(on).forEach(n=>delete on[n]);off=null;if(old)setTimeout(()=>old.close().catch(()=>{}),4000);this.ready()}catch{}},
     ready(){if(ac)['race','slot','gejuich'].forEach(load)},
     race(){play('race',.8)},slot(){play('slot',.8)},cheer(){play('gejuich',1)},still(d){stop('race',d);stop('slot',d)},quiet(){Object.keys(on).forEach(n=>stop(n))},
     tick:run((t,hi)=>{tone(hi?1500:1050,t,.05,.16,'triangle');noise(t,.03,.1,'highpass',3000)}),
@@ -2256,7 +2258,7 @@ const sound=(()=>{
 // Voor het schavot wordt het hele spel nagespeeld als race: de camera rijdt mee met de lijnen, tot over de finish.
 const course=()=>S.names.map((_,i)=>S.log.reduce((l,x)=>[...l,l.at(-1)+roundPts(x,i)],[0]));
 function race(done){
-  sound.ready();
+  sound.loud(true);sound.ready();
   const n=S.names.length,ids=S.names.map((_,i)=>i),m=S.log.length,cum=course(),best=Math.max(...cum.map(l=>l[m])),winners=ids.filter(i=>cum[i][m]===best),low=Math.min(0,...cum.flat());
   gameScreen(false);
   app.innerHTML=`<div class="race" id="race"><h1 class="mid" id="rt">De race</h1><p class="mid" id="rs">Zo verliep het spel</p><canvas id="rc" role="img" aria-label="${esc('Verloop van de punten. '+ids.map(i=>`${S.names[i]}: ${cum[i].join(', ')}`).join('. '))}"></canvas><button class="link" id="rskip">Overslaan</button></div>`;
@@ -2417,7 +2419,7 @@ function end(raced){
   <div class="card"><h2>Gespeelde nummers</h2><table>${S.log.filter(r=>r.t).map(r=>`<tr><td>${r.t.url?`<a href="${esc(r.t.url)}" target="_blank" rel="noopener">${esc(r.t.title)}</a>`:esc(r.t.title)}<br><small>${esc(r.t.artists.join(', '))}</small></td><td>${r.t.year||'?'}</td></tr>`).join('')}</table></div>
   ${n?'<div class="garland" aria-hidden="true"></div><canvas id="party" aria-hidden="true"></canvas>':''}`;
   scrollTo(0,0);on('#again',async()=>{sound.hush();sound.quiet();await home()});garland();
-  if($('#rerun'))$('#rerun').onclick=()=>{sound.hush();sound.quiet();race(()=>end(true))};
+  if($('#rerun'))$('#rerun').onclick=()=>{sound.hush();sound.quiet();sound.fresh();race(()=>end(true))};
   if(top)standings(S.log.at(-1),calm||n<2?300:peak*1000);
   if(!n)return;
   const w=$('#win'),shoot=confetti();
