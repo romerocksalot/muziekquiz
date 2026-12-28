@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-28.8">
+<meta name="version" content="2026-12-28.9">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -135,7 +135,7 @@ html.game .opts{display:grid;gap:8px;margin:10px 0 12px}.opts>*{display:flex;ali
 html.game .ask h1{font-size:1.55rem;margin-bottom:12px}html.game .judge{margin:12px 0 0}html.game .judge i{width:72px;height:72px}html.game .judge button{gap:5px}
 .hat{width:1.35em;height:1.35em;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vertical-align:-.3em;flex:none}.hat circle{stroke:none}
 button.dare{margin-top:10px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button.joker{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:10px;font-weight:600;color:#fff;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0) 52%),linear-gradient(#a05cf0,#6a2bc4);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1.5px 1px rgba(40,0,90,.4),0 10px 26px rgba(120,50,220,.35)}
-.players em{order:2;font-size:.76rem;line-height:1;color:#c9a0ff}.players .turn em{color:#7a35d6}.players em{display:inline-flex;gap:3px}.players em i{display:block;font-style:normal}.players em .used{color:#fff;opacity:.28}.players .turn em .used{color:#4a0f26;opacity:.25}
+.players em{order:2;font-size:.76rem;line-height:1;color:#c9a0ff}.players em{display:inline-flex;gap:3px}.players em i{display:block;font-style:normal}.players em .used{color:#fff;opacity:.28}
 .jk{text-align:center}.jk h1{margin:8px 0!important}.jk .main{margin-top:14px}.jk .link{margin-top:4px}.bighat{width:68px;height:68px;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:1.75rem;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0) 52%),linear-gradient(#a05cf0,#6a2bc4);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),0 12px 26px rgba(100,40,200,.45);animation:pop .5s var(--ease)}
 .jt{display:inline-flex;align-items:center;gap:8px;color:#d9bdff;font-weight:600}
 @media(max-height:700px){html.game #app,#q{gap:9px}html.game .judge i{width:62px;height:62px}html.game .card{padding:12px 14px}.info>img{width:88px;height:88px}.info h1{font-size:1.25rem}.year{font-size:1.9rem}html.game .shown{padding:11px;font-size:1.25rem}html.game .rank{height:max(calc(var(--n)*34px),100px)}}
@@ -144,7 +144,7 @@ button.dare{margin-top:10px;font-weight:600;overflow:hidden;text-overflow:ellips
 html.game #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:auto;column-gap:20px;align-content:center}html.game #app>*{grid-column:1}html.game #app>#q,html.game #app>.right{grid-column:2}html.game #app>#q{grid-row:1/span 6;align-self:center}
 html.game #app>:is(.plate,.ctl,#q){margin-block:0!important}html.game #app>.top{grid-row:1}#ttl{font-size:1.6rem}html.game #app>.media{height:36dvh;grid-row:2/span 2}html.game #app>.info{grid-row:4/span 2}html.game #app>.steps{grid-row:1/span 2;align-self:start}html.game #app>button.right{align-self:center}}
 /* Beurten en stappen */
-.players .turn{background:linear-gradient(#fff,#ffe6da);color:#4a0f26}.players .turn span{color:inherit;font-weight:600}
+
 .ask{text-align:center}.ask p{margin-bottom:4px}.ask h1{font-size:1.75rem;margin-bottom:16px}.ask input{text-align:center;font-size:1.15rem}
 .shown{font-size:1.45rem;font-weight:700;letter-spacing:-.015em;line-height:1.2;background:linear-gradient(#fff,#ffe9de);box-shadow:inset 0 1px 0 #fff,0 10px 24px rgba(15,0,7,.28);color:#4a0f26;border-radius:20px;padding:16px;margin:0!important;overflow-wrap:anywhere;animation:pop .5s var(--ease)}@keyframes pop{from{opacity:0;transform:scale(.88)}}
 .judge{margin:18px 0 4px;justify-content:center;gap:clamp(44px,16vw,92px);flex-wrap:nowrap}
@@ -172,10 +172,13 @@ em{font-style:normal}.over em{display:inline-grid;place-items:center;width:128px
 .steps>p.x2{padding:0 0 6px}.two2{display:flex;justify-content:center;flex-wrap:wrap;gap:0 10px}.two2 button{min-height:40px;padding:6px 8px}.wide2{display:block;margin:4px auto -8px}
 .judge i.num{font-style:normal;font-size:2.3rem;font-weight:800;line-height:1;color:#fff;text-shadow:0 1.5px 2px rgba(0,0,0,.35)}.judge.three{gap:clamp(8px,2.5vw,24px)}.judge.three button{flex:1 1 0;max-width:150px;min-width:0;line-height:1.2}.judge .near i{background:linear-gradient(#ffd36b,#f09a1c);box-shadow:inset 0 1.500px 1px rgba(255,255,255,.7),inset 0 -2px 3px rgba(130,60,0,.3),0 10px 24px rgba(255,160,40,.35)}
 .stage.about>i{background:linear-gradient(#ffd36b,#f09a1c);box-shadow:inset 0 1px .5px rgba(255,255,255,.65),0 3px 8px rgba(15,0,7,.3)}
-.plate{position:relative;padding:12px 18px 14px;border-radius:24px;text-align:center;color:#4a0f26;background:linear-gradient(#fff,#ffe6da);box-shadow:inset 0 1.500px 0 #fff,inset 0 -1.500px 1px rgba(150,60,60,.22),0 14px 30px rgba(15,0,7,.45)}
-.plate b{display:block;font-size:clamp(2.1rem,9vw,3.2rem);line-height:1.1;font-weight:700;letter-spacing:-.025em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plate span{display:block;font-size:1.2rem;font-weight:600;opacity:.8;line-height:1.2}
-.plate.jok{color:#fff;background:linear-gradient(#a767f2,#6a2bc4);box-shadow:inset 0 1.500px 1px rgba(255,255,255,.6),0 14px 30px rgba(60,10,130,.5)}#app>.plate.new{animation:flip .6s var(--ease) both}@keyframes flip{from{opacity:0;transform:perspective(500px) rotateX(-85deg) scale(.9)}}
-@media(max-height:700px){.plate b{font-size:1.8rem}.plate span{font-size:1rem}.plate{padding:7px 16px 9px}.head{grid-template-columns:72px minmax(0,1fr)}.head .hero{width:72px}}
+.plate{display:grid;grid-template-columns:auto minmax(0,auto);justify-content:center;align-items:center;column-gap:18px;padding:4px 6px;color:var(--ink)}.plate[hidden]{display:none}
+.plate>.ava{grid-row:1/span 2;width:84px;height:84px;box-shadow:0 0 0 6px rgba(255,198,88,.14),0 0 44px rgba(255,180,70,.42),0 14px 26px rgba(10,0,6,.5)}
+.plate b{align-self:end;font-size:clamp(2.2rem,10vw,3.4rem);line-height:1.12;font-weight:800;letter-spacing:-.035em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 .06em .04em 0;background:linear-gradient(#fff 25%,#ffd9a0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px rgba(10,0,6,.45))}.plate span{align-self:start;font-size:1.15rem;font-weight:600;line-height:1.25;color:var(--acc)}
+.plate.jok span{color:#c9a0ff}.plate.jok>.ava{box-shadow:0 0 0 6px rgba(167,103,242,.2),0 0 44px rgba(150,90,240,.6),0 14px 26px rgba(10,0,6,.5)}
+@media(min-width:700px) and (min-height:900px){.plate{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.plate>.ava{grid-row:auto;width:112px;height:112px;margin-bottom:12px}.plate b{max-width:100%;font-size:3.6rem}.plate span{font-size:1.3rem}}
+#app>.plate.new{animation:flip .6s var(--ease) both}@keyframes flip{from{opacity:0;transform:perspective(500px) rotateX(-85deg) scale(.9)}}
+@media(max-height:700px){.plate b{font-size:1.9rem}.plate span{font-size:1rem}.plate{padding:0 6px}.plate>.ava{width:62px;height:62px}.head{grid-template-columns:72px minmax(0,1fr)}.head .hero{width:72px}}
 /* Schavot */
 #party,.garland,.fest{position:fixed;inset:0;pointer-events:none;animation:none!important}#party{width:100%;height:100%;z-index:6}
 .garland{bottom:auto;z-index:3}.garland svg{display:block;filter:drop-shadow(0 8px 10px rgba(20,0,8,.4));animation:drop 1.300s cubic-bezier(.3,1.500,.5,1) both}@keyframes drop{from{transform:translateY(-105%)}}
@@ -197,7 +200,6 @@ em{font-style:normal}.over em{display:inline-grid;place-items:center;width:128px
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .players .ava{position:absolute;left:8px;top:50%;width:34px;height:34px;transform:translateY(-50%)}.players div:has(>.ava){position:relative;padding-left:48px}
 @media(max-width:560px){.players:has(>:nth-child(4)) div{padding:5px 4px 4px;gap:0 4px}.players:has(>:nth-child(4)) .ava{position:static;order:0;width:26px;height:26px;transform:none}.players:has(>:nth-child(4)) em{flex-direction:column;gap:1px}.players:has(>:nth-child(4)) em:has(i+i) .hat{width:12px;height:12px}}
-.plate:has(>.ava){padding-inline:84px}.plate>.ava{position:absolute;left:14px;top:50%;width:60px;height:60px;margin-top:-30px}
 .over em .ava{width:100%;height:100%}.over .beg{display:flex;align-items:center;justify-content:center;gap:12px}.over .beg .ava{width:48px;height:48px}.opts>*>.ava{width:44px;height:44px}
 .tm u{position:relative;flex:0 0 28px;height:28px;border-radius:50%;text-decoration:none;box-shadow:0 0 0 2.5px var(--c)}.tm u i{position:absolute;right:-6px;bottom:-5px;width:16px;height:16px;font-size:.68rem;background:var(--c)}.tm{gap:10px}
 .fc{display:flex;justify-content:center;margin-bottom:5px}.fc .ava{width:46px;height:46px}.fc .ava+.ava{margin-left:-14px}.c1 .fc .ava{width:60px;height:60px}.fr .ava{display:inline-block;width:28px;height:28px;margin:0 8px 0 2px;vertical-align:middle}
@@ -208,6 +210,8 @@ em{font-style:normal}.over em{display:inline-grid;place-items:center;width:128px
 .head .players .ava{position:static!important;order:0;width:34px!important;height:34px!important;transform:none!important}.head .players span{flex:1 1 0;text-align:left;font-size:1.05rem}.head .players em{order:1;flex-direction:row!important;gap:3px!important}.head .players em .hat{width:17px!important;height:17px!important}.head .players b{order:2;min-width:1.6em;text-align:right;font-size:1.35rem}
 .head .players:has(>:nth-child(3)) div{min-height:36px}.head .players:has(>:nth-child(3)) .ava{width:28px!important;height:28px!important}
 @media(max-height:700px){.head .players{gap:4px}.head .players div{min-height:32px!important;padding-block:2px!important}.head .players:has(>:nth-child(3)) div{min-height:27px!important}.head .players .ava{width:26px!important;height:26px!important}.head .players:has(>:nth-child(3)) .ava{width:22px!important;height:22px!important}.head .players span{font-size:.92rem}.head .players b{font-size:1.1rem}}
+.head{grid-template-columns:96px minmax(0,230px)!important;justify-content:space-between}@media(max-height:700px){.head{grid-template-columns:72px minmax(0,210px)!important}}.head .players span{color:var(--ink)}
+.bonus{text-align:center;margin:0 0 10px!important}.bonus span{display:inline-block;padding:5px 15px;border-radius:99px;font-weight:700;font-size:.95rem;color:#3b1c00;background:linear-gradient(#ffe08a,#f2a529);box-shadow:inset 0 1px .5px rgba(255,255,255,.8),0 6px 16px rgba(255,170,40,.28)}.why{margin:-4px 0 12px!important;text-wrap:balance}
 </style></head><body><main><div id="msg" role="alert"></div><div id="app"></div></main>
 <script>
 'use strict';
@@ -1110,7 +1114,9 @@ const roundPts=(r,p)=>r.won.reduce((s,w,i)=>s+(w===p?stepPts(r,i):0),(r.joker?.p
 // 'Wij weten het beter': een ander team neemt de vraag over artiest en titel over. Klopt het niet, dan gaan die punten eraf.
 const darePts=r=>STEPS[0].pts*mult(r),signed=n=>n<0?'−'+-n:'+'+n;
 // Jokers per team: een bij 10 of 15 ronden, twee bij meer. Hooguit een per nummer.
-const ROUNDS=[10,15,20,25],jokersFor=rounds=>rounds>15?2:1,jokersLeft=i=>Math.max(0,jokersFor(S.rounds)-S.log.filter(r=>r.joker?.p===i).length);
+// De joker staat voorlopig uit: geen knop en geen kroontjes.
+const JOKERS=false;
+const ROUNDS=[10,15,20,25],jokersFor=rounds=>!JOKERS?0:rounds>15?2:1,jokersLeft=i=>Math.max(0,jokersFor(S.rounds)-S.log.filter(r=>r.joker?.p===i).length);
 const JOKER_PTS=5,jokerPts=j=>j.ok?JOKER_PTS:0,pt=n=>`${n} ${n===1?'punt':'punten'}`;
 const total=p=>S.log.reduce((s,r)=>s+roundPts(r,p),0);
 
@@ -1201,7 +1207,7 @@ async function home(){
     if(app.querySelectorAll('[data-name]').length!==n)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<div class="nm"><button type="button" class="avb" data-av="${i}" aria-label="Avatar van team ${i+1} kiezen: ${esc(AVA[avatars[i]].name)}">${avatarImg(avatars[i])}</button><input data-name aria-label="Naam team ${i+1}" autocomplete="off" maxlength="30" autocapitalize="words" enterkeyhint="done" placeholder="Naam team ${i+1}" value="${esc(names[i]??'')}"></div>`).join('');
     $('#cnt').textContent=n;app.querySelector('[data-d="-1"]').disabled=n<2;app.querySelector('[data-d="1"]').disabled=n>3;
     const c=conf(),rd=+$('#rounds').value,p=plan(rd,n),songs=p.c*n,asks=p.a*n,mins=5*Math.max(1,Math.round((songs*roundSecs(c.secs,solo?'solo':'group',n)+n*75+asks*45)/300));
-    $('#est').textContent=`${rd} ronden${solo?'':` met ${n} teams`}: ${songs} nummers${c.secs?` van ${c.secs} seconden`:', helemaal afgespeeld'}, ${n} keer meezingen en ${asks} tussenvra${asks===1?'ag':'gen'}. Dat duurt ongeveer ${mins<60?mins+' minuten':(m=>`${Math.floor(m/60)} uur${m%60?` en ${m%60} minuten`:''}`)(15*Math.round(mins/15))}. ${solo?'Je hebt':'Elk team heeft'} ${jokersFor(rd)>1?'2 jokers':'1 joker'}.`;check()};
+    $('#est').textContent=`${rd} ronden${solo?'':` met ${n} teams`}: ${songs} nummers${c.secs?` van ${c.secs} seconden`:', helemaal afgespeeld'}, ${n} keer meezingen en ${asks} tussenvra${asks===1?'ag':'gen'}. Dat duurt ongeveer ${mins<60?mins+' minuten':(m=>`${Math.floor(m/60)} uur${m%60?` en ${m%60} minuten`:''}`)(15*Math.round(mins/15))}.${jokersFor(rd)?` ${solo?'Je hebt':'Elk team heeft'} ${jokersFor(rd)>1?'2 jokers':'1 joker'}.`:''}`;check()};
   $('#names').oninput=()=>check();
   setTimeout(()=>AVATARS.forEach(x=>{new Image().src=`avatars/${x.id}.webp`}),1200);
   $('#names').onclick=e=>{
@@ -1412,7 +1418,7 @@ function question(){
   if(r.sing!=null)return singQuestion();
   const m=mult(r),half=r.step===0||t.year,missed=r.step===0&&r.open&&r.dare?.ok===false;
   plate(r.turn,'is aan de beurt');scores(r.turn);
-  q.innerHTML=`<div class="card ask">${BACK}<p class="dim">Voor ${pt(st.pts*m)}</p><h1>${missed?`Had ${esc(S.names[r.turn])} het wel goed?`:r.open&&!solo?`${r.step?'Werd het jaartal':'Werd artiest en/of titel'} goed geraden door ${esc(S.names[r.turn])}?`:st.ask}</h1>${missed?`<p class="dim mid">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:''}
+  q.innerHTML=`<div class="card ask">${BACK}${r.step?`<p class="bonus"><span>Bonusvraag voor ${pt(st.pts*m)}</span></p>`:`<p class="dim">Voor ${pt(st.pts*m)}</p>`}<h1>${missed?`Had ${esc(S.names[r.turn])} het wel goed?`:r.open&&!solo?`${r.step?'Werd het jaartal':'Werd artiest en/of titel'} goed geraden door ${esc(S.names[r.turn])}?`:st.ask}</h1>${r.step&&!r.open?`<p class="dim mid why">${solo?'Je had':esc(S.names[r.turn])+' had'} artiest én titel goed. Daarom krijg${solo?' je':'t '+esc(S.names[r.turn])} deze extra vraag.</p>`:''}${missed?`<p class="dim mid">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:''}
   ${solo?`<form id="f">${r.step?`<input id="g" aria-label="Jaartal" autocomplete="off" enterkeyhint="done" type="number" inputmode="numeric">`:`<input id="g" aria-label="Artiest" placeholder="Artiest" autocomplete="off" autocapitalize="words" enterkeyhint="next"><input id="gt" aria-label="Titel" placeholder="Titel" autocomplete="off" autocapitalize="words" enterkeyhint="done" style="margin-top:10px">`}<button class="main wide" style="margin-top:12px" ${r.heard?'':'disabled'}>Controleer</button></form>`
   :r.open?`${r.step?`<p class="shown">${esc(st.get(t))}</p>`:bothShown(t)}<div class="row judge ${half?'three':''}"><button class="no" id="no"><i class="num">0</i>${r.step?'Fout':'Artiest en titel fout'}</button>${half?`<button class="near" id="near"><i class="num">${st.part*m}</i>${r.step?'Bijna':'Alleen artiest of alleen titel'}</button>`:''}<button class="yes" id="yes"><i class="num">${st.pts*m}</i>${r.step?'Goed':'Allebei goed'}</button></div>`
   :`<button class="main wide" id="show" ${r.heard?'':'disabled'}>Toon het antwoord</button>${canDare(r)?`<button class="wide dare" id="dare" ${r.heard?'':'disabled'}>${others(r).length===1?esc(S.names[others(r)[0]])+': wij':'Wij'} weten het beter!</button>`:''}`}${jokerButton(r)}</div>`;
