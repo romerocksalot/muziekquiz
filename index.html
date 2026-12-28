@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deuntje"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=3"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png?v=2"><link rel="icon" href="apple-touch-icon.png?v=2">
-<meta name="version" content="2026-12-28.29">
+<meta name="version" content="2026-12-28.30">
 <title>Deuntje</title>
 <style>
 :root{color-scheme:dark;--bg:var(--n0);--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -2136,7 +2136,7 @@ function jokerQuestion(){
 const crumbs=()=>{const now=roundNow(),all=lastRound();return`<div class="crumbs ${all>15?'many':''}" role="img" aria-label="Ronde ${now} van ${all}">${Array.from({length:all},(_,i)=>`<i class="${i+1<now?'was':i+1===now?'now':''}">${i+1===now?'Ronde '+now:i+1===all?all:''}</i>`).join('')}</div>`};
 // Bovenaan de uitslag: de stand, met daaronder hoe ver het spel is.
 const topBar=()=>`<div class="top"><div class="players" id="scores" aria-label="Stand"></div>${crumbs()}</div>`;
-const nextButtons=final=>`<button class="main wide right" id="next">${final?'Naar de uitslag':'Ga naar volgende vraag'}</button>`;
+const nextButtons=final=>`<button class="main wide right" id="next">${final?'Naar de uitslag':'Volgende vraag'}</button>`;
 function bindNext(){
   on('#next',async()=>{await stop().catch(()=>{});if(timeUp())return end();
     await nextRound();
