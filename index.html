@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-28.6">
+<meta name="version" content="2026-12-28.7">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -49,8 +49,13 @@ code{background:var(--fill);padding:3px 8px;border-radius:7px;word-break:break-a
 .r+.r::before{content:"";position:absolute;top:0;left:18px;right:0;height:.5px;background:var(--line)}
 .r>span{margin:0;flex:0 0 auto}.r select,.r input{flex:1;min-width:0;width:auto;background-color:transparent;text-align:right;text-align-last:right;color:var(--dim)}
 .r input{padding-right:12px}.r input:focus{color:var(--ink)}
-#names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:4px 18px 18px}
+#names{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding:4px 18px 18px}
 #names input{background:rgba(0,0,0,.26);border-radius:16px;min-height:50px;box-shadow:inset 0 2px 5px rgba(0,0,0,.26),0 .5px 0 rgba(255,255,255,.2)}#names .bad{color:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad)}
+.nm{display:flex;align-items:center;gap:10px}.nm input{flex:1;min-width:0}.avb{flex:none;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;background:none;box-shadow:0 0 0 2px rgba(255,255,255,.45),0 6px 16px rgba(0,0,0,.35)}
+svg.ava{display:block;width:100%;height:100%;flex:none;fill:none!important;stroke:none!important;filter:none!important;animation:none!important}
+.avas{width:min(760px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:auto;padding:0;border:0;border-radius:28px;color:var(--ink);background:#4a1230;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px .5px rgba(255,255,255,.35);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.avas::backdrop{background:rgba(20,0,12,.7)}
+.ah{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 10px 10px 20px;background:#4a1230}.ah h2{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ah button{flex:none;width:auto;margin:0}
+.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;padding:4px 12px 20px}.ag button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-width:0;padding:8px 3px;border-radius:18px;background:none;box-shadow:none;color:var(--ink);font-size:.8rem;line-height:1.2;text-align:center}.ag .ava{width:64px;height:64px;margin-bottom:4px}.ag b{font-weight:600;max-width:100%;hyphens:auto;overflow-wrap:anywhere}.ag small{color:var(--dim);font-size:.72rem}.ag [aria-pressed=true]{background:rgba(255,198,88,.24);box-shadow:inset 0 0 0 2px var(--acc)}.ag :disabled{opacity:.35}
 .stack{display:block;padding:12px 18px 14px}.stack>span{display:block;margin-bottom:9px}
 .step{margin-left:auto;display:flex;align-items:center;gap:4px;padding-right:6px}.step b{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
 .step button{width:44px;min-height:40px;padding:0;border-radius:12px;font-size:1.35rem;line-height:1}
@@ -190,6 +195,14 @@ em{font-style:normal}.over em{display:inline-grid;place-items:center;width:128px
 .c1 .blk{--a:#ffdf83;--b:#e39a1b;--d:#fff0bd;--k:#6b3a00}.c2 .blk{--a:#eef1f6;--b:#98a1b1;--d:#fff;--k:#3d4656}.c3 .blk{--a:#eab183;--b:#a55a2a;--d:#ffd9b8;--k:#4f2205}
 .blk b{font-size:min(15dvh,5.200rem);font-weight:800;line-height:1;letter-spacing:-.04em;text-shadow:0 1.500px 0 rgba(255,255,255,.6),0 -1px 1px rgba(60,20,0,.35)}.c2 b{font-size:min(10.500dvh,3.900rem)}.c3 b{font-size:min(8dvh,3.100rem)}.blk small{color:inherit;font-weight:600;font-size:.9rem;opacity:.85}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.players .ava{position:absolute;left:8px;top:50%;width:34px;height:34px;transform:translateY(-50%)}.players div:has(>.ava){position:relative;padding-left:48px}
+@media(max-width:560px){.players:has(>:nth-child(4)) div{padding:5px 4px 4px;gap:0 4px}.players:has(>:nth-child(4)) .ava{position:static;order:0;width:26px;height:26px;transform:none}.players:has(>:nth-child(4)) em{flex-direction:column;gap:1px}.players:has(>:nth-child(4)) em:has(i+i) .hat{width:12px;height:12px}}
+.plate:has(>.ava){padding-inline:84px}.plate>.ava{position:absolute;left:14px;top:50%;width:60px;height:60px;margin-top:-30px;filter:none}
+.over em .ava{width:100%;height:100%}.over .beg{display:flex;align-items:center;justify-content:center;gap:12px}.over .beg .ava{width:48px;height:48px}.opts>*>.ava{width:44px;height:44px}
+.tm u{position:relative;flex:0 0 28px;height:28px;border-radius:50%;text-decoration:none;box-shadow:0 0 0 2.5px var(--c)}.tm u i{position:absolute;right:-6px;bottom:-5px;width:16px;height:16px;font-size:.68rem;background:var(--c)}.tm{gap:10px}
+.fc{display:flex;justify-content:center;margin-bottom:5px}.fc .ava{width:46px;height:46px}.fc .ava+.ava{margin-left:-14px}.c1 .fc .ava{width:60px;height:60px}.fr .ava{display:inline-block;width:28px;height:28px;margin:0 8px 0 2px;vertical-align:middle}
+@media(min-width:700px) and (min-height:700px){.ag{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px 6px}.ag button{font-size:.95rem}.ag small{font-size:.84rem}.ag .ava{width:88px;height:88px}}
+#names+.sub{margin:-8px 18px 16px}
 </style></head><body><main><div id="msg" role="alert"></div><div id="app"></div></main>
 <script>
 'use strict';
@@ -1010,6 +1023,83 @@ addEventListener('resize',fit);
 // Twee vragen per nummer, samen 7 punten.
 const ABOUT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.200c1.700-1.600 3.300-1.600 5 0s3.300 1.600 5 0M7 14.800c1.700-1.600 3.300-1.600 5 0s3.300 1.600 5 0"/></svg>';
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.8 12.6 3.5 3.6 7-8.2"/></svg>',CROSS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8 8 8m0-8-8 8"/></svg>';
+// Avatars: vijftig stickers in een stijl. Per regel: sleutel, naam, eventuele verwijzing, achtergrond en de tekening.
+// Een vorm is kleur:pad. @ is een cirkel of ovaal, # een vak, * een ster. ! is zonder rand, 3~ een lijn met rand, 2= een lijn zonder rand, ^40; draait alles.
+const INK={W:'#fff6e8',Y:'#ffc94d',R:'#f0384f',O:'#ff8b3d',G:'#38c172',B:'#4a93ff',T:'#2cc3c9',P:'#9a6bf2',K:'#ff7fb4',S:'#cdd5e2',N:'#b06f3f',X:'#5d4052',D:'#2b0a1c'};
+const DISC={r:'#d93a52',o:'#ee8431',y:'#f3bd3c',g:'#2f9f68',t:'#1d94a3',b:'#3b72d6',p:'#7449cf',k:'#e2689f',n:'#3a2468',c:'#ecd2b2'};
+const AVATARS=`noot|Muzieknoot||p|W3.5~:M24 22v23M45.5 16v23/W:@19.5,45,6.5,5,-20/W:@41,39,6.5,5,-20/W:M22 19l25-6.500v8L22 27z
+sleutel|G-sleutel||t|W4~:M26 47c0 7 10 6 9-1L30 17c-1-7 7-8 6 0-1 8-14 11-14 21 0 11 18 10 18-1 0-9-13-8-13 0 0 3 2 4 4 4
+elektrisch|Elektrische gitaar||b|^40;R:M24 33c-3-4-9-1-8 4 1 4 2 5 0 9-2 6 4 11 16 11s18-5 16-11c-2-4-1-5 0-9 1-5-5-8-8-4-3 3-13 3-16 0z/N:#29.5,9,5,28,1/Y:M28 4h9l-1 9h-7z/W:#26,40,12,3.5,1/W:#26,46.500,12,3.5,1/W1=:M32 10v42
+akoestisch|Akoestische gitaar||g|^40;O:M32 26c-7 0-10 4-9 9 .6 3-5 5-5 12 0 7 6 11 14 11s14-4 14-11c0-7-5.600-9-5-12 1-5-2-9-9-9z/D:@32,41,4.5/N:#29.5,9,5,28,1/N:#28,4,8,8,1.5/D2.5=:M27 51h10/W1=:M32 10v40
+vliegendev|Rockgitaar||r|^40;Y:M28 30L14 52c2 6 8 6 11 2l7-10 7 10c3 4 9 4 11-2L36 30z/N:#29.5,9,5,26,1/W:M32 2l6 6-6 6-6-6z/D:#28,37,8,3,1/W1=:M32 12v30
+viool|Viool||t|^35;N:M28 24c-8 0-10 4-9 8 .5 2 2 3 2 5s-5 3-5 10c0 6 5 9 12 9s12-3 12-9c0-7-5-8-5-10s1.500-3 2-5c1-4-1-8-9-8z/D:#26,10,4,24,1/N:@28,8,3.5/W:#25,47,6,6,1/D1.5=:M23 40v5M33 40v5/W1=:M28 14v36/W2.5~:M49 12v42
+piano|Pianotoetsen||r|W:#11,21,8.4,27,1.5/W:#19.4,21,8.4,27,1.5/W:#27.8,21,8.4,27,1.5/W:#36.200,21,8.4,27,1.5/W:#44.600,21,8.4,27,1.5/D:#16.7,21,5.4,16,1/D:#25.1,21,5.4,16,1/D:#41.900,21,5.4,16,1/Y:#10,16,44,7,2.5
+synth|Synthesizer||k|^-12;P:#8,19,48,27,5/W:#12,32,40,10,1/D1.5=:M17 32v10M22 32v10M27 32v10M32 32v10M37 32v10M42 32v10M47 32v10/Y:@16,25.500,2.6/Y:@24,25.500,2.6/T:#31,22.500,20,6,1.5
+trommel|Trommel||y|R:M13 29v15c0 5 8 9 19 9s19-4 19-9V29z/W2=:M15 35l7 14 10-12 10 12 7-14/W:@32,29,19,8/N3.5~:M17 9l14 18M48 10L35 26/N:@17,9,2.5/N:@48,10,2.5
+bongo|Bongo's||g|O:M11 27l4 22c5 4 11 4 15 0l3-22z/W:@22,27,11,5/R:M34 24l3 25c4 4 10 4 13 0l4-25z/W:@44,24,10,5/Y2=:M14.500 39c5 2 11 2 17 0M36 37c4 2 11 2 16 0
+trompet|Trompet||p|^-20;Y4~:M12 29h28/Y3~:M21 29c-7 0-7 13 0 13h14c7 0 7-13 0-13/Y:M38 25c6-1 11-4 14-9v26c-3-5-8-8-14-9z/Y:#21,17,4,14,1.5/Y:#27,17,4,14,1.5/Y:#33,17,4,14,1.5/W:#8,25.500,5,7,1.5
+saxofoon|Saxofoon||b|Y:M27 10H15v5h7c2 0 2 2 2 4v20c0 10 5 15 12 15s13-6 13-15v-6h5l-3-7H37l-2 7h3v7c0 3-1 4.500-3 4.500S32 43 32 40V18c0-5-1-8-5-8z/W:@28,22,2.2/W:@28,29,2.2/W:@28,36,2.2
+mondharmonica|Mondharmonica||o|^-14;S:#9,20,46,11,5/S:#9,34,46,11,5/R:#8,27,48,11,2/D:#11.500,30,4,5,.5/D:#17.300,30,4,5,.5/D:#23.100,30,4,5,.5/D:#28.900,30,4,5,.5/D:#34.700,30,4,5,.5/D:#40.500,30,4,5,.5/D:#46.300,30,4,5,.5
+accordeon|Accordeon||t|W:M20 21l4-3 4 3 4-3 4 3 4-3 4 3v24l-4 3-4-3-4 3-4-3-4 3-4-3z/D2=:M24 19v28M28 21v24M32 19v28M36 21v24M40 19v28/R:#8,17,14,32,3.5/R:#42,17,14,32,3.5/W:#11,21,7,24,1/D1.5=:M11 27h7M11 33h7M11 39h7/Y:@49,25,2.3/Y:@49,33,2.3/Y:@49,41,2.3
+harp|Harp||r|W1.5=:M25 18v30M30 21v22M35 23v14M40 22v9/Y4.5~:M20 52V17c0-7 7-8 9-3 4 8 13 2 18 8L23 52z
+banjo|Banjo||p|^40;Y:@32,43,15/W:@32,43,11/N:#29.5,8,5,25,1/N:#28,2,8,9,1.5/D2.5=:M28 49h8/D1=:M31 10v39M33 10v39
+tamboerijn|Tamboerijn||b|O:@32,32,21/W:@32,32,14/Y:@32,14.500,3.7/Y:@47.200,23.300,3.7/Y:@47.200,40.700,3.7/Y:@32,49.500,3.7/Y:@16.800,40.700,3.7/Y:@16.800,23.300,3.7
+triangel|Triangel||k|S4.5~:M37 47h13L32 16 14 47h13/Y3.5~:M50 14L39 35
+maracas|Sambaballen||y|N4.5~:M26 30l8 22M40 31L29 52/R:@22,20,10,12,-22/G:@44,22,10,12,22/W2.5=:M14 21l14-6M16 26l14-6M36 18l14 6M35 23l13 6
+xylofoon|Xylofoon||n|N3.5~:M9 24l46 4M9 41l46-4/R:#9,14,6.5,36,2/O:#17,16.500,6.5,31,2/Y:#25,19,6.5,26,2/G:#33,21,6.5,22,2/B:#41,23,6.5,18,2/P:#49,25,6.5,14,2
+microfoon|Microfoon||o|^35;D:M26 28h12l-3 27h-6z/S:@32,18,12/D1.5=:M21 14h22M20 19h24M22 24h20M27 7.500v21M32 6v24M37 7.500v21/Y:#24,27,16,5.5,2
+retromicrofoon|Showmicrofoon||r|S:#30,38,4,12,1/S:#21,48,22,6,3/S:#19,9,26,32,12/D2.5=:M20 19h24M20 24.500h24M20 30h24/Y:#30,9,4,32,1
+koptelefoon|Koptelefoon||g|W5~:M15 38v-6a17 17 0 0 1 34 0v6/R:#9,32,12,19,5/R:#43,32,12,19,5/W2.5=:M13 37v8M51 37v8
+lp|Langspeelplaat||y|D:@32,32,23/X1.2=:@32,32,19.5/X1.2=:@32,32,16/X1.2=:@32,32,12.5/R:@32,32,9/W:@32,32,2.2/W2=:M16 25c2-4 5-7 9-9
+cassette|Cassettebandje||t|W:#9,17,46,31,4/O:#13,21,38,14,2/D:#18,24,28,8,4/W:@24,28,3.2/W:@40,28,3.2/S:M18 48l3-8h22l3 8z/D:@26,44.500,1/D:@38,44.500,1
+cd|Compact disc||p|S:@32,32,23/K!:M32 32L13 20c2-3 4-5 6-6z/Y!:M32 32L19 14c2-1.500 4-2.500 6-3z/T!:M32 32L25 11c2-.7 5-1 7-1z/K!:M32 32l19 12c-2 3-4 5-6 6z/Y!:M32 32l13 18c-2 1.500-4 2.500-6 3z/T!:M32 32l7 21c-2 .7-5 1-7 1z/W:@32,32,9/D:@32,32,3.5
+gettoblaster|Gettoblaster||r|S3.5~:M19 21v-9h26v9/Y:#7,20,50,30,5/D:@19,36.500,9/S:@19,36.500,4/D:@45,36.500,9/S:@45,36.500,4/W:#28.500,33,7,10,1/T:#26,23.500,12,5.5,1/D2.5=:M12 24.500h7M45 24.500h7
+jukebox|Jukebox||b|R:M13 54V29a19 19 0 0 1 38 0v25z/Y:M18 54V29a14 14 0 0 1 28 0v25z/T:M23 32v-3a9 9 0 0 1 18 0v3z/W:#21.500,35,21,6,1/D1.5=:M26.500 35v6M32 35v6M37.500 35v6/P:#22,44,20,10,1/D2=:M27 44v10M32 44v10M37 44v10
+grammofoon|Grammofoon||g|N:#12,43,34,11,2.5/D:@28,42,15,4/R:@28,42,5,1.5/Y4~:M36 41c9 0 12-5 8-12/Y:M45 31c-3 3-6 1-9-2-6 0-14 0-18 4-7-5-7-19 0-24 11-2 25 6 27 22z/O:@16.500,21,5.5,12,-8
+radio|Transistorradio||k|S3~:M38 20L50 8/T:#8,19,48,31,7/W:@23,34.500,10.5/D2=:M16 30h14M14 34.500h18M16 39h14/W:#38,24.500,14,7,1.5/R2=:M47 24.500v7/Y:@41.500,41,3.3/Y:@49.500,41,3.3
+speler|Muziekspeler||o|W:#18,8,28,48,7/T:#22,12,20,16,2/D!:M29 24.500a2.200 2.200 0 1 1-1.600-2.100V16l8-1.500v7.500a2.200 2.200 0 1 1-1.600-2.100V17l-4.800 1z/S:@32,42,9.5/W:@32,42,3.5
+versterker|Versterker||c|R:#9,11,46,43,5/Y:#13,15,38,9,2/D:@19,19.500,2/D:@27,19.500,2/D:@35,19.500,2/D:@45,19.500,2/X:#13,27,38,23,2/S:@32,38.500,9.5/D:@32,38.500,4
+discobal|Discobal||n|S2.5=:M32 1v12/S:@32,34,21/K!:#25,21,7,6,0/T!:#39,27.500,7,6,0/Y!:#18,34,7,6,0/P!:#32,40.500,7,6,0/W!:#25,27.500,7,6,0/W!:#32,34,7,6,0/D1.2=:M15.500 21h33M12 27.500h40M11 34h42M12 40.500h40M15.500 47h33M32 13v42/D1.2=:@32,34,7.5,21/D1.2=:@32,34,15,21/W:M48 9l2 6 6 2-6 2-2 6-2-6-6-2 6-2z
+plectrum|Plectrum||y|P:M32 55C21 46 11 30 13 19c2-10 36-10 38 0 2 11-8 27-19 36z/W:M35 17L23 34h7l-3 12 13-17h-8l5-12z
+metronoom|Metronoom||t|N:M24 9h16l10 45H14z/W:M27 15h10l6 27H21z/D1.5=:M30 20h4M29 26h6M28.500 32h7/Y3.5~:M32 44L43 13/R:M35.500 24l7 2.500-2 6-7-2.500z/N:#16,43,32,11,1
+peper|Rode peper|Red Hot Chili Peppers|c|R:M20 21c8-7 22-5 24 7 1.500 11-8 21-25 27 6-8 8-14 5-20-3-4-7-9-4-14z/G4~:M28 17c-1-4 0-7 4-9/G:M17 24c1-6 6-9 12-8 5 0 8 2 10 6-4-1-6 0-8 3-3-3-5-3-7 0-2-2-4-2-7-1z/W2.5=:M38 28c1 5-1 9-5 13
+lippen|Rode lippen|The Rolling Stones|y|R:M8 30c6-8 13-14 18-14 3 0 4 2 6 2s3-2 6-2c5 0 12 6 18 14-5 11-14 19-24 19S13 41 8 30z/D:M14 30c6-4 11-5 18-5s12 1 18 5c-5 6-11 9-18 9s-13-3-18-9z/W!:M18.500 29c4-2 8-3 13.500-3s9.500 1 13.500 3c-3 3-8 4-13.500 4s-10.500-1-13.500-4z/D1.2=:M27 26v7M32 26v7M37 26v7/W2.5=:M17 24c3-3 5-4 8-5M27 44c3 1 7 1 10 0
+prisma|Prisma|Pink Floyd|n|W2.5=:M3 39l22-8/T:M32 13l20 35H12z/W!:M25 31l14-3 1.500 6z/R2.2=:M39 27l20 3/O2.2=:M39.800 28.500l19 4/Y2.2=:M40.600 30l18 5/G2.2=:M41.400 31.500l17 6/B2.2=:M42.200 33l16 7/P2.2=:M43 34.500l14.500 8
+banaan|Banaan|The Velvet Underground|p|Y:M14 14c-3 17 4 32 17 38 9 4 19 2 23-3 2-3 0-5-3-5-18 1-29-11-30-30z/N:M13 8h8l0 8-7.500-1z/N:M51 43c4 0 6 3 3 7l-4-1z/D2=:M18 24c2 13 11 23 25 25
+zebrapad|Zebrapad|The Beatles|g|X:M21 11h22l13 42H8z/W:M22.500 15h19l1 4.500h-21z/W:M20 24h24l1.500 5.500h-27z/W:M17 34h30l2 6.500H15z/W:M14 45h36l2.500 6h-41z
+bliksem|Bliksemschicht|David Bowie|o|R:M38 6L15 35h13l-6 23 27-33H35l9-19z/B:M38 6h6l-9 19h14L22 58l5-16 11-13H27z
+onderzeeer|Gele onderzeeër|The Beatles|b|R:M13 31l-6-5v22l6-6z/R3~:M34 17V9h6/O:M25 27l2-11h13l2 11z/Y:M10 37c0-8 9-12 22-12s23 4 23 12-10 13-23 13-22-5-22-13z/W:@21,37,4/W:@32.500,37,4/W:@44,37,4
+biljet|Bankbiljet aan de haak|Nirvana|t|G:M10 27c8-6 15 4 23 0 7-4 14-5 21-2v19c-7-3-14-1-20 2-9 4-16-6-24-1z/W:@31,36.500,6.5/D2=:M33.500 33.500c-3-2-6 0-4.500 2s5 1 4.500 3.500-4 2-5 .5M31 31.500v10/S2.5~:M49 4v19c0 7-9 7-9 0l2-3
+muur|Witte muur|Pink Floyd|r|W:#10,14,13,8.5,1/W:#23.500,14,17,8.5,1/W:#41,14,13,8.5,1/W:#9,23,21,8.5,1/W:#30.500,23,24.500,8.5,1/W:#9,32,13,8.5,1/Y:#22.500,32,19,8.5,1/W:#42,32,13,8.5,1/W:#11,41,20,8.5,1/W:#31.500,41,21,8.5,1
+plateauzool|Plateauzool|ABBA|b|K:M19 9h17v18c0 5 5 7 11 9 5 2 7 5 7 9H19z/Y:M18 44h37v10H33l-2-4-2 4H18z/W:*27.500,22,6/W2=:M40 36l3-3M44 38l2-3
+sterrenbril|Sterrenbril|Elton John|k|Y3.5~:M28 31c2-3 6-3 8 0/Y:*20,33,15/Y:*44,33,15/P:*20,33,9/P:*44,33,9
+kroon|Kroon|Queen|p|Y:M11 20l10 9 11-17 11 17 10-9-4 28H15z/R:#14,45,36,8,2.5/W:@11,19,3.5/W:@32,11,3.5/W:@53,19,3.5/T:@32,37,3.7/K:@22,38,2.7/K:@42,38,2.7
+handschoen|Glitterhandschoen|Michael Jackson|n|W:M22 48V39l-9-9c-4-5 2-9 6-5l5 5V14c0-5 7-5 7 0v-2c0-5 7-5 7 0v3c0-5 6.500-5 6.500 0v6c0-5 6-5 6 0v16c0 6-2 9-5 11z/D2=:M31 14v13M38 15v12M44.500 20v8/S:#20,46,27,8,2.5/Y:M12 9l1.500 4.500L18 15l-4.500 1.500L12 21l-1.500-4.500L6 15l4.500-1.500z/Y!:@30,34,1.5/Y!:@37,37,1.5/Y!:@28,41,1.5/Y!:@43,34,1.5/Y!:@35,31,1.5
+regen|Paarse regen|Prince|y|P4~:M21 41l-4 11M32 41l-4 11M43 41l-4 11/W:M19 37c-10 0-11-13-1-14 0-11 14-14 19-5 7-3 14 3 12 9 8 2 6 10-1 10z
+roos|Roos|Guns N' Roses|c|G4~:M32 34v22/G:M32 51c-9 2-14-3-14-8 8-1 13 2 14 8z/G:M32 47c7 1 12-3 12-8-7 0-11 3-12 8z/R:@32,22,15/R:M17 19c0 12 7 18 15 19 8-1 15-7 15-19-6 0-11 3-15 9-4-6-9-9-15-9z/D2=:M26 17c1-6 12-6 12 0 0 5-8 6-8 1`.split('\n').map(l=>{const[id,name,by,bg,art]=l.split('|');return{id,name,by,bg,art}});
+const AVA=Object.fromEntries(AVATARS.map(a=>[a.id,a]));
+const avatarSvg=id=>{
+  const a=AVA[id];if(!a)return'';let turn='';
+  const geo=d=>{
+    const n=d.slice(1).split(',').map(Number);
+    if(d[0]==='@')return`<ellipse cx="${n[0]}" cy="${n[1]}" rx="${n[2]}" ry="${n[3]||n[2]}" transform="rotate(${n[4]||0} ${n[0]} ${n[1]})"`;
+    if(d[0]==='#')return`<rect x="${n[0]}" y="${n[1]}" width="${n[2]}" height="${n[3]}" rx="${n[4]||0}"`;
+    if(d[0]==='*')return`<path d="M${Array.from({length:10},(_,i)=>{const r=n[2]*(i%2?.5:1),h=(i*36-90)*Math.PI/180;return`${(n[0]+r*Math.cos(h)).toFixed(1)} ${(n[1]+r*Math.sin(h)).toFixed(1)}`}).join('L')}z"`;
+    return`<path d="${d}"`};
+  const art=a.art.replace(/^\^(-?\d+);/,(_,g)=>{turn=` transform="rotate(${g} 32 32)"`;return''}).split('/').map(x=>{
+    const[,c,w,k,d]=x.match(/^(\w)([\d.]*)([!~=]?):(.*)$/),g=geo(d),col=INK[c];
+    return k==='~'?`${g} fill="none" stroke="${INK.D}" stroke-width="${+w+3.6}"/>${g} fill="none" stroke="${col}" stroke-width="${w}"/>`:k==='='?`${g} fill="none" stroke="${col}" stroke-width="${w}"/>`:`${g} fill="${col}"${k==='!'?'':` stroke="${INK.D}" stroke-width="1.8"`}/>`}).join('');
+  return`<svg class="ava" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${DISC[a.bg]}"/><path d="M32 0a32 32 0 0 1 32 32c0 4-1 8-2 11C52 28 24 20 1 25 4 11 17 0 32 0z" fill="#fff" fill-opacity=".14"/><g${turn} stroke-linecap="round" stroke-linejoin="round">${art}</g></svg>`};
+// De avatar van een team. Een ouder bewaard spel heeft er nog geen; dan krijgt elk team een vaste.
+const avaOf=i=>avatarSvg(AVA[S.avatars?.[i]]?S.avatars[i]:['noot','elektrisch','lp','microfoon'][i%4]);
+// Kiesscherm met alle avatars. Wat een ander team al heeft, is niet te kiezen.
+function pickAvatar(now,taken,who,done){
+  const d=document.createElement('dialog');d.className='avas';d.setAttribute('aria-label','Kies een avatar');
+  d.innerHTML=`<div class="ah"><h2>Avatar voor ${esc(who)}</h2><button type="button" class="link" id="aclose">Sluiten</button></div><div class="ag">${AVATARS.map(a=>`<button type="button" data-a="${a.id}" aria-pressed="${a.id===now}" ${taken.includes(a.id)?'disabled':''}>${avatarSvg(a.id)}<b>${esc(a.name)}</b><small>${taken.includes(a.id)?'Al gekozen':esc(a.by)}</small></button>`).join('')}</div>`;
+  document.body.append(d);d.onclose=()=>d.remove();
+  d.onclick=e=>{const b=e.target.closest('button');if(e.target===d||b?.id==='aclose')return d.close();if(b?.dataset.a){done(b.dataset.a);d.close()}};
+  d.showModal();d.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'center'});
+}
 const SWAP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
 const HAT='<svg class="hat" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 17.5 3.4 9.3c2.300-.4 4 .5 5 2.300C8.600 8.200 9.700 5.700 12 4c2.300 1.700 3.400 4.200 3.600 7.600 1-1.800 2.700-2.700 5-2.300l-1.800 8.200z"/><path d="M5.200 20.300h13.600"/><circle cx="3.300" cy="8.300" r="1.700"/><circle cx="12" cy="3.200" r="1.700"/><circle cx="20.700" cy="8.300" r="1.700"/></svg>';
 const BACK='<button class="back" id="undo" aria-label="Vorige antwoord terugdraaien" hidden><svg viewBox="0 0 24 24"><path d="M8.500 5 4 9.500 8.500 14M4.500 9.500H14a5.500 5.500 0 0 1 0 11h-3"/></svg></button>';
@@ -1069,6 +1159,8 @@ async function home(){
   if(sp){loadSdk();app.innerHTML=hero()+'<p class="mid dim">Afspeellijsten laden…</p>'}
   const lists=sp?(await pages('/me/playlists?limit=50')).filter(Boolean):[],o=store.get('opts',{});
   const names=Array.isArray(o.names)&&o.names.length?o.names.slice(0,4).map(n=>/^(Speler|Team) \d+$/.test(n)?'':n):['',''];
+  // Elk team begint met een eigen avatar: die van de vorige keer, en anders een willekeurige.
+  const avatars=[];for(let i=0;i<4;i++){const a=o.avatars?.[i];avatars.push(AVA[a]&&!avatars.includes(a)?a:shuffle(AVATARS.map(x=>x.id).filter(x=>!avatars.includes(x)&&!o.avatars?.includes(x)))[0])}
   const opt=(v,t,c)=>`<option value="${esc(v)}" ${String(v)===String(c)?'selected':''}>${esc(t)}</option>`;
   const g=saved(),pts=g&&(S={log:g.log,names:g.names,round:null},g.names.map((n,i)=>[n,total(i)]).sort((a,b)=>b[1]-a[1]));
   if(g&&g.src!=='free')loadSdk();
@@ -1079,7 +1171,7 @@ async function home(){
   <div class="r stack" id="genl"><span>Genres</span><div class="chips" role="group" aria-label="Genres"><button type="button" data-g="">Alles</button>${Object.entries(GENRES).map(([k,l])=>`<button type="button" data-g="${k}">${esc(l)}</button>`).join('')}</div></div>
   <div class="r stack"><span>Aantal ronden</span><select id="rounds" hidden>${ROUNDS.map(m=>opt(m,m,o.rounds||10)).join('')}</select><div class="chips" role="group" aria-label="Aantal ronden">${ROUNDS.map(m=>`<button type="button" data-m="${m}">${m}</button>`).join('')}</div><p id="est" class="sub" aria-live="polite"></p></div>
   <div class="r stack"><span>Moeilijkheid</span><select id="level" hidden>${Object.entries(LEVELS).map(([k,l])=>opt(k,l.label,o.level||'normal')).join('')}</select><div class="chips" role="group" aria-label="Moeilijkheid">${Object.entries(LEVELS).map(([k,l])=>`<button type="button" data-l="${k}">${l.label}</button>`).join('')}</div></div></div>
-  <div class="card list"><div id="pl"><div class="r"><span>Teams</span><select id="count" hidden>${[1,2,3,4].map(n=>opt(n,n,names.length)).join('')}</select><div class="step"><button type="button" data-d="-1" aria-label="Minder teams">−</button><b id="cnt" aria-live="polite"></b><button type="button" data-d="1" aria-label="Meer teams">+</button></div></div><div id="names"></div></div></div>
+  <div class="card list"><div id="pl"><div class="r"><span>Teams</span><select id="count" hidden>${[1,2,3,4].map(n=>opt(n,n,names.length)).join('')}</select><div class="step"><button type="button" data-d="-1" aria-label="Minder teams">−</button><b id="cnt" aria-live="polite"></b><button type="button" data-d="1" aria-label="Meer teams">+</button></div></div><div id="names"></div><p class="sub">Tik op het plaatje om een avatar te kiezen.</p></div></div>
   <div class="card list" id="devl" hidden><label class="r"><span>Geluid via</span><select id="dev"><option value="browser">Dit apparaat</option></select></label></div>
   ${sp?'<p class="foot">In de Spotify-app op je telefoon of tv staat de titel in beeld. Leg dat scherm dus even weg.</p>':''}
   <details class="card list"><summary>Fragment aanpassen</summary>
@@ -1116,11 +1208,18 @@ async function home(){
   const sync=()=>{
     const n=+$('#count').value,solo=n===1;$('#decl').hidden=$('#genl').hidden=$('#list').value!=='random';paint();
     app.querySelectorAll('[data-name]').forEach((x,i)=>names[i]=x.value);
-    if(app.querySelectorAll('[data-name]').length!==n)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<input data-name aria-label="Naam team ${i+1}" autocomplete="off" maxlength="30" autocapitalize="words" enterkeyhint="done" placeholder="Naam team ${i+1}" value="${esc(names[i]??'')}">`).join('');
+    if(app.querySelectorAll('[data-name]').length!==n)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<div class="nm"><button type="button" class="avb" data-av="${i}" aria-label="Avatar van team ${i+1} kiezen: ${esc(AVA[avatars[i]].name)}">${avatarSvg(avatars[i])}</button><input data-name aria-label="Naam team ${i+1}" autocomplete="off" maxlength="30" autocapitalize="words" enterkeyhint="done" placeholder="Naam team ${i+1}" value="${esc(names[i]??'')}"></div>`).join('');
     $('#cnt').textContent=n;app.querySelector('[data-d="-1"]').disabled=n<2;app.querySelector('[data-d="1"]').disabled=n>3;
     const c=conf(),rd=+$('#rounds').value,p=plan(rd,n),songs=p.c*n,asks=p.a*n,mins=5*Math.max(1,Math.round((songs*roundSecs(c.secs,solo?'solo':'group',n)+n*75+asks*45)/300));
     $('#est').textContent=`${rd} ronden${solo?'':` met ${n} teams`}: ${songs} nummers${c.secs?` van ${c.secs} seconden`:', helemaal afgespeeld'}, ${n} keer meezingen en ${asks} tussenvra${asks===1?'ag':'gen'}. Dat duurt ongeveer ${mins<60?mins+' minuten':(m=>`${Math.floor(m/60)} uur${m%60?` en ${m%60} minuten`:''}`)(15*Math.round(mins/15))}. ${solo?'Je hebt':'Elk team heeft'} ${jokersFor(rd)>1?'2 jokers':'1 joker'}.`;check()};
   $('#names').oninput=()=>check();
+  $('#names').onclick=e=>{
+    const b=e.target.closest('[data-av]');if(!b)return;const i=+b.dataset.av,n=+$('#count').value;
+    pickAvatar(avatars[i],avatars.filter((_,k)=>k!==i&&k<n),nameOf(b.nextElementSibling)||`team ${i+1}`,a=>{
+      // Een team dat nu niet meedoet, staat zijn avatar af.
+      const k=avatars.indexOf(a);if(k>=0)avatars[k]=avatars[i];avatars[i]=a;
+      b.innerHTML=avatarSvg(a);b.setAttribute('aria-label',`Avatar van team ${i+1} kiezen: ${AVA[a].name}`);
+      store.set('opts',{...store.get('opts',{}),avatars})})};
   app.querySelectorAll('select').forEach(x=>x.addEventListener('change',sync));sync();
   // Alleen als er echt een ander apparaat te kiezen valt, verschijnt de keuze. Sonos hoort daar nooit bij: dat staat Spotify niet toe.
   seekDevices=async()=>{
@@ -1129,7 +1228,7 @@ async function home(){
   if(sp)seekDevices();else seekDevices=null;
   // Wisselen van muziek: wat al is ingevuld, blijft staan.
   const keep=()=>{const v=Object.fromEntries(['list','level','rounds'].map(k=>[k,$('#'+k).value]));
-    store.set('opts',{...v,list:sp?v.list:o.list,genres,decades,secs2:sp||o.secs2!=='0'||$('#secs').value!=='auto'?$('#secs').value:'0',start2:$('#start').value,names:[...app.querySelectorAll('[data-name]')].map(nameOf)});return v};
+    store.set('opts',{...v,list:sp?v.list:o.list,genres,decades,secs2:sp||o.secs2!=='0'||$('#secs').value!=='auto'?$('#secs').value:'0',start2:$('#start').value,avatars,names:[...app.querySelectorAll('[data-name]')].map(nameOf)});return v};
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{if(b.dataset.s===src)return;msg();keep();try{await openHome(b.dataset.s)}catch(e){msg(e.message)}});
   on('#conn',()=>{keep();setup()});
   on('#go',async()=>{
@@ -1141,7 +1240,7 @@ async function home(){
     try{
       const random=v.list==='random',all=random?[]:await tracks(v.list);
       if(!random&&!all.length)throw Error('In deze lijst staan geen nummers die ik kan gebruiken.');
-      S={mode:entered.length===1?'solo':'group',names:entered,device,...c,level:v.level,decades,genres,queue:random?null:freshFirst(shuffle(byLevel(all,v.level))),rank:entered.map((_,i)=>i),usedArtists:new Set(recent().slice(-60).map(k=>k.split('|')[1]).flatMap(a=>BYNORM.get(a)||[])),usedKeys:new Set(),i:0,log:[],rounds:+v.rounds};
+      S={mode:entered.length===1?'solo':'group',names:entered,avatars:avatars.slice(0,entered.length),device,...c,level:v.level,decades,genres,queue:random?null:freshFirst(shuffle(byLevel(all,v.level))),rank:entered.map((_,i)=>i),usedArtists:new Set(recent().slice(-60).map(k=>k.split('|')[1]).flatMap(a=>BYNORM.get(a)||[])),usedKeys:new Set(),i:0,log:[],rounds:+v.rounds};
       await nextRound();
     }finally{const b=$('#go');if(b)b.textContent='Start spel'}
   });
@@ -1151,8 +1250,8 @@ async function home(){
 // Na elke stap wordt het spel op dit apparaat bewaard, zodat je verder kunt als de app is afgesloten.
 function save(){
   if(!S.round||S.over||!S.log?.length)return;
-  const{names,mode,src,device,secs,start,level,decades,genres,rounds,i,last,rank,kinds,kind}=S;
-  try{store.set('game',JSON.parse(JSON.stringify({v:3,at:Date.now(),names,mode,src,device,secs,start,level,decades,genres,rounds,i,last,rank,kinds,kind,log:S.log,
+  const{names,avatars,mode,src,device,secs,start,level,decades,genres,rounds,i,last,rank,kinds,kind}=S;
+  try{store.set('game',JSON.parse(JSON.stringify({v:3,at:Date.now(),names,avatars,mode,src,device,secs,start,level,decades,genres,rounds,i,last,rank,kinds,kind,log:S.log,
     queue:S.queue&&[...(S.pending?[S.pending]:[]),...S.queue].slice(0,400),usedArtists:[...S.usedArtists],usedKeys:[...S.usedKeys]},(k,v)=>k==='media'||k==='ready'?undefined:v)))}catch{}
 }
 const forget=()=>store.set('game',null);
@@ -1260,12 +1359,12 @@ const roundName=()=>`Ronde ${roundNow()}`;
 function scores(turn){
   const b=$('#scores');if(!b)return;b.hidden=S.mode==='solo';
   const J=jokersFor(S.rounds);
-  b.innerHTML=S.names.map((n,i)=>`<div class="${i===turn?'turn':''}"><span>${esc(n)}</span>${J?`<em role="img" aria-label="Nog ${jokersLeft(i)} van ${J} jokers">${Array.from({length:J},(_,k)=>`<i class="${k<J-jokersLeft(i)?'used':''}">${HAT}</i>`).join('')}</em>`:''}<b>${total(i)}</b></div>`).join('');
+  b.innerHTML=S.names.map((n,i)=>`<div class="${i===turn?'turn':''}">${avaOf(i)}<span>${esc(n)}</span>${J?`<em role="img" aria-label="Nog ${jokersLeft(i)} van ${J} jokers">${Array.from({length:J},(_,k)=>`<i class="${k<J-jokersLeft(i)?'used':''}">${HAT}</i>`).join('')}</em>`:''}<b>${total(i)}</b></div>`).join('');
 }
 // Naamplaatje op de voet van de stolp: wie is er aan de beurt?
 function plate(i,text,joker){
   const p=$('#turn');if(!p||S.mode==='solo')return;
-  const html=`<b>${esc(S.names[i])}</b><span>${text}</span>`;p.hidden=false;p.classList.toggle('jok',!!joker);
+  const html=`${avaOf(i)}<b>${esc(S.names[i])}</b><span>${text}</span>`;p.hidden=false;p.classList.toggle('jok',!!joker);
   if(p.dataset.who!==i+text){p.dataset.who=i+text;p.innerHTML=html;p.classList.remove('new');void p.offsetWidth;p.classList.add('new')}
 }
 // Legt een antwoord vast. part: alleen de artiest of alleen de titel goed, of een jaartal dat er net naast zit.
@@ -1281,17 +1380,17 @@ function answer(ok,part=false){
   if(r.step===1&&(!ok||part)){r.won.push(null);r.step=2}
   question();
 }
-const turnBanner=(why,next)=>banner(`<em>${SWAP}</em><p>${esc(why)}</p><b>${esc(S.names[S.round.turn])}</b><p class="tn">is nu aan de beurt</p><p>${next.turn}</p>`,2600,true);
+const turnBanner=(why,next)=>banner(`<em>${avaOf(S.round.turn)}</em><p>${esc(why)}</p><b>${esc(S.names[S.round.turn])}</b><p class="tn">is nu aan de beurt</p><p>${next.turn}</p>`,2600,true);
 // Tussen twee vragen: het hele scherm laat zien welk team nu aan de beurt is. Tikken gaat meteen door.
-const passBanner=()=>banner(`<em>${SWAP}</em><p>De beurt gaat naar</p><b>${esc(S.names[S.round.turn])}</b><p>${roundName()}</p>`,2400,true);
-const starts=()=>S.mode==='solo'?'':`<p class="tn">${esc(S.names[S.round.turn])} begint</p>`;
+const passBanner=()=>banner(`<em>${avaOf(S.round.turn)}</em><p>De beurt gaat naar</p><b>${esc(S.names[S.round.turn])}</b><p>${roundName()}</p>`,2400,true);
+const starts=()=>S.mode==='solo'?'':`<p class="tn beg">${avaOf(S.round.turn)}${esc(S.names[S.round.turn])} begint</p>`;
 /* ---------- Wij weten het beter ---------- */
 const canDare=r=>S.mode!=='solo'&&!extra(r)&&r.step===0&&!r.open&&!r.dare;
 const others=r=>S.names.map((_,i)=>i).filter(i=>i!==r.turn);
 function pickDare(){
   const r=S.round,l=others(r),go=i=>{r.dare={p:i,ok:null};question()};
   if(l.length===1)return go(l[0]);
-  $('#q').innerHTML=`<div class="card ask"><h1>Welk team weet het beter?</h1><div class="opts">${l.map(i=>`<button data-t="${i}"><i style="background:${TEAMS[i]};box-shadow:none"></i><span><b>${esc(S.names[i])}</b></span></button>`).join('')}</div><button class="link" id="dno">Toch niet</button></div>`;
+  $('#q').innerHTML=`<div class="card ask"><h1>Welk team weet het beter?</h1><div class="opts">${l.map(i=>`<button data-t="${i}">${avaOf(i)}<span><b>${esc(S.names[i])}</b></span></button>`).join('')}</div><button class="link" id="dno">Toch niet</button></div>`;
   document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(+b.dataset.t));$('#dno').onclick=()=>question();fit();
 }
 function dareQuestion(){
@@ -1774,7 +1873,7 @@ function standings(r,fin){
   const log=S.log,m=log.length,cum=ids.map(i=>log.reduce((l,x)=>[...l,l.at(-1)+roundPts(x,i)],[0]));
   const low=Math.min(0,...cum.flat()),top=Math.max(5,...cum.flat()),step=[1,2,5,10,20,25,50,100,200].find(x=>(top-low)/x<=4)||500;
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  box.innerHTML=`<svg role="img" aria-label="${esc('Verloop van de stand. '+now.map(i=>`${S.names[i]||'Punten'}: ${cum[i].join(', ')}`).join('. '))}"></svg>${now.map(i=>`<div class="tm" data-i="${i}"><i style="background:${TEAMS[i]}">${place(was,i)}</i><span><em>${esc(S.names[i]||'Punten')}</em><small></small></span><b>${was(i)}</b></div>`).join('')}<p id="tip" hidden></p>`;
+  box.innerHTML=`<svg role="img" aria-label="${esc('Verloop van de stand. '+now.map(i=>`${S.names[i]||'Punten'}: ${cum[i].join(', ')}`).join('. '))}"></svg>${now.map(i=>`<div class="tm" data-i="${i}"><u style="--c:${TEAMS[i]}">${avaOf(i)}<i>${place(was,i)}</i></u><span><em>${esc(S.names[i]||'Punten')}</em><small></small></span><b>${was(i)}</b></div>`).join('')}<p id="tip" hidden></p>`;
   const svg=box.firstChild,rows=new Map([...box.querySelectorAll('.tm')].map(e=>[+e.dataset.i,e])),tip=box.lastChild;
   let W,H,L=26,R,x,y;
   // Namen die te dicht op elkaar staan, schuiven uit elkaar.
@@ -1855,6 +1954,7 @@ function race(done){
   app.innerHTML=`<div class="race" id="race"><h1 class="mid" id="rt">De race</h1><p class="mid" id="rs">Zo verliep het spel</p><canvas id="rc" role="img" aria-label="${esc('Verloop van de punten. '+ids.map(i=>`${S.names[i]}: ${cum[i].join(', ')}`).join('. '))}"></canvas><button class="link" id="rskip">Overslaan</button></div>`;
   scrollTo(0,0);
   const c=$('#rc'),g=c.getContext('2d'),font=getComputedStyle(document.body).fontFamily,R=Math.random;
+  const faces=ids.map(i=>{const m=new Image();m.src='data:image/svg+xml,'+encodeURIComponent(avaOf(i).replace('<svg ','<svg width="128" height="128" '));return m});
   const LEAD=2.4,RUN=Math.min(15,Math.max(7,3.5+m*.55)),END=5.2,SLOW=.76,stop_=Math.min(1.2,m*.25);
   let W=0,H=0,t=0,last=0,over=false,turn=0,lead=null,said='',fin=0,rolled=false,shake=0;const bits=[],pops=[];
   const say=(a,b)=>{const h=$('#rt'),p=$('#rs');if(a!=null&&h.textContent!==a){h.textContent=a;h.style.fontSize=a.length>14?`min(2.3rem,${(150/a.length).toFixed(1)}vw)`:'';h.classList.remove('pop1');void h.offsetWidth;h.classList.add('pop1')}if(b!=null&&p.textContent!==b){p.textContent=b;p.classList.remove('pop1');void p.offsetWidth;p.classList.add('pop1')}};
@@ -1919,15 +2019,16 @@ function race(done){
     // Naamkaartjes, zonder overlap
     const gap=Math.min(34,(H-T-B)/n),ty=order.map(i=>Y(now_[i])-off(i));for(let k=1;k<n;k++)ty[k]=Math.max(ty[k],ty[k-1]+gap);ty[n-1]=Math.min(ty[n-1],H-B-4);for(let k=n-2;k>=0;k--)ty[k]=Math.min(ty[k],ty[k+1]-gap);
     [...order].reverse().forEach(i=>{
-      const k=order.indexOf(i),y=Y(now_[i])-off(i),win=fin===2&&winners.includes(i),jump=win?Math.abs(Math.sin((x-RUN)*5))*9:0,rad=win?18:15,tx=hx+rad+13;
+      const k=order.indexOf(i),y=Y(now_[i])-off(i),win=fin===2&&winners.includes(i),jump=win?Math.abs(Math.sin((x-RUN)*5))*9:0,rad=win?22:18,tx=hx+rad+13;
       const pl=1+ids.filter(q=>cum[q][m]>cum[i][m]).length,pts=String(Math.round(now_[i]));
       g.font=`600 14px ${font}`;let nm=(fin?pl+'. ':'')+S.names[i];const pw=g.measureText(pts).width,room=W-tx-pw-26;if(g.measureText(nm).width>room){while(nm.length>1&&g.measureText(nm+'…').width>room)nm=nm.slice(0,-1);nm+='…'}
       const nw=g.measureText(nm).width;g.strokeStyle=TEAMS[i];g.lineWidth=1.5;g.beginPath();g.moveTo(hx,y);g.lineTo(tx,ty[k]);g.stroke();
       round(tx,ty[k]-14,nw+pw+24,28,14);g.fillStyle=win?'#fff4e2':'rgba(34,8,24,.88)';g.fill();g.stroke();
       g.textAlign='left';g.fillStyle=win?'#4a0f26':'#fff';g.fillText(nm,tx+9,ty[k]+.5);g.font=`800 14px ${font}`;g.fillText(pts,tx+nw+15,ty[k]+.5);
       g.beginPath();g.arc(hx,y-jump,rad+5,0,7);g.globalAlpha=.3;g.fillStyle=TEAMS[i];g.fill();g.globalAlpha=1;
-      g.beginPath();g.arc(hx,y-jump,rad,0,7);g.fill();g.lineWidth=2.5;g.strokeStyle='#fff';g.stroke();
-      g.fillStyle='#fff';g.font=`800 ${rad}px ${font}`;g.textAlign='center';g.fillText([...S.names[i]][0]?.toUpperCase()||'?',hx,y-jump+1);
+      g.beginPath();g.arc(hx,y-jump,rad+1,0,7);g.fill();
+      if(faces[i].complete&&faces[i].naturalWidth)g.drawImage(faces[i],hx-rad,y-jump-rad,rad*2,rad*2);
+      g.beginPath();g.arc(hx,y-jump,rad+1,0,7);g.lineWidth=2.5;g.strokeStyle=TEAMS[i];g.stroke();
       if(fin?winners.includes(i):i===lead)crown(hx,y-jump-rad-8,win?1.35:1);
     });
     // Verdiende punten
@@ -1996,13 +2097,14 @@ function end(raced){
   const title=solo?`${top} van de ${max} punten`:!top?'Niemand scoorde een punt':win.length>1?'Gelijkspel!':`${esc(win[0])} wint!`;
   const n=steps.length,at=i=>i===0?.5+(n-1)*1.1+(n>1?.9:0):.5+(n-1-i)*1.1,peak=at(0)+.75;
   const names=l=>l.slice(0,3).map(x=>`<span>${esc(x)}</span>`).join('')+(l.length>3?`<span>en ${l.length-3} meer</span>`:'');
-  const col=x=>`<div class="col c${x.i+1}" style="--t:${at(x.i).toFixed(2)}s"><div class="who2">${names(x.names)}</div><div class="cup"><img src="grammofoon.webp" alt=""></div><div class="blk"><b>${x.i+1}</b><small>${x.pts} ${x.pts===1?'punt':'punten'}</small></div></div>`;
+  const face=n=>avaOf(S.names.indexOf(n));
+  const col=x=>`<div class="col c${x.i+1}" style="--t:${at(x.i).toFixed(2)}s"><div class="who2"><div class="fc">${x.names.slice(0,3).map(face).join('')}</div>${names(x.names)}</div><div class="cup"><img src="grammofoon.webp" alt=""></div><div class="blk"><b>${x.i+1}</b><small>${x.pts} ${x.pts===1?'punt':'punten'}</small></div></div>`;
   const rest=rank.filter(x=>x[1]<(steps.at(-1)?.pts??Infinity)),place=p=>1+rank.filter(x=>x[1]>p).length;
   app.innerHTML=`<div class="fest" style="--peak:${peak}s" aria-hidden="true">${n?'<div class="rays"></div>':''}<div class="beam"></div><div class="beam two"></div></div>
   <section class="final"><h1 class="mid" id="win">${calm||raced||n<2?title:'En de winnaar is…'}</h1>
   ${n?`<div class="pod" id="pod" style="--peak:${peak}s">${[steps[1],steps[0],steps[2]].filter(Boolean).map(col).join('')}</div>`:hero('small idle')}
   <button class="main wide" id="again">Nieuw spel</button></section>
-  ${rest.length&&n?`<div class="card"><h2>Overige teams</h2><table>${rest.map(x=>`<tr><td>${place(x[1])}. ${esc(x[0])}</td><td>${x[1]}</td></tr>`).join('')}</table></div>`:''}
+  ${rest.length&&n?`<div class="card"><h2>Overige teams</h2><table>${rest.map(x=>`<tr><td class="fr">${place(x[1])}. ${face(x[0])}${esc(x[0])}</td><td>${x[1]}</td></tr>`).join('')}</table></div>`:''}
   ${top?`<div class="card" id="course"><h2>Verloop van het spel</h2><div class="rank big" id="rank" style="--n:${S.names.length}"></div><p class="dim mid" style="font-size:.88rem;margin:12px 0 0">Houd je vinger op de grafiek om een eerdere stand te zien.</p>${solo||calm||S.log.length<2?'':'<button class="wide" id="rerun" style="margin-top:12px">Bekijk de race opnieuw</button>'}</div>`:''}
   <div class="card"><h2>Gespeelde nummers</h2><table>${S.log.filter(r=>r.t).map(r=>`<tr><td>${r.t.url?`<a href="${esc(r.t.url)}" target="_blank" rel="noopener">${esc(r.t.title)}</a>`:esc(r.t.title)}<br><small>${esc(r.t.artists.join(', '))}</small></td><td>${r.t.year||'?'}</td></tr>`).join('')}</table></div>
   ${n?'<div class="garland" aria-hidden="true"></div><canvas id="party" aria-hidden="true"></canvas>':''}`;
