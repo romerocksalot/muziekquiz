@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-28.10">
+<meta name="version" content="2026-12-28.11">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -1160,6 +1160,7 @@ async function home(){
   if(sp){loadSdk();app.innerHTML=hero()+'<p class="mid dim">Afspeellijsten laden…</p>'}
   const lists=sp?(await pages('/me/playlists?limit=50')).filter(Boolean):[],o=store.get('opts',{});
   const names=Array.isArray(o.names)&&o.names.length?o.names.slice(0,4).map(n=>/^(Speler|Team) \d+$/.test(n)?'':n):['',''];
+  while(names.length<2)names.push('');
   // Elk team begint met een eigen avatar: die van de vorige keer, en anders een willekeurige.
   const avatars=[];for(let i=0;i<4;i++){const a=o.avatars?.[i];avatars.push(AVA[a]&&!avatars.includes(a)?a:shuffle(AVATARS.map(x=>x.id).filter(x=>!avatars.includes(x)&&!o.avatars?.includes(x)))[0])}
   const opt=(v,t,c)=>`<option value="${esc(v)}" ${String(v)===String(c)?'selected':''}>${esc(t)}</option>`;
@@ -1172,7 +1173,7 @@ async function home(){
   <div class="r stack" id="genl"><span>Genres</span><div class="chips" role="group" aria-label="Genres"><button type="button" data-g="">Alles</button>${Object.entries(GENRES).map(([k,l])=>`<button type="button" data-g="${k}">${esc(l)}</button>`).join('')}</div></div>
   <div class="r stack"><span>Aantal ronden</span><select id="rounds" hidden>${ROUNDS.map(m=>opt(m,m,o.rounds||10)).join('')}</select><div class="chips" role="group" aria-label="Aantal ronden">${ROUNDS.map(m=>`<button type="button" data-m="${m}">${m}</button>`).join('')}</div><p id="est" class="sub" aria-live="polite"></p></div>
   <div class="r stack"><span>Moeilijkheid</span><select id="level" hidden>${Object.entries(LEVELS).map(([k,l])=>opt(k,l.label,o.level||'normal')).join('')}</select><div class="chips" role="group" aria-label="Moeilijkheid">${Object.entries(LEVELS).map(([k,l])=>`<button type="button" data-l="${k}">${l.label}</button>`).join('')}</div></div></div>
-  <div class="card list"><div id="pl"><div class="r"><span>Teams</span><select id="count" hidden>${[1,2,3,4].map(n=>opt(n,n,names.length)).join('')}</select><div class="step"><button type="button" data-d="-1" aria-label="Minder teams">−</button><b id="cnt" aria-live="polite"></b><button type="button" data-d="1" aria-label="Meer teams">+</button></div></div><div id="names"></div><p class="sub">Tik op het plaatje om een avatar te kiezen.</p></div></div>
+  <div class="card list"><div id="pl"><div class="r"><span>Teams</span><select id="count" hidden>${[2,3,4].map(n=>opt(n,n,names.length)).join('')}</select><div class="step"><button type="button" data-d="-1" aria-label="Minder teams">−</button><b id="cnt" aria-live="polite"></b><button type="button" data-d="1" aria-label="Meer teams">+</button></div></div><div id="names"></div><p class="sub">Tik op het plaatje om een avatar te kiezen.</p></div></div>
   <div class="card list" id="devl" hidden><label class="r"><span>Geluid via</span><select id="dev"><option value="browser">Dit apparaat</option></select></label></div>
   ${sp?'<p class="foot">In de Spotify-app op je telefoon of tv staat de titel in beeld. Leg dat scherm dus even weg.</p>':''}
   <details class="card list"><summary>Fragment aanpassen</summary>
@@ -1181,7 +1182,7 @@ async function home(){
   <p class="foot mid" id="hint" aria-live="polite"></p>
   <button class="main wide" id="go">Start spel</button>`;
   scrollTo(0,0);
-  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const c=$('#count');c.value=Math.min(4,Math.max(1,+c.value+ +b.dataset.d));c.dispatchEvent(new Event('change'))});
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const c=$('#count');c.value=Math.min(4,Math.max(2,+c.value+ +b.dataset.d));c.dispatchEvent(new Event('change'))});
   const conf=()=>{const L=LEVELS[$('#level').value],s=$('#secs').value,b=$('#start').value;return{src,secs:s==='auto'?L.secs:+s,start:b==='auto'?L.start:b}};
   on('#goon',()=>{if(g.src!=='free'&&g.device==='browser')player?.activateElement?.();resume(g)});on('#drop',()=>{forget();$('#saved').remove()});
   // Je kunt meerdere periodes en genres tegelijk kiezen; een genre dat daar niet bij bestond, valt weg.
@@ -1210,7 +1211,7 @@ async function home(){
     const n=+$('#count').value,solo=n===1;$('#decl').hidden=$('#genl').hidden=$('#list').value!=='random';paint();
     app.querySelectorAll('[data-name]').forEach((x,i)=>names[i]=x.value);
     if(app.querySelectorAll('[data-name]').length!==n)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<div class="nm"><button type="button" class="avb" data-av="${i}" aria-label="Avatar van team ${i+1} kiezen: ${esc(AVA[avatars[i]].name)}">${avatarImg(avatars[i])}</button><input data-name aria-label="Naam team ${i+1}" autocomplete="off" maxlength="30" autocapitalize="words" enterkeyhint="done" placeholder="Naam team ${i+1}" value="${esc(names[i]??'')}"></div>`).join('');
-    $('#cnt').textContent=n;app.querySelector('[data-d="-1"]').disabled=n<2;app.querySelector('[data-d="1"]').disabled=n>3;
+    $('#cnt').textContent=n;app.querySelector('[data-d="-1"]').disabled=n<3;app.querySelector('[data-d="1"]').disabled=n>3;
     const c=conf(),rd=+$('#rounds').value,p=plan(rd,n),songs=p.c*n,asks=p.a*n,mins=5*Math.max(1,Math.round((songs*roundSecs(c.secs,solo?'solo':'group',n)+n*75+asks*45)/300));
     $('#est').textContent=`${rd} ronden${solo?'':` met ${n} teams`}: ${songs} nummers${c.secs?` van ${c.secs} seconden`:', helemaal afgespeeld'}, ${n} keer meezingen en ${asks} tussenvra${asks===1?'ag':'gen'}. Dat duurt ongeveer ${mins<60?mins+' minuten':(m=>`${Math.floor(m/60)} uur${m%60?` en ${m%60} minuten`:''}`)(15*Math.round(mins/15))}.${jokersFor(rd)?` ${solo?'Je hebt':'Elk team heeft'} ${jokersFor(rd)>1?'2 jokers':'1 joker'}.`:''}`;check()};
   $('#names').oninput=()=>check();
