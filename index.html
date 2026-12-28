@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deuntje"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=3"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png?v=2"><link rel="icon" href="apple-touch-icon.png?v=2">
-<meta name="version" content="2026-12-28.33">
+<meta name="version" content="2026-12-28.34">
 <title>Deuntje</title>
 <style>
 :root{color-scheme:dark;--bg:var(--n0);--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--accd:#ff97a4;--acc:var(--accd);--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -260,6 +260,11 @@ html.game .shown.vol{display:block;overflow:visible;text-wrap:balance}html.game 
 /* Uiterlijk kiezen */
 .kl{margin-left:auto;display:flex;gap:4px;padding-right:4px}.kl button{width:44px;height:44px;min-height:0;padding:7px;border-radius:50%;background:none!important;box-shadow:none!important}.kl i{display:block;width:100%;height:100%;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}.kl [aria-pressed=true] i{box-shadow:0 0 0 3px var(--pop),0 0 0 5.5px var(--ink)}
 .r input.sw{flex:none;margin:0 6px 0 auto;width:56px;height:34px;min-height:0;padding:0;border-radius:99px;background:rgba(120,110,120,.45);cursor:pointer;position:relative;transition:background .25s}.sw::before{content:"";position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .25s var(--ease)}.r input.sw:checked{background:#25b866}.sw:checked::before{transform:translateX(22px)}
+/* Geen internet */
+#off{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:auto;text-align:center;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(90% 60% at 50% 0,var(--t1) 0,var(--t2) 42%,transparent 100%),var(--bg);animation:fade .3s both}
+#off .hero{width:min(230px,60vw);height:auto;margin:0 0 26px;flex:none}
+#off .wf{width:76px;height:76px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+#off h1{margin:6px 0 0}#off p{max-width:21em;margin:0;text-wrap:balance}#off button{width:min(320px,100%);margin-top:18px;flex:none}@media(max-height:560px){#off .hero{width:170px;margin-bottom:4px}#off .wf{width:52px;height:52px}#off p{max-width:34em}#off button{margin-top:8px}}
 </style></head><body><main><div id="msg" role="alert"></div><div id="app"></div></main>
 <script>
 'use strict';
@@ -2438,9 +2443,29 @@ async function update(){
   try{
     const v=(await(await fetch(REDIRECT,{cache:'reload'})).text()).match(/name="version" content="([^"]+)"/)?.[1];
     if(v&&v!==VERSION&&sessionStorage.getItem('mq_v')!==v&&!busy()){sessionStorage.setItem('mq_v',v);location.reload()}
-  }catch{}
+  }catch{if(!document.hidden)checkNet()}
 }
+/* ---------- Geen internet ---------- */
+// sw.js bewaart de laatste pagina, zodat de app ook zonder internet opent. Deze melding blijft staan tot er weer verbinding is.
+const online=()=>fetch('manifest.json?'+Date.now(),{method:'HEAD',cache:'no-store',signal:AbortSignal.timeout(6000)}).then(()=>true,()=>false);
+let netBusy=null,started=false;
+function checkNet(){return netBusy||=online().then(ok=>{netBusy=null;ok?backOnline():showOff();return ok})}
+function showOff(){
+  if($('#off'))return;
+  const d=document.createElement('div'),game=!!S.names&&!!S.round;d.id='off';d.setAttribute('role','alertdialog');d.setAttribute('aria-labelledby','offt');
+  d.innerHTML=`${hero().replace('id="hero" ','')}<svg class="wf" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 9a14 14 0 0 1 5-3M11.500 5a14 14 0 0 1 10 4M5.700 12.500a9.500 9.500 0 0 1 4-2.300M14.500 10.300a9.500 9.500 0 0 1 3.800 2.200M9 16a5 5 0 0 1 6 0M12 19.500h.01M4 3l16 18"/></svg><h1 id="offt">Je bent offline</h1><p>Om Deuntje te spelen heb je internet nodig. Zet wifi of mobiele data aan, dan gaat het vanzelf verder.</p>${game?'<p class="dim">Jullie spel blijft bewaard.</p>':''}<button class="main" id="offb">Probeer opnieuw</button>`;
+  document.body.append(d);
+  const b=$('#offb');b.onclick=async()=>{b.disabled=true;b.textContent='Verbinding zoeken…';const[ok]=await Promise.all([checkNet(),sleep(700)]);if(!ok){b.disabled=false;b.textContent='Nog geen internet'}};
+  const t=setInterval(()=>{if(!d.isConnected)clearInterval(t);else if(!document.hidden)checkNet()},4000);
+}
+// Was er bij het openen al geen internet, dan begint de app opnieuw, met de nieuwste versie.
+function backOnline(){const d=$('#off');if(!d)return;if(!started)return location.reload();d.remove()}
+addEventListener('online',()=>checkNet());
+// Bij het wisselen tussen wifi en mobiel valt de verbinding heel even weg; dat telt niet.
+addEventListener('offline',()=>setTimeout(()=>{if(!navigator.onLine)checkNet()},1500));
+navigator.serviceWorker?.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{update();seekDevices?.()}});
+if(!navigator.onLine)showOff();
 (async()=>{
   const q=new URLSearchParams(location.search);let back=q.has('code')||q.has('error');
   try{
@@ -2452,6 +2477,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else
     }
     back=false;await openHome(source());
   }catch(e){if(back)setup();msg(e.message)}
+  if(await checkNet())started=true;
   update();
 })();
 </script></body></html>
