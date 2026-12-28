@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-28.21">
+<meta name="version" content="2026-12-28.22">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -55,7 +55,7 @@ code{background:var(--fill);padding:3px 8px;border-radius:7px;word-break:break-a
 .ava{display:block;width:100%;height:100%;flex:none;border-radius:14%;object-fit:cover;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .avas{width:min(760px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:auto;padding:0;border:0;border-radius:28px;color:var(--ink);background:#4a1230;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px .5px rgba(255,255,255,.35);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.avas::backdrop{background:rgba(20,0,12,.7)}
 .ah{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 10px 10px 20px;background:#4a1230}.ah h2{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ah button{flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;margin:0;border-radius:50%;background:rgba(255,255,255,.14);box-shadow:inset 0 1px .5px rgba(255,255,255,.35)}.ah svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
-.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;padding:4px 12px 20px}.ag button{min-width:0;min-height:0;padding:4px;border-radius:16%;background:none;box-shadow:none;aspect-ratio:1}.ag [aria-pressed=true]{box-shadow:0 0 0 3px var(--acc)}.ag :disabled{opacity:.25}
+.avas h3{margin:14px 16px 6px;font-size:1.02rem;color:var(--acc)}.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;padding:0 12px 10px}.ag button{min-width:0;min-height:0;padding:4px;border-radius:16%;background:none;box-shadow:none;aspect-ratio:1}.ag [aria-pressed=true]{box-shadow:0 0 0 3px var(--acc)}.ag :disabled{opacity:.25}
 .stack{display:block;padding:12px 18px 14px}.stack>span{display:block;margin-bottom:9px}
 .step{margin-left:auto;display:flex;align-items:center;gap:4px;padding-right:6px}.step b{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
 .step button{width:44px;min-height:40px;padding:0;border-radius:12px;font-size:1.35rem;line-height:1}
@@ -129,7 +129,8 @@ html.game #app>.media{flex:1 1 0;min-height:84px;max-height:min(46dvh,340px);ani
 .top{display:grid;gap:10px}.crumbs{display:flex;align-items:center;justify-content:space-between;position:relative;padding:0 2px}.crumbs::before{content:"";position:absolute;left:6px;right:6px;top:50%;height:2px;margin-top:-1px;background:rgba(255,240,245,.2)}
 .crumbs i{position:relative;flex:none;width:9px;height:9px;border-radius:99px;background:#8d6170;font-weight:600;font-size:.78rem;line-height:1;font-style:normal;font-variant-numeric:tabular-nums;display:grid;place-items:center;white-space:nowrap}.crumbs.many i{width:6px;height:6px}.crumbs .was{background:var(--acc)}.crumbs i.now{width:auto;height:26px;padding:0 11px;font-size:.88rem;color:#4a0f26;background:linear-gradient(#fff,#ffe6da);box-shadow:0 4px 12px rgba(15,0,7,.3)}.crumbs i:last-child:not(.now){width:26px;height:26px;font-size:.8rem;color:var(--ink)}
 .players span{flex:0 0 100%;min-width:0;text-align:center;font-size:.84rem;line-height:1.25;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players b{order:1;font-size:1.3rem;line-height:1.2;font-variant-numeric:tabular-nums}
-.song{text-align:center;font-size:1.08rem;margin:4px 0 2px;overflow-wrap:anywhere}.shown{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}html.game .shown.both{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px;text-align:left}.both img{flex:none;width:clamp(92px,26vw,190px);aspect-ratio:1;object-fit:cover;border-radius:14px;box-shadow:0 8px 20px rgba(30,0,14,.35)}.both>div{flex:0 1 auto;min-width:0}.both :is(b,span,small){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.both b{font-size:1.4rem;line-height:1.18}.both span{font-size:1.15rem;font-weight:600;margin-top:3px}.gain{position:absolute;right:-4px;top:-13px;z-index:3;padding:3px 10px;border-radius:99px;font-size:1.05rem;font-weight:800;line-height:1.2;text-decoration:none;color:#0c3a1c;background:linear-gradient(#8df5ac,#33c865);box-shadow:0 6px 16px rgba(10,0,6,.45);pointer-events:none;animation:gain 1.9s ease-out both}.gain.min{color:#fff;background:linear-gradient(#ff7a70,#e2302b)}@keyframes gain{0%{opacity:0;transform:translateY(12px) scale(.5)}14%{opacity:1;transform:scale(1.15)}22%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}.players>div.tel{position:relative;animation:gloei 1.6s ease-out both}@keyframes gloei{20%,60%{background:rgba(255,198,88,.38);box-shadow:inset 0 0 0 1.5px var(--acc),0 0 26px rgba(255,180,70,.5)}}.tik1{animation:tik1 .2s ease-out}@keyframes tik1{from{transform:scale(1.45);color:var(--acc)}}
+.song{text-align:center;font-size:1.08rem;margin:4px 0 2px;overflow-wrap:anywhere}.shown{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}html.game .shown.both{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px;text-align:left}.both img{flex:none;width:clamp(92px,26vw,190px);aspect-ratio:1;object-fit:cover;border-radius:14px;box-shadow:0 8px 20px rgba(30,0,14,.35)}.both>div{flex:0 1 auto;min-width:0}.both :is(b,span,small){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.both b{font-size:1.4rem;line-height:1.18}.both span{font-size:1.15rem;font-weight:600;margin-top:3px}.gain{position:absolute;right:-4px;top:-14px;z-index:3;padding:4px 12px;border-radius:99px;font-size:1.2rem;font-weight:800;line-height:1.2;text-decoration:none;color:#0c3a1c;background:linear-gradient(#8df5ac,#33c865);box-shadow:0 6px 16px rgba(10,0,6,.45);pointer-events:none;animation:gain .5s var(--ease) both}.head .gain{right:auto;left:-10px}.gain.weg{animation:weg .5s ease-in both}@keyframes gain{from{opacity:0;transform:translateY(12px) scale(.4)}60%{opacity:1;transform:scale(1.2)}}@keyframes weg{to{opacity:0;transform:translateY(-10px)}}
+.players>div{transition:background .5s,box-shadow .5s}.players>div.tel{--g:75,224,122;position:relative;z-index:2;animation:gloei .9s ease-in-out infinite alternate}.players>div.tel.min{--g:255,82,72}.players>div.min .gain{color:#fff;background:linear-gradient(#ff7a70,#e2302b)}@keyframes gloei{from{background:rgba(var(--g),.3);box-shadow:inset 0 0 0 2px rgba(var(--g),.8),0 0 16px rgba(var(--g),.45)}to{background:rgba(var(--g),.55);box-shadow:inset 0 0 0 2px rgb(var(--g)),0 0 40px 6px rgba(var(--g),.85);transform:scale(1.03)}}.tik1{animation:tik1 .35s ease-out}@keyframes tik1{from{transform:scale(1.7)}}
 html.game .both small{color:inherit}.both small{font-size:.95rem;font-weight:500;letter-spacing:0;opacity:.72;margin-top:3px}@media(max-height:700px){.both img{width:80px}.both b{font-size:1.2rem}.both span{font-size:1rem}}
 html.game .opts{display:grid;gap:8px;margin:10px 0 12px}.opts>*{display:flex;align-items:center;gap:12px;min-height:50px;padding:7px 14px;border-radius:16px;text-align:left;background:rgba(255,255,255,.11);box-shadow:inset 0 1px .5px rgba(255,255,255,.28);font-weight:400}.opts i{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.92rem;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}.opts i svg,.bighat.ok svg,.bighat.bad svg{width:86%;height:86%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.opts span{flex:1;min-width:0}.opts b{display:block;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.opts small{display:block}.opts em{font-style:normal;font-weight:700;color:var(--acc)}
 .opts [aria-pressed=true]{background:rgba(255,198,88,.24);box-shadow:inset 0 0 0 1.5px var(--acc)}.opts [aria-pressed=true] i{background:var(--acc);color:#2f1c00;box-shadow:none}.opts.done>*{min-height:44px}html.game .opts.six{grid-template-columns:repeat(2,minmax(0,1fr))}.six>*{padding:7px 10px;gap:9px}.six b{font-size:.95rem;hyphens:auto}.opts .lost{color:var(--acc);font-weight:600}.opts .hit i{background:linear-gradient(#4be07a,#1fae4f);box-shadow:none}.opts .miss i{background:linear-gradient(#ff6a60,#e2302b);box-shadow:none}.bighat.ok{background:linear-gradient(#4be07a,#1fae4f)}.bighat.bad{background:linear-gradient(#ff6a60,#e2302b)}.bighat.ok,.bighat.bad{width:52px;height:52px;margin-bottom:8px;box-shadow:inset 0 1px .5px rgba(255,255,255,.6),0 8px 20px rgba(15,0,7,.3)}#note{margin:0;font-weight:600}
@@ -1051,66 +1052,224 @@ function fit(){
 addEventListener('resize',fit);
 // Twee vragen per nummer, samen 7 punten.
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.8 12.6 3.5 3.6 7-8.2"/></svg>',CROSS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8 8 8m0-8-8 8"/></svg>';
-// Avatars: vijftig bekende platenhoezen. Per avatar: kenmerk, album, artiest en plek van de hoes. De hoezen komen rechtstreeks van Apple, net als bij de uitslag.
-const AVATARS=`abbeyroad|Abbey Road|The Beatles|Music211/v4/48/53/43/485343e3-dd6a-0034-faec-f4b6403f8108/13UMGIM63890.rgb.jpg
-darkside|The Dark Side of the Moon|Pink Floyd|Music221/v4/3e/76/b0/3e76b0e3-762b-2286-a019-8afb19cee541/886445635829.jpg
-thriller|Thriller|Michael Jackson|Music115/v4/32/4f/fd/324ffda2-9e51-8f6a-0c2d-c6fd2b41ac55/074643811224.jpg
-stickyfingers|Sticky Fingers|The Rolling Stones|Music112/v4/7f/e0/b4/7fe0b4da-36cd-a1d0-0f19-ef3fec18e3cd/08UMGIM15742.rgb.jpg
-velvet|The Velvet Underground & Nico|The Velvet Underground|Music112/v4/92/93/39/9293397f-a707-237e-ec7e-0ca613a67e3c/06UMGIM04143.rgb.jpg
-londoncalling|London Calling|The Clash|Music125/v4/45/d7/17/45d71740-b204-de23-3f9e-f2f823296f1d/886443520721.jpg
-sgtpepper|Sgt. Pepper's Lonely Hearts Club Band|The Beatles|Music114/v4/6f/79/8d/6f798d84-7475-8525-fc91-f7b51b2b5a9b/00602567725428.rgb.jpg
-aladdinsane|Aladdin Sane|David Bowie|Music115/v4/32/aa/3e/32aa3eeb-830e-e378-dd40-ac2b701066d8/825646123582.jpg
-rumours|Rumours|Fleetwood Mac|Music125/v4/d3/94/13/d39413b7-f646-e6a6-17b6-de58e899ddc2/603497848416.jpg
-unknownpleasures|Unknown Pleasures|Joy Division|Features114/v4/80/14/7f/80147fb9-8c62-8773-60fe-51d9bdcfd415/dj.blmthqrv.jpg
-bornintheusa|Born in the U.S.A.|Bruce Springsteen|Music115/v4/32/72/68/327268ba-b9dd-b322-2a16-bdd0212df48c/074643865326.jpg
-brothers|Brothers in Arms|Dire Straits|Music115/v4/e6/5c/4b/e65c4bc3-c707-7502-bff1-550815956bc6/21UMGIM32483.rgb.jpg
-purplerain|Purple Rain|Prince|Music127/v4/a8/3a/57/a83a574d-61fa-5012-bc58-09abf70ee6bd/093624930402.jpg
-hotelcalifornia|Hotel California|Eagles|Music115/v4/88/16/2c/88162c3d-46db-8321-61f3-3a47404cfe76/075596050920.jpg
-queen2|Queen II|Queen|Music211/v4/84/d7/95/84d79506-90b7-6d3f-5b3f-66bbba2e8f03/602527642451.jpg
-arrival|Arrival|ABBA|Music125/v4/69/4d/b4/694db440-1fdd-0112-16a0-ae501501cb32/14UMGIM07610.rgb.jpg
-crimson|In the Court of the Crimson King|King Crimson|Music5/v4/2f/c7/19/2fc71988-6871-be2c-6731-a3d0f2a6b232/Court_2500px.jpg
-wishyouwere|Wish You Were Here|Pink Floyd|Music211/v4/aa/e0/ab/aae0ab6a-d906-a189-81bf-70b56aa43f7a/886445635843.jpg
-elvis|Elvis Presley|Elvis Presley|Music211/v4/c5/83/f0/c583f039-b1b2-cad8-c3e6-1c40026bb4d8/886444095242.jpg
-backtoblack|Back to Black|Amy Winehouse|Music112/v4/5a/72/3f/5a723fec-965d-3483-89f8-d66b79f88419/15UMGIM24224.rgb.jpg
-violator|Violator|Depeche Mode|Music123/v4/6c/e8/37/6ce837a3-d2d6-d1d0-1586-a3205c9813a1/0094636010359.jpg
-thewall|The Wall|Pink Floyd|Music221/v4/3e/17/ec/3e17ec6d-f980-c64f-19e0-a6fd8bbf0c10/886445635850.jpg
-revolver|Revolver|The Beatles|Music125/v4/58/4a/10/584a1058-de0a-6a6b-d0bd-da09a028b8bc/00602567705499.rgb.jpg
-animals|Animals|Pink Floyd|Music221/v4/ef/03/66/ef036634-5956-38db-ba78-db6200adfdc4/886445635942.jpg
-heroes|Heroes|David Bowie|Music115/v4/e2/65/b2/e265b2ae-48d5-9dd8-0251-6cd6c6c4eb53/190295842826.jpg
-bad|Bad|Michael Jackson|Music211/v4/d5/5f/28/d55f28f4-610c-ee81-dc16-a01cda46bbc4/886443546264.jpg
-borntorun|Born to Run|Bruce Springsteen|Music115/v4/0a/02/f7/0a02f7a1-ca2a-c0d7-7192-50314971721f/884977157031.jpg
-nightopera|A Night at the Opera|Queen|Music211/v4/dd/86/92/dd86925d-484d-8ee7-3985-ef3264214269/602527644264.jpg
-joshua|The Joshua Tree|U2|Music115/v4/8f/e2/c3/8fe2c384-f6cb-9af7-371d-2b6a9b204e59/17UMGIM79292.rgb.jpg
-batout|Bat Out of Hell|Meat Loaf|Music125/v4/cd/90/b5/cd90b5c4-9379-92ae-da01-4b27ea00697b/886443775787.jpg
-tubular|Tubular Bells|Mike Oldfield|Music128/v4/36/51/2c/36512c3e-b23c-eed6-2179-731768d05107/00602547380067.rgb.jpg
-breakfast|Breakfast in America|Supertramp|Music221/v4/ff/b8/25/ffb825b3-d485-ffc6-b509-5686f568cbd8/26UMGIM11000.rgb.jpg
-parallel|Parallel Lines|Blondie|Music114/v4/b0/1e/01/b01e0139-3640-a161-ef5c-027451d30c48/00724353359959.rgb.jpg
-backinblack|Back in Black|AC/DC|Music115/v4/1e/14/58/1e145814-281a-58e0-3ab1-145f5d1af421/886443673441.jpg
-appetite|Appetite for Destruction|Guns N' Roses|Music125/v4/a0/4d/c4/a04dc484-03cc-02aa-fa82-5334fcb4bc16/18UMGIM24878.rgb.jpg
-master|Master of Puppets|Metallica|Music112/v4/82/9a/c0/829ac046-9ef9-b027-3257-c2ed6a515707/17UM1IM18688.rgb.jpg
-beast|The Number of the Beast|Iron Maiden|Music115/v4/d2/3f/04/d23f0468-dfa6-45aa-afb1-a3238d5e4f58/825646129232.jpg
-ledzep1|Led Zeppelin|Led Zeppelin|Music114/v4/4c/7b/80/4c7b80b4-ed35-4e06-ec80-2f7aaaabb5c5/dj.pjjmtwdc.jpg
-ledzep4|Led Zeppelin IV|Led Zeppelin|Music115/v4/5c/15/9b/5c159b27-95ca-b9a7-84e3-28e795fffd39/dj.kvkrpptq.jpg
-freewheelin|The Freewheelin' Bob Dylan|Bob Dylan|Music124/v4/63/3c/98/633c98ab-b4f3-3f40-798b-bdb49d923468/074640878626.jpg
-petsounds|Pet Sounds|The Beach Boys|Music116/v4/35/bb/c4/35bbc4eb-9387-97b0-b138-64b7a949ea43/13UABIM03512.rgb.jpg
-legend|Legend|Bob Marley & The Wailers|Music221/v4/3c/c2/0d/3cc20dcc-8f4e-f060-36dd-7de52a7ec8fe/12UMGIM14712.rgb.jpg
-trueblue|True Blue|Madonna|Music115/v4/ab/f6/3d/abf63d25-a582-a1ef-dcc1-65dcda1ecbcb/mzi.klximtlq.jpg
-morningglory|(What's the Story) Morning Glory?|Oasis|Music113/v4/04/92/e0/0492e08b-cbcc-9969-9ad6-8f5a0888068c/5051961007107.jpg
-manmachine|The Man-Machine|Kraftwerk|Music124/v4/b7/c1/48/b7c1481a-5a92-4b71-ee35-ab7c890770da/5099996602256.jpg
-discovery|Discovery|Daft Punk|Music221/v4/fd/4a/77/fd4a77db-0ebc-d043-41a2-f32fa1bb0fb4/dj.qrikkdwj.jpg
-demondays|Demon Days|Gorillaz|Music125/v4/1c/0f/81/1c0f818a-e458-dd84-6f1b-ccbdf5fe14d6/825646291045.jpg
-powercorruption|Power, Corruption & Lies|New Order|Music115/v4/d2/3f/c8/d23fc8e7-3baa-eae3-7301-7a868d00ab09/825646053803.jpg
-elo|Out of the Blue|Electric Light Orchestra|Music221/v4/2c/0f/f9/2c0ff9b3-693b-5690-a17d-641076ae3140/886445593945.jpg
-whosnext|Who's Next|The Who|Music114/v4/1c/e8/a4/1ce8a442-eef1-0af2-cf09-30ef0e734731/00602547269683.rgb.jpg`.split('\n').map(l=>{const[id,name,by,art]=l.split('|');return{id,name,by,art}});
-const AVA=Object.fromEntries(AVATARS.map(a=>[a.id,a])),coverOf=id=>`https://is1-ssl.mzstatic.com/image/thumb/${AVA[id].art}/300x300bb.jpg`,avatarImg=id=>`<img class="ava" src="${coverOf(id)}" alt="" draggable="false">`;
+// Avatars: zo'n tweehonderd bekende platenhoezen. Per avatar: kenmerk, album, artiest, plek van de hoes en genres. De hoezen komen rechtstreeks van Apple, net als bij de uitslag.
+const AVATARS=`abbeyroad|Abbey Road|The Beatles|Music211/v4/48/53/43/485343e3-dd6a-0034-faec-f4b6403f8108/13UMGIM63890.rgb.jpg|pop,rock
+darkside|The Dark Side of the Moon|Pink Floyd|Music221/v4/3e/76/b0/3e76b0e3-762b-2286-a019-8afb19cee541/886445635829.jpg|rock
+thriller|Thriller|Michael Jackson|Music115/v4/32/4f/fd/324ffda2-9e51-8f6a-0c2d-c6fd2b41ac55/074643811224.jpg|pop,soul
+stickyfingers|Sticky Fingers|The Rolling Stones|Music112/v4/7f/e0/b4/7fe0b4da-36cd-a1d0-0f19-ef3fec18e3cd/08UMGIM15742.rgb.jpg|rock
+velvet|The Velvet Underground & Nico|The Velvet Underground|Music112/v4/92/93/39/9293397f-a707-237e-ec7e-0ca613a67e3c/06UMGIM04143.rgb.jpg|rock
+londoncalling|London Calling|The Clash|Music125/v4/45/d7/17/45d71740-b204-de23-3f9e-f2f823296f1d/886443520721.jpg|rock
+sgtpepper|Sgt. Pepper's Lonely Hearts Club Band|The Beatles|Music114/v4/6f/79/8d/6f798d84-7475-8525-fc91-f7b51b2b5a9b/00602567725428.rgb.jpg|pop,rock
+aladdinsane|Aladdin Sane|David Bowie|Music115/v4/32/aa/3e/32aa3eeb-830e-e378-dd40-ac2b701066d8/825646123582.jpg|rock
+rumours|Rumours|Fleetwood Mac|Music125/v4/d3/94/13/d39413b7-f646-e6a6-17b6-de58e899ddc2/603497848416.jpg|pop,rock
+unknownpleasures|Unknown Pleasures|Joy Division|Features114/v4/80/14/7f/80147fb9-8c62-8773-60fe-51d9bdcfd415/dj.blmthqrv.jpg|rock
+bornintheusa|Born in the U.S.A.|Bruce Springsteen|Music115/v4/32/72/68/327268ba-b9dd-b322-2a16-bdd0212df48c/074643865326.jpg|rock
+brothers|Brothers in Arms|Dire Straits|Music115/v4/e6/5c/4b/e65c4bc3-c707-7502-bff1-550815956bc6/21UMGIM32483.rgb.jpg|rock
+purplerain|Purple Rain|Prince|Music127/v4/a8/3a/57/a83a574d-61fa-5012-bc58-09abf70ee6bd/093624930402.jpg|pop,soul
+hotelcalifornia|Hotel California|Eagles|Music115/v4/88/16/2c/88162c3d-46db-8321-61f3-3a47404cfe76/075596050920.jpg|rock
+queen2|Queen II|Queen|Music211/v4/84/d7/95/84d79506-90b7-6d3f-5b3f-66bbba2e8f03/602527642451.jpg|rock
+arrival|Arrival|ABBA|Music125/v4/69/4d/b4/694db440-1fdd-0112-16a0-ae501501cb32/14UMGIM07610.rgb.jpg|pop
+crimson|In the Court of the Crimson King|King Crimson|Music5/v4/2f/c7/19/2fc71988-6871-be2c-6731-a3d0f2a6b232/Court_2500px.jpg|rock
+wishyouwere|Wish You Were Here|Pink Floyd|Music211/v4/aa/e0/ab/aae0ab6a-d906-a189-81bf-70b56aa43f7a/886445635843.jpg|rock
+elvis|Elvis Presley|Elvis Presley|Music211/v4/c5/83/f0/c583f039-b1b2-cad8-c3e6-1c40026bb4d8/886444095242.jpg|rock,country
+backtoblack|Back to Black|Amy Winehouse|Music112/v4/5a/72/3f/5a723fec-965d-3483-89f8-d66b79f88419/15UMGIM24224.rgb.jpg|soul,pop
+violator|Violator|Depeche Mode|Music123/v4/6c/e8/37/6ce837a3-d2d6-d1d0-1586-a3205c9813a1/0094636010359.jpg|dance,pop
+thewall|The Wall|Pink Floyd|Music221/v4/3e/17/ec/3e17ec6d-f980-c64f-19e0-a6fd8bbf0c10/886445635850.jpg|rock
+revolver|Revolver|The Beatles|Music125/v4/58/4a/10/584a1058-de0a-6a6b-d0bd-da09a028b8bc/00602567705499.rgb.jpg|pop,rock
+animals|Animals|Pink Floyd|Music221/v4/ef/03/66/ef036634-5956-38db-ba78-db6200adfdc4/886445635942.jpg|rock
+heroes|Heroes|David Bowie|Music115/v4/e2/65/b2/e265b2ae-48d5-9dd8-0251-6cd6c6c4eb53/190295842826.jpg|rock
+bad|Bad|Michael Jackson|Music211/v4/d5/5f/28/d55f28f4-610c-ee81-dc16-a01cda46bbc4/886443546264.jpg|pop,soul
+borntorun|Born to Run|Bruce Springsteen|Music115/v4/0a/02/f7/0a02f7a1-ca2a-c0d7-7192-50314971721f/884977157031.jpg|rock
+nightopera|A Night at the Opera|Queen|Music211/v4/dd/86/92/dd86925d-484d-8ee7-3985-ef3264214269/602527644264.jpg|rock
+joshua|The Joshua Tree|U2|Music115/v4/8f/e2/c3/8fe2c384-f6cb-9af7-371d-2b6a9b204e59/17UMGIM79292.rgb.jpg|rock
+batout|Bat Out of Hell|Meat Loaf|Music125/v4/cd/90/b5/cd90b5c4-9379-92ae-da01-4b27ea00697b/886443775787.jpg|rock
+tubular|Tubular Bells|Mike Oldfield|Music128/v4/36/51/2c/36512c3e-b23c-eed6-2179-731768d05107/00602547380067.rgb.jpg|rock
+breakfast|Breakfast in America|Supertramp|Music221/v4/ff/b8/25/ffb825b3-d485-ffc6-b509-5686f568cbd8/26UMGIM11000.rgb.jpg|rock
+parallel|Parallel Lines|Blondie|Music114/v4/b0/1e/01/b01e0139-3640-a161-ef5c-027451d30c48/00724353359959.rgb.jpg|pop,rock
+backinblack|Back in Black|AC/DC|Music115/v4/1e/14/58/1e145814-281a-58e0-3ab1-145f5d1af421/886443673441.jpg|rock
+appetite|Appetite for Destruction|Guns N' Roses|Music125/v4/a0/4d/c4/a04dc484-03cc-02aa-fa82-5334fcb4bc16/18UMGIM24878.rgb.jpg|rock
+master|Master of Puppets|Metallica|Music112/v4/82/9a/c0/829ac046-9ef9-b027-3257-c2ed6a515707/17UM1IM18688.rgb.jpg|rock
+beast|The Number of the Beast|Iron Maiden|Music115/v4/d2/3f/04/d23f0468-dfa6-45aa-afb1-a3238d5e4f58/825646129232.jpg|rock
+ledzep1|Led Zeppelin|Led Zeppelin|Music114/v4/4c/7b/80/4c7b80b4-ed35-4e06-ec80-2f7aaaabb5c5/dj.pjjmtwdc.jpg|rock
+ledzep4|Led Zeppelin IV|Led Zeppelin|Music115/v4/5c/15/9b/5c159b27-95ca-b9a7-84e3-28e795fffd39/dj.kvkrpptq.jpg|rock
+freewheelin|The Freewheelin' Bob Dylan|Bob Dylan|Music124/v4/63/3c/98/633c98ab-b4f3-3f40-798b-bdb49d923468/074640878626.jpg|country,rock
+petsounds|Pet Sounds|The Beach Boys|Music116/v4/35/bb/c4/35bbc4eb-9387-97b0-b138-64b7a949ea43/13UABIM03512.rgb.jpg|pop,rock
+legend|Legend|Bob Marley & The Wailers|Music221/v4/3c/c2/0d/3cc20dcc-8f4e-f060-36dd-7de52a7ec8fe/12UMGIM14712.rgb.jpg|pop,soul
+trueblue|True Blue|Madonna|Music115/v4/ab/f6/3d/abf63d25-a582-a1ef-dcc1-65dcda1ecbcb/mzi.klximtlq.jpg|pop
+morningglory|(What's the Story) Morning Glory?|Oasis|Music113/v4/04/92/e0/0492e08b-cbcc-9969-9ad6-8f5a0888068c/5051961007107.jpg|rock
+manmachine|The Man-Machine|Kraftwerk|Music124/v4/b7/c1/48/b7c1481a-5a92-4b71-ee35-ab7c890770da/5099996602256.jpg|dance
+discovery|Discovery|Daft Punk|Music221/v4/fd/4a/77/fd4a77db-0ebc-d043-41a2-f32fa1bb0fb4/dj.qrikkdwj.jpg|dance
+demondays|Demon Days|Gorillaz|Music125/v4/1c/0f/81/1c0f818a-e458-dd84-6f1b-ccbdf5fe14d6/825646291045.jpg|hiphop,pop
+powercorruption|Power, Corruption & Lies|New Order|Music115/v4/d2/3f/c8/d23fc8e7-3baa-eae3-7301-7a868d00ab09/825646053803.jpg|dance
+elo|Out of the Blue|Electric Light Orchestra|Music221/v4/2c/0f/f9/2c0ff9b3-693b-5690-a17d-641076ae3140/886445593945.jpg|rock
+whosnext|Who's Next|The Who|Music114/v4/1c/e8/a4/1ce8a442-eef1-0af2-cf09-30ef0e734731/00602547269683.rgb.jpg|rock
+taylorswift1989|1989|Taylor Swift|Music211/v4/32/1d/8e/321d8e9e-d806-b545-fd30-5c7aef575abc/14UMGIM34829.rgb.jpg|pop
+futurenostalgia|Future Nostalgia|Dua Lipa|Music116/v4/6c/11/d6/6c11d681-aa3a-d59e-4c2e-f77e181026ab/190295092665.jpg|pop,dance
+georgemichaelfaith|Faith|George Michael|Music125/v4/87/29/d2/8729d243-f06f-e588-3ddf-ffa87a2ce17e/mzi.yupygcca.jpg|pop,soul
+shessounusual|She's So Unusual|Cyndi Lauper|Music115/v4/8a/8c/13/8a8c13e0-06af-1710-7b7d-ebec65fb8361/074643893022.jpg|pop
+likeaprayer|Like a Prayer|Madonna|Music114/v4/20/3c/f5/203cf53d-689e-528f-29d7-ba33758254aa/mzi.rotbotfl.jpg|pop
+houndsoflove|Hounds of Love|Kate Bush|Music126/v4/2c/3e/c9/2c3ec991-0f6e-bec3-7eff-750f50c5b3a6/cover.jpg|pop
+whenweallfallaslee|When We All Fall Asleep, Where Do We Go?|Billie Eilish|Music115/v4/1a/37/d1/1a37d1b1-8508-54f2-f541-bf4e437dda76/19UMGIM05028.rgb.jpg|pop
+fineline|Fine Line|Harry Styles|Music115/v4/2b/c4/c9/2bc4c9d4-3bc6-ab13-3f71-df0b89b173de/886448022213.jpg|pop
+thefame|The Fame|Lady Gaga|Music126/v4/a6/68/28/a66828c0-3fe3-5419-374d-ad98739f3166/08UMGIM13954.rgb.jpg|pop,dance
+spicegirlsspice|Spice|Spice Girls|Music221/v4/88/85/6e/88856e99-7323-7737-3634-435da9fcefa0/13UABIM59225.rgb.jpg|pop
+makeitbig|Make It Big|Wham!|Music115/v4/ee/49/ac/ee49accc-78bd-bcdb-1aff-c40c1ac3ccc4/074643959520.jpg|pop
+huntinghighandlow|Hunting High and Low|a-ha|Music115/v4/0b/5b/69/0b5b6991-cd46-7222-fca7-680b17318721/603497888191.jpg|pop
+sweetdreams|Sweet Dreams|Eurythmics|Music124/v4/f2/4c/c2/f24cc223-f889-c8a3-ebbc-8ce458438580/mzi.zbvljpxb.jpg|pop,dance
+tapestry|Tapestry|Carole King|Music115/v4/68/b6/0e/68b60e89-9d41-e8a1-bba2-05c750f0832b/dj.hwpyamqm.jpg|pop,country
+duranduranrio|Rio|Duran Duran|Music7/v4/b7/e2/71/b7e27166-aa7d-5a08-bda1-f708dc062fe9/825646103980.jpg|pop
+parachutes|Parachutes|Coldplay|Music221/v4/f5/93/8c/f5938c49-964c-31d1-4b33-78b634f71fb7/190295978075.jpg|pop,rock
+babyonemoretime|...Baby One More Time|Britney Spears|Music221/v4/a3/78/83/a3788355-9932-b0b0-8314-f0717a13b8a6/888880333476.jpg|pop
+oliviarodrigosour|Sour|Olivia Rodrigo|Music125/v4/33/fd/32/33fd32b1-0e43-9b4a-8ed6-19643f23544e/21UMGIM26092.rgb.jpg|pop
+colourbynumbers|Colour By Numbers|Culture Club|Music115/v4/ea/dc/39/eadc39bf-f349-a141-a5c4-12b3d9b018cb/14ULAIM00351.rgb.jpg|pop
+graceland|Graceland|Paul Simon|Music115/v4/a7/73/c1/a773c1f0-281c-324c-204f-540444080ea8/886443445697.jpg|pop
+whatsgoingon|What's Going On|Marvin Gaye|Music112/v4/76/36/2d/76362d74-cb7a-8ef9-104e-cde1d858e9a9/20UMGIM95279.rgb.jpg|soul
+innervisions|Innervisions|Stevie Wonder|Music115/v4/ff/c2/5f/ffc25f04-cb3b-b56e-dd28-8b77ae63e613/00602537070824.rgb.jpg|soul
+ladysoul|Lady Soul|Aretha Franklin|Music115/v4/e3/a7/ac/e3a7aca0-48e1-0882-8e25-3d68f7ba3a72/603497896646.jpg|soul
+otisblue|Otis Blue|Otis Redding|Music114/v4/b9/f2/0f/b9f20fc0-2062-83b2-dc91-c3b488dd8d5f/603497896219.jpg|soul
+hotbutteredsoul|Hot Buttered Soul|Isaac Hayes|Music124/v4/63/08/65/630865dc-ee73-cb3e-c3b3-6e0d27d06789/00888072013339.rgb.jpg|soul
+letsstaytogether|Let's Stay Together|Al Green|Music112/v4/d8/ec/4f/d8ec4f92-0691-9151-1738-9fbe2e19a270/886445144888.jpg|soul
+stillbill|Still Bill|Bill Withers|Music115/v4/a3/a6/89/a3a68964-ea23-9fa1-d123-eb9728997231/886445193213.jpg|soul
+whitney|Whitney|Whitney Houston|Music115/v4/86/b5/25/86b525b1-bff1-4bf6-6112-531251b3d672/dj.hthdmusj.jpg|soul,pop
+themiseducationofl|The Miseducation of Lauryn Hill|Lauryn Hill|Music125/v4/09/6b/55/096b55c4-ee8f-23bd-df8f-0ca0821f3028/886446727189.jpg|soul,hiphop
+songsinaminor|Songs In A Minor|Alicia Keys|Music125/v4/bb/4d/55/bb4d552c-04d8-29ba-1b41-6ff8bcd199a5/808132000222.jpg|soul
+dangerouslyinlove|Dangerously In Love|Beyoncé|Music/03/c5/d4/mzi.ldvrmhxt.jpg|soul,pop
+diamondlife|Diamond Life|Sade|Music115/v4/4d/d5/a1/4dd5a1b7-7134-f0ec-b55c-54ac47cc88a5/886448655886.jpg|soul,jazz
+baduizm|Baduizm|Erykah Badu|Music122/v4/86/ce/c1/86cec101-bf1f-c565-e794-656b108f3ee1/15UMGIM77651.rgb.jpg|soul
+confessions|Confessions|Usher|Music125/v4/02/c6/e1/02c6e1cd-8d57-97b4-6ef1-77d2be004509/mzi.sjrqsmrq.jpg|soul
+allnall|All 'N All|Earth, Wind & Fire|Features115/v4/48/e7/e5/48e7e5be-c322-26ed-1b77-feb2f56eb06b/dj.hzoxakii.jpg|soul,dance
+dustyinmemphis|Dusty in Memphis|Dusty Springfield|Music114/v4/4d/8b/6e/4d8b6e4e-4424-693b-a1d5-6d1d53d944d0/00044006329727.rgb.jpg|soul
+privatedancer|Private Dancer|Tina Turner|Music124/v4/73/4a/92/734a92bb-789e-4802-b575-0ebcc15c3ae7/825646086252.jpg|soul,pop
+crazysexycool|CrazySexyCool|TLC|Music115/v4/14/a8/69/14a86912-841d-3cb8-cf55-0439b15c6cab/dj.mjduepez.jpg|soul
+24kmagic|24K Magic|Bruno Mars|Music125/v4/e3/47/a0/e347a0cc-87ce-5d05-d560-176c7d48f66e/075679904119.jpg|soul,pop
+illmatic|Illmatic|Nas|Music125/v4/e8/13/50/e813500d-51cd-6c37-c405-53a668cbde97/886444072496.jpg|hiphop
+readytodie|Ready to Die|The Notorious B.I.G.|Music221/v4/f8/6a/3d/f86a3db0-d518-cd49-c0c9-25e767ae0a6d/075679456861.jpg|hiphop
+enterthewutang|Enter the Wu-Tang|Wu-Tang Clan|Music221/v4/8c/20/1f/8c201f03-7617-2d8b-3d8d-e0ba2d55041b/196872123784.jpg|hiphop
+ittakesanationofmi|It Takes A Nation Of Millions To Hold Us Back|Public Enemy|Music221/v4/9f/49/d0/9f49d09b-6842-081e-8cec-67b19a686397/06UMGIM18700.rgb.jpg|hiphop
+licensedtoill|Licensed To Ill|Beastie Boys|Music114/v4/e4/d7/81/e4d781e8-bd3f-486a-cd18-e9b3a7d12b34/00731452735126.rgb.jpg|hiphop
+raisinghell|Raising Hell|RUN DMC|Music221/v4/da/76/21/da762101-ee6b-d3b5-954e-9dab4c16c45a/078221640824.jpg|hiphop
+3feethighandrising|3 Feet High and Rising|De La Soul|Music221/v4/a8/d7/21/a8d72124-208c-c85c-b72e-a6c7cd54aed4/810098502627.png|hiphop
+thelowendtheory|The Low End Theory|A Tribe Called Quest|Music115/v4/e0/14/c8/e014c80a-425b-e01a-1124-cee985bcb5e6/dj.qafpkddz.jpg|hiphop
+midnightmarauders|Midnight Marauders|A Tribe Called Quest|Music126/v4/d1/90/11/d1901153-4595-7f2f-12d2-661be9eef883/012414149022.jpg|hiphop
+theeminemshow|The Eminem Show|Eminem|Music118/v4/dd/5c/e6/dd5ce621-f7d2-f767-7a08-e7a7eaa7870b/00602537526994.rgb.jpg|hiphop
+theblueprint|The Blueprint|JAY-Z|Music128/v4/8e/6d/82/8e6d8269-d507-7117-6696-3e57299d002c/00602517249424.rgb.jpg|hiphop
+kendricklamardamn|DAMN.|Kendrick Lamar|Music112/v4/ab/16/ef/ab16efe9-e7f1-66ec-021c-5592a23f0f9e/17UMGIM88793.rgb.jpg|hiphop
+stankonia|Stankonia|Outkast|Music113/v4/e0/4c/f4/e04cf460-46a5-992a-87c7-2c1aef7e3a46/730082607223.jpg|hiphop
+alleyezonme|All Eyez On Me|2Pac|Music115/v4/33/84/fc/3384fc51-1eeb-e78f-2770-14844fcdd3b5/21UM1IM16262.rgb.jpg|hiphop
+getrichordietryin|Get Rich Or Die Tryin'|50 Cent|Music112/v4/10/a1/9f/10a19f83-a2f3-40c2-858d-b3d612e251bd/06UMGIM31218.rgb.jpg|hiphop
+supadupafly|Supa Dupa Fly|Missy Elliott|Music124/v4/2e/7e/ca/2e7ecae3-80ad-8900-8cdd-deaa36b5cf36/mzi.trpdmrfr.jpg|hiphop
+thescore|The Score|Fugees|Music115/v4/0e/d1/5b/0ed15b14-271c-35d5-5909-49f18fbfb32b/886445600605.jpg|hiphop,soul
+blacksunday|Black Sunday|Cypress Hill|Music115/v4/f0/6f/0d/f06f0d17-87e4-8c35-723a-76870e60d3e2/5099747407529.jpg|hiphop
+takecare|Take Care|Drake|Music125/v4/74/fb/d3/74fbd365-bd52-23b4-604b-7f164407b0a9/00602527899107.rgb.jpg|hiphop
+thechronic|The Chronic|Dr. Dre|Music126/v4/22/55/6c/22556ce7-92fb-3a7a-af98-33b0e4bed0d8/23UMGIM07603.rgb.jpg|hiphop
+theheist|The Heist|Macklemore & Ryan Lewis|Music115/v4/44/40/83/44408300-636f-8cae-d508-9dd96db48cea/707541528191.jpg|hiphop
+tylerthecreatorigo|IGOR|Tyler, The Creator|Music125/v4/0c/06/05/0c060581-6242-6a2a-a677-20170f2cf8da/886447710180.jpg|hiphop
+homework|Homework|Daft Punk|Features115/v4/34/8d/c7/348dc71c-d75e-9baf-671a-994e9e74b018/dj.pimdxdmf.jpg|dance
+randomaccessmemori|Random Access Memories|Daft Punk|Music115/v4/e8/43/5f/e8435ffa-b6b9-b171-40ab-4ff3959ab661/886443919266.jpg|dance,pop
+badgirls|Bad Girls|Donna Summer|Music116/v4/66/a7/b0/66a7b03a-c02c-73c2-c7f2-f2afdf05a8dc/06UMGIM04498.rgb.jpg|dance
+cestchic|C'est Chic|CHIC|Music118/v4/23/5b/b2/235bb2c3-abaa-22e2-753d-afa8b1806dfe/603497853588.jpg|dance
+thefatoftheland|The Fat of the Land|The Prodigy|Music126/v4/35/45/9a/35459ad9-effb-70f1-3361-ab1cc3d05236/634904012182.png|dance
+digyourownhole|Dig Your Own Hole|The Chemical Brothers|Music125/v4/54/c6/e4/54c6e459-524b-790c-80d6-5dee6cde1633/00724384295059.jpg|dance
+youvecomealongwayb|You've Come a Long Way Baby|Fatboy Slim|Music114/v4/97/04/52/97045290-59ff-5f50-6cee-28594a376ae3/5025425551130.jpg|dance
+mobyplay|Play|Moby|Music211/v4/04/c5/a4/04c5a4f0-2d35-da86-44d1-c9bca9c4b2bd/4099964061949.jpg|dance
+mezzanine|Mezzanine|Massive Attack|Music115/v4/0a/98/55/0a98555b-8d9d-3b46-660a-b91261557d17/00724384559953.rgb.jpg|dance
+aviciitrue|True|Avicii|Music211/v4/18/5b/1e/185b1ef5-5d97-19d8-aebf-8e29e41874ef/13UAAIM59255.rgb.jpg|dance
+fromheretoeternity|From Here to Eternity|Giorgio Moroder|Music115/v4/00/34/d5/0034d536-6da9-07ea-ca45-0a6f142f379f/888002375940.jpg|dance
+kylieminoguefever|Fever|Kylie Minogue|Music211/v4/c6/59/21/c65921f4-3369-ccbe-c439-26fd70075db4/724354336850.jpg|dance,pop
+reverence|Reverence|Faithless|Music7/v4/92/93/01/929301c2-4cf8-666b-8e82-9c54286cee9b/dj.wabilfga.jpg|dance
+actually|Actually|Pet Shop Boys|Music122/v4/37/95/1a/37951a3d-6f9b-b5fc-fdac-e4818029ba00/5054197358579.jpg|dance,pop
+travellingwithoutm|Travelling Without Moving|Jamiroquai|Music122/v4/81/ec/ef/81ecef00-2a0b-807b-154c-ff0e5fb90571/886443439115.jpg|dance,soul
+atfolsomprison|At Folsom Prison|Johnny Cash|Music114/v4/91/33/6f/91336fcd-2eb4-3af7-88a9-836ee5232bc9/886447509616.jpg|country
+jolene|Jolene|Dolly Parton|Music124/v4/0b/f8/1e/0bf81e88-de6e-aba3-9fd4-e7407bfbcc31/886445438048.jpg|country
+redheadedstranger|Red Headed Stranger|Willie Nelson|Music123/v4/88/d6/67/88d6676e-67ce-f907-d4fe-eae50f805f63/074643348225.jpg|country
+bringingitallbackh|Bringing It All Back Home|Bob Dylan|Music125/v4/61/ad/46/61ad469e-1e2d-da3c-6847-b939c07924f9/074640912825.jpg|country,rock
+bridgeovertroubled|Bridge Over Troubled Water|Simon & Garfunkel|Music125/v4/a3/84/0a/a3840a6d-44e8-0afe-fc3e-316c517dddfe/5099749521421.jpg|country,pop
+bookends|Bookends|Simon & Garfunkel|Music113/v4/1c/3c/09/1c3c0934-8ae5-fc87-2647-e104057d41f4/074640952920.jpg|country,pop
+harvest|Harvest|Neil Young|Music115/v4/e0/4b/c4/e04bc4e6-9d3a-0bab-c953-f139c72fd337/093624924722.jpg|country,rock
+jonimitchellblue|Blue|Joni Mitchell|Music125/v4/00/a2/43/00a24363-cf69-bfd2-a26a-a042d57ab141/075992719926.jpg|country
+pinkmoon|Pink Moon|Nick Drake|Music125/v4/66/d5/9a/66d59a9f-c2d4-8da2-7053-ea2e97f0b7f7/21UMGIM38174.rgb.jpg|country
+comeonover|Come On Over|Shania Twain|Music122/v4/1e/2f/98/1e2f98c2-3fa6-9601-9825-6a6d19a99cf3/06UMGIM07033.rgb.jpg|country,pop
+thegambler|The Gambler|Kenny Rogers|Music116/v4/04/74/a2/0474a210-0239-df57-1457-96339adf1e56/13UABIM74030.rgb.jpg|country
+showcase|Showcase|Patsy Cline|Music126/v4/c4/e4/63/c4e463f7-6bf5-fa4b-a01e-2af6ae17b9c2/19UMGIM97633.rgb.jpg|country
+songsofleonardcohe|Songs of Leonard Cohen|Leonard Cohen|Music211/v4/d8/5a/08/d85a084b-2295-680e-871f-226daa83de5c/196873434049.jpg|country
+tracychapman|Tracy Chapman|Tracy Chapman|Music126/v4/b8/c4/31/b8c431e9-a67d-3917-72e5-be9f5a1ebc46/075596077460.jpg|country,pop
+goldenhour|Golden Hour|Kacey Musgraves|Music125/v4/61/45/e8/6145e88a-6a79-fab1-ad8f-5ffdcbf44a28/18UMGIM03879.rgb.jpg|country
+folklore|folklore|Taylor Swift|Music125/v4/7c/04/ba/7c04ba17-2ff8-21b3-0ac0-7d141f86e924/20UMGIM64216.rgb.jpg|country,pop
+traveller|Traveller|Chris Stapleton|Music125/v4/e2/4b/60/e24b6016-8278-bb18-cf5d-d44bf68371da/00602547223838.rgb.jpg|country
+sweetbabyjames|Sweet Baby James|James Taylor|Music124/v4/ed/c3/5a/edc35aac-57d0-44aa-4969-8bb4c13aed52/603497849154.jpg|country
+teaforthetillerman|Tea For The Tillerman|Cat Stevens|Music115/v4/fc/e6/a9/fce6a952-aa1b-4c75-50d5-da7716d1bd5c/20UMGIM86272.rgb.jpg|country
+dejavu|Déjà Vu|Crosby, Stills, Nash & Young|Music115/v4/69/ee/5e/69ee5e2c-9c64-8050-135b-55a150cdc63b/mzi.bunvwhms.jpg|country,rock
+sighnomore|Sigh No More|Mumford & Sons|Music123/v4/6b/67/55/6b6755fa-f74f-65a0-5aef-62beccfbb24a/195081287850.jpg|country
+wideopenspaces|Wide Open Spaces|The Chicks|Music124/v4/d6/f8/a4/d6f8a45d-5c99-811c-4eda-32fe7fc02e0c/dj.dooxzlev.jpg|country
+americaniv|American IV|Johnny Cash|Music124/v4/ac/42/cd/ac42cddb-98f0-a78b-6aac-4f08266d30c4/00602537277353.rgb.jpg|country
+kindofblue|Kind Of Blue|Miles Davis|Music/7f/9f/d6/mzi.vtnaewef.jpg|jazz
+bluetrain|Blue Train|John Coltrane|Music122/v4/6e/1a/13/6e1a134d-8f6f-d90f-b855-ea69436a2e8b/17UM1IM45370.rgb.jpg|jazz
+alovesupreme|A Love Supreme|John Coltrane|Music114/v4/e7/29/e9/e729e9fa-a504-3bee-13cc-2acd1a00c43a/15UMGIM53491.rgb.jpg|jazz
+timeout|Time Out|Dave Brubeck|Music115/v4/7a/e3/06/7ae30672-0c73-a4d4-0a74-624eefc2843b/dj.ytdbjvto.jpg|jazz
+mingusahum|Mingus Ah Um|Charles Mingus|Music2/v4/de/3d/f3/de3df34f-9628-4a61-c14c-d0187fac484c/5099749523128.jpg|jazz
+saxophonecolossus|Saxophone Colossus|Sonny Rollins|Music128/v4/31/39/11/31391100-1c51-40d4-de7e-6c20337892b2/00025218810524.rgb.jpg|jazz
+underground|Underground|Thelonious Monk|Music122/v4/7d/11/be/7d11be7c-d197-49e4-c748-499a86e88f52/886443373259.jpg|jazz
+ellaandlouis|Ella And Louis|Ella Fitzgerald|Music116/v4/ac/4b/53/ac4b5314-43aa-666b-43b2-845117e9c402/06UMGIM08714.rgb.jpg|jazz
+ladyinsatin|Lady In Satin|Billie Holiday|Music126/v4/d0/98/1d/d0981d7a-51fe-0992-053f-e71ecdb7573f/196871175012.jpg|jazz
+intheweesmallhours|In The Wee Small Hours|Frank Sinatra|Music122/v4/97/a7/42/97a7424f-8161-052f-ce3c-93730c2d30de/14UMGIM32540.rgb.jpg|jazz
+songsforswinginlov|Songs For Swingin' Lovers|Frank Sinatra|Music122/v4/9d/ae/86/9dae867b-e8dc-5e83-9079-bacd32aa1da7/15UMGIM78881.rgb.jpg|jazz
+getzgilberto|Getz/Gilberto|Stan Getz|Music126/v4/54/04/b8/5404b8fd-3dbf-9fe1-0513-4611c4dec84e/06UMGIM14182.rgb.jpg|jazz
+chetbakersings|Chet Baker Sings|Chet Baker|Music221/v4/2f/99/e5/2f99e569-3920-07ab-b29e-c2da9b50468d/16UMGIM49055.rgb.jpg|jazz
+pastelblues|Pastel Blues|Nina Simone|Music116/v4/99/98/27/99982707-07ed-cf56-7bc7-bc18f7443574/13UAAIM08287.rgb.jpg|jazz
+outtolunch|Out To Lunch|Eric Dolphy|Music125/v4/d5/f1/41/d5f1417f-9c45-d013-392f-aa6c7c4b494c/13UABIM03210.rgb.jpg|jazz
+moanin|Moanin'|Art Blakey|Music211/v4/83/91/66/839166b8-0b77-a5fa-c5ff-16907ffe54d4/19UMGIM32054.rgb.jpg|jazz
+comeawaywithme|Come Away With Me|Norah Jones|Music122/v4/a0/a0/8d/a0a08df2-390b-ad05-0d32-6673bcf7a2a9/13UABIM02784.rgb.jpg|jazz,pop
+thesidewinder|The Sidewinder|Lee Morgan|Music221/v4/82/57/a2/8257a27a-3267-4acf-b3aa-dfa14109d34f/19UMGIM29898.rgb.jpg|jazz
+thelookoflove|The Look Of Love|Diana Krall|Music211/v4/b1/0c/12/b10c12b7-c0c4-8c3f-9603-81c4f07991b1/06UMGIM15905.rgb.jpg|jazz
+liquidspirit|Liquid Spirit|Gregory Porter|Music115/v4/df/74/b9/df74b975-e9e6-3b38-421d-a1949938cecc/00602537431601.rgb.jpg|jazz
+itstime|It's Time|Michael Bublé|Music115/v4/d7/98/34/d79834f5-9ba6-6021-d4f4-97a0ab230917/093624942740.jpg|jazz
+doemaar4us|4us|Doe Maar|Music/a3/0c/2b/mzi.nkqxgkwq.jpg|nl
+picknick|Picknick|Boudewijn de Groot|Music118/v4/fc/ae/30/fcae30bf-0bd5-ae08-9923-e4ced4fba5ba/00731453644526.rgb.jpg|nl
+gewoonandre|Gewoon André|André Hazes|Music6/v4/b9/ba/5f/b9ba5f26-e5aa-3014-27a6-d3b4237abe4a/00724353144555.jpg|nl
+debestemming|De Bestemming|Marco Borsato|Music128/v4/f1/4d/ca/f14dca5f-8571-3131-ebbd-54e738d0608d/00731455785425.rgb.jpg|nl
+marcoborsatomarco|Marco|Marco Borsato|Music118/v4/66/78/ff/6678ff9a-c061-3431-cfdd-d0a21af870be/00731452361325.rgb.jpg|nl
+blfumoja|Umoja|BLØF|Music4/v4/a3/46/8d/a3468d9a-95d3-f3de-4321-7f6600de2970/00094635004250.jpg|nl
+watermakers|Watermakers|BLØF|Music4/v4/3c/b8/a9/3cb8a90e-99c1-1072-a9c4-ee325124ec0f/00724352900251.jpg|nl
+niemandindestad|Niemand in de stad|De Dijk|Music118/v4/f9/76/ac/f976ac8e-ded8-6736-95b8-58d3f69eec3b/00042283698529.rgb.jpg|nl
+naarhuis|Naar huis|Acda en De Munnik|Music221/v4/81/0d/e8/810de8c3-2675-052a-36cb-433471a7f95c/5099749167827.jpg|nl
+verbazing|Verbazing|Guus Meeuwis|Music/10/dc/78/mzi.ylquyduy.jpg|nl
+belgie|België|Het Goede Doel|Music221/v4/04/c7/66/04c76692-3802-25d2-8049-52899644544d/8712944006667.png|nl
+fotovaneenmooiedag|Foto van een mooie dag|Frank Boeijen Groep|Music126/v4/35/5f/f5/355ff563-9f33-719b-82d5-a15a1717b9da/4007192582501.jpg|nl
+vandikhout|Van Dik Hout|Van Dik Hout|Music/91/29/fa/mzi.xnntnimj.jpg|nl
+gedeelddoorons|Gedeeld door ons|Suzan & Freek|Music114/v4/e8/e4/8d/e8e48da1-19c3-466b-86af-c97a9dcfd8d9/886447855102.jpg|nl
+dromeninkleur|Dromen in kleur|Suzan & Freek|Music115/v4/3f/91/df/3f91dfe5-20eb-e823-c3ce-120af8c59004/886449285495.jpg|nl
+vierentwintig|Vierentwintig|Snelle|Music221/v4/1a/26/2e/1a262eba-0d3e-f420-42da-b3a426c109d2/8718521057565.jpg|nl
+spinvis|Spinvis|Spinvis|Music124/v4/23/27/2f/23272fdf-5718-0f22-3dd9-0ab6c24a8cff/195081278513.jpg|nl
+bitterzoet|Bitterzoet|Eefje de Visser|Music115/v4/4b/a3/13/4ba31342-e628-c0ec-6f8e-b4711af15b5f/886447814451.jpg|nl
+thesceneblauw|Blauw|The Scene|Music124/v4/c7/cd/c1/c7cdc1f2-5003-b920-3935-1c1f1ae3b894/00042284682022.rgb.jpg|nl
+parelsvoordezwijne|Parels voor de zwijnen|De Jeugd van Tegenwoordig|Music118/v4/65/0d/fe/650dfe94-5d23-19da-bbcd-c85b1834bd40/00602517769069.rgb.jpg|nl
+lobidabasi|Lobi da Basi|Typhoon|Music125/v4/ef/50/2b/ef502ba6-c462-919a-032c-d491d6148d60/00602537789269.rgb.jpg|nl
+eigenwereld|Eigen Wereld|Opgezwolle|Music118/v4/33/0b/7b/330b7b97-67cd-aa73-5548-a377fe115b04/00602517767843.rgb.jpg|nl
+vandaag|Vandaag|Nick & Simon|Music116/v4/f5/6d/5e/f56d5ea9-0978-84bb-8874-5bcb8bfb18b2/190296284465.jpg|nl
+vlinders|Vlinders|S10|Music124/v4/f7/3b/18/f73b18aa-bc51-5a5b-b45d-b51152c3b33b/20UMGIM99665.rgb.jpg|nl
+waterluchtenliefde|Water, lucht en liefde|Rowwen Hèze|Music5/v4/a4/ef/db/a4efdb16-6c48-8131-9a2f-38a6e3307260/Water_Lucht_En_Liefde_-_front.jpg|nl
+pressuremakesdiamo|Pressure Makes Diamonds|Danny Vera|Music114/v4/61/a0/80/61a080f4-ca29-e872-dd37-f7f5108ec16b/8714374965590.jpg|nl
+spijtisietsvoorlat|Spijt is iets voor later|Racoon|Music115/v4/af/bb/55/afbb5574-514c-cd9f-e491-8a54dba3409f/886449161065.jpg|nl
+adele21|21|Adele|Music211/v4/f8/df/0a/f8df0ac9-ae76-9dae-86d3-4e913fc54fb1/634904152062.png|pop,soul
+goodbyeyellowbrick|Goodbye Yellow Brick Road|Elton John|Music122/v4/a2/e6/d6/a2e6d692-4166-1b2d-b935-34cf60a4a70f/13UAEIM26828.rgb.jpg|pop,rock
+theriseandfallofzi|The Rise and Fall of Ziggy Stardust|David Bowie|Music114/v4/5f/fa/56/5ffa56c2-ea1f-7a17-6bad-192ff9b6476d/825646124206.jpg|rock
+dookie|Dookie|Green Day|Features/1e/17/05/dj.rpihtiig.jpg|rock
+boston|Boston|Boston|Features124/v4/11/19/f0/1119f022-4e70-3b9e-5ff6-b6da7ca0fed9/dj.hmowydkg.jpg|rock
+parklife|Parklife|Blur|Music126/v4/8a/71/66/8a71664b-3baa-537b-e008-b32d86da27bc/5099997227755.jpg|rock
+horses|Horses|Patti Smith|Music211/v4/0b/cd/a8/0bcda80a-0046-aa13-1416-71d844dfb711/886445500394.jpg|rock`.split('\n').map(l=>{const[id,name,by,art,g]=l.split('|');return{id,name,by,art,g:g.split(',')}});
+// Welke hoezen passen bij de gekozen genres? Zonder keuze doen ze allemaal mee.
+const coversFor=genres=>genres.length?AVATARS.filter(a=>a.g.some(g=>genres.includes(g))):AVATARS;
+const AVA=Object.fromEntries(AVATARS.map(a=>[a.id,a])),coverOf=id=>`https://is1-ssl.mzstatic.com/image/thumb/${AVA[id].art}/300x300bb.jpg`,avatarImg=(id,lazy)=>`<img class="ava" ${lazy?'loading="lazy"':''} src="${coverOf(id)}" alt="" draggable="false">`;
 // Laadt een hoes niet, toon dan de grammofoon.
 document.addEventListener('error',e=>{const m=e.target;if(m.matches?.('img.ava')&&!m.dataset.alt){m.dataset.alt=1;m.src='icoon-stolp-512.png'}},true);
 // De avatar van een team. Een ouder bewaard spel heeft er nog geen; dan krijgt elk team een vaste.
 const avaOf=i=>avatarImg(AVA[S.avatars?.[i]]?S.avatars[i]:['abbeyroad','darkside','thriller','rumours'][i%4]);
-// Kiesscherm met alle avatars. Wat een ander team al heeft, is niet te kiezen.
-function pickAvatar(now,taken,who,done){
+// Kiesscherm met de hoezen van de gekozen genres, per genre bij elkaar. Een hoes staat er maar een keer in. Wat een ander team al heeft, is niet te kiezen.
+function pickAvatar(now,taken,who,genres,done){
+  const cell=a=>`<button type="button" data-a="${a.id}" aria-pressed="${a.id===now}" aria-label="${esc(a.name+', '+a.by)}${taken.includes(a.id)?', al gekozen':''}" ${taken.includes(a.id)?'disabled':''}>${avatarImg(a.id,true)}</button>`;
+  const all=coversFor(genres),keys=Object.keys(GENRES).filter(g=>!genres.length||genres.includes(g)),home=a=>a.g.find(g=>keys.includes(g));
   const d=document.createElement('dialog');d.className='avas';d.setAttribute('aria-label','Kies een avatar');
-  d.innerHTML=`<div class="ah"><h2>Avatar voor ${esc(who)}</h2><button type="button" id="aclose" aria-label="Sluiten">${CROSS}</button></div><div class="ag">${AVATARS.map(a=>`<button type="button" data-a="${a.id}" aria-pressed="${a.id===now}" aria-label="${esc(a.name+(a.by?', '+a.by:''))}${taken.includes(a.id)?', al gekozen':''}" ${taken.includes(a.id)?'disabled':''}>${avatarImg(a.id)}</button>`).join('')}</div>`;
+  d.innerHTML=`<div class="ah"><h2>Avatar voor ${esc(who)}</h2><button type="button" id="aclose" aria-label="Sluiten">${CROSS}</button></div>${keys.map(g=>`<h3>${esc(GENRES[g])}</h3><div class="ag">${all.filter(a=>home(a)===g).map(cell).join('')}</div>`).join('')}`;
   document.body.append(d);d.onclose=()=>d.remove();
   d.onclick=e=>{const b=e.target.closest('button');if(e.target===d||b?.id==='aclose')return d.close();if(b?.dataset.a){done(b.dataset.a);d.close()}};
   d.showModal();d.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'center'});
@@ -1209,7 +1368,15 @@ async function home(){
     app.querySelectorAll('[data-g]').forEach(b=>{const g=b.dataset.g;b.disabled=!!g&&!has(g);b.setAttribute('aria-pressed',g?genres.includes(g):!genres.length)});
     app.querySelectorAll('[data-p]').forEach(b=>{const p=b.dataset.p;b.setAttribute('aria-pressed',p?decades.includes(p):!decades.length)});
     app.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===$('#rounds').value));
-    app.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===$('#level').value))};
+    app.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===$('#level').value));
+    fitCovers()};
+  // Past een hoes niet meer bij de gekozen genres, dan krijgt dat team een andere. Bij een eigen afspeellijst zijn er geen genres.
+  const active=()=>$('#list')?.value==='random'?genres:[];
+  const fitCovers=()=>{
+    const pool=coversFor(active()).map(a=>a.id);
+    avatars.forEach((a,i)=>{if(pool.includes(a))return;
+      avatars[i]=shuffle(pool.filter(x=>!avatars.includes(x)))[0];
+      const b=app.querySelector(`[data-av="${i}"]`);if(b){b.innerHTML=avatarImg(avatars[i]);b.setAttribute('aria-label',`Avatar van team ${i+1} kiezen: ${AVA[avatars[i]].name}`)}})};
   const toggle=(l,v)=>!v?[]:l.includes(v)?l.filter(x=>x!==v):[...l,v];
   app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{genres=toggle(genres,b.dataset.g);paint()});
   app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{decades=toggle(decades,b.dataset.p);paint()});
@@ -1232,10 +1399,10 @@ async function home(){
     const c=conf(),rd=+$('#rounds').value,p=plan(rd,n),songs=p.c*n,asks=p.a*n,mins=5*Math.max(1,Math.round((songs*roundSecs(c.secs,solo?'solo':'group',n)+n*75+asks*45)/300));
     $('#est').textContent=`${rd} ronden${solo?'':` met ${n} teams`}: ${songs} nummers${c.secs?` van ${c.secs} seconden`:', helemaal afgespeeld'}, ${n} keer meezingen en ${asks} vra${asks===1?'ag':'gen'} zonder muziek. Dat duurt ongeveer ${mins<60?mins+' minuten':(m=>`${Math.floor(m/60)} uur${m%60?` en ${m%60} minuten`:''}`)(15*Math.round(mins/15))}.${jokersFor(rd)?` ${solo?'Je hebt':'Elk team heeft'} ${jokersFor(rd)>1?'2 jokers':'1 joker'}.`:''}`;check()};
   $('#names').oninput=()=>check();
-  setTimeout(()=>AVATARS.forEach(x=>{new Image().src=coverOf(x.id)}),1200);
+  setTimeout(()=>coversFor(active()).slice(0,24).forEach(x=>{new Image().src=coverOf(x.id)}),1200);
   $('#names').onclick=e=>{
     const b=e.target.closest('[data-av]');if(!b)return;const i=+b.dataset.av,n=+$('#count').value;
-    pickAvatar(avatars[i],avatars.filter((_,k)=>k!==i&&k<n),nameOf(b.nextElementSibling)||`team ${i+1}`,a=>{
+    pickAvatar(avatars[i],avatars.filter((_,k)=>k!==i&&k<n),nameOf(b.nextElementSibling)||`team ${i+1}`,active(),a=>{
       // Een team dat nu niet meedoet, staat zijn avatar af.
       const k=avatars.indexOf(a);if(k>=0)avatars[k]=avatars[i];avatars[i]=a;
       b.innerHTML=avatarImg(a);b.setAttribute('aria-label',`Avatar van team ${i+1} kiezen: ${AVA[a].name}`);
@@ -1382,23 +1549,27 @@ async function offerDevices(){
 const roundName=()=>`Ronde ${roundNow()}`;
 // De stand bovenin telt zichtbaar op: nieuwe punten komen er op het volgende scherm een voor een bij (TEL is de tijd per punt).
 // tally onthoudt welke stand er in beeld staat, ook als het scherm tussendoor wisselt. Zolang een aankondiging alles bedekt, wacht de teller.
-const TEL=220;
-let tally={log:null,v:[],t:0};
+const TEL=450;
+let tally={log:null,v:[],d:[],t:0};
 function count(){
   const b=$('#scores'),l=tally.v.map((v,i)=>total(i)-v);
-  if(tally.log!==S.log||!l.some(Boolean)){tally.t=0;return}
+  if(tally.log!==S.log||!l.some(Boolean)){
+    tally.t=0;tally.d=[];
+    // Even wachten zodat het laatste punt te zien is, dan weer een gewone tegel.
+    setTimeout(()=>{if(!tally.t)document.querySelectorAll('#scores .tel').forEach(c=>{c.classList.remove('tel');c.querySelector('.gain')?.classList.add('weg')})},450);return}
   if(!b||$('.over')||$('#race')){tally.t=setTimeout(count,250);return}
   l.forEach((d,i)=>{
     if(!d)return;const c=b.children[i],x=c?.querySelector('b');if(!x)return;
-    if(!c.querySelector('.gain'))c.insertAdjacentHTML('beforeend',`<u class="gain ${d<0?'min':''}">${signed(d)}</u>`);
-    tally.v[i]+=Math.sign(d);x.textContent=tally.v[i];c.classList.add('tel');x.classList.remove('tik1');void x.offsetWidth;x.classList.add('tik1')});
+    tally.d[i]??=d;
+    if(!c.querySelector('.gain'))c.insertAdjacentHTML('beforeend',`<u class="gain">${signed(tally.d[i])}</u>`);
+    tally.v[i]+=Math.sign(d);x.textContent=tally.v[i];c.classList.add('tel');c.classList.toggle('min',d<0);x.classList.remove('tik1');void x.offsetWidth;x.classList.add('tik1')});
   sound.tick();
   const most=Math.max(...tally.v.map((v,i)=>Math.abs(total(i)-v)));
   // Veel punten tellen wat sneller, zodat het nooit lang duurt.
-  tally.t=setTimeout(count,Math.min(TEL,Math.max(70,1800/(most+1))));
+  tally.t=setTimeout(count,Math.min(TEL,Math.max(180,4500/(most+1))));
 }
 function scores(turn){
-  if(tally.log!==S.log){clearTimeout(tally.t);tally={log:S.log,v:S.names.map((_,i)=>total(i)),t:0}}
+  if(tally.log!==S.log){clearTimeout(tally.t);tally={log:S.log,v:S.names.map((_,i)=>total(i)),d:[],t:0}}
   if(!TEL||S.mode==='solo'||matchMedia('(prefers-reduced-motion:reduce)').matches)tally.v=S.names.map((_,i)=>total(i));
   else if(!tally.t&&tally.v.some((v,i)=>v!==total(i)))tally.t=setTimeout(count,650);
   const b=$('#scores');if(!b)return;b.hidden=S.mode==='solo';
