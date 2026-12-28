@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deuntje"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=3"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png?v=2"><link rel="icon" href="apple-touch-icon.png?v=2">
-<meta name="version" content="2026-12-28.31">
+<meta name="version" content="2026-12-28.32">
 <title>Deuntje</title>
 <style>
 :root{color-scheme:dark;--bg:var(--n0);--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--accd:#ff97a4;--acc:var(--accd);--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -99,6 +99,8 @@ html.game #app>.plate,html.game #app>.plate[hidden]+.ctl,html.game #app>.plate[h
 #play .ic{position:absolute;inset:18px;width:40px;height:40px;fill:currentColor;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;transition:transform .35s var(--ease),opacity .2s}.st,.playing .pl{opacity:0;transform:scale(.5)}.playing .st{opacity:1;transform:none}
 .ringy{position:absolute;inset:-7px;width:90px;height:90px;transform:rotate(-90deg);fill:none;stroke-width:3.5;stroke-linecap:round}.ringy circle:first-child{stroke:rgba(255,255,255,.16)}#ring{stroke:#fff;stroke-dasharray:1 2;stroke-dashoffset:1}
 .wait .ringy{animation:spin1 1s linear infinite}.wait .ringy circle:first-child{stroke:#fff;stroke-dasharray:60 200}@keyframes spin1{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
+/* Bij het doorzingen verraadt de ring niet wanneer de muziek stopt. */
+#ctl.blind #ring,#ctl.blind:not(.wait) :not(.wait)>.ringy{display:none}
 #play.op{color:rgba(255,255,255,.5);background:linear-gradient(#8a8086,#665d63);box-shadow:inset 0 1px .5px rgba(255,255,255,.3)}#play.op .ringy{opacity:.35}
 html.game .ask{position:relative}.judge{align-items:start}.clock.fin:not(:has(em)){padding-left:14px}
 #q{display:flex;flex-direction:column;gap:12px}
@@ -215,7 +217,7 @@ em{font-style:normal}.over em{display:inline-grid;place-items:center;width:128px
 .steps .stage>i.num{flex-basis:46px;width:46px;height:46px;font-size:1.45rem;font-weight:800;line-height:1;color:#fff;text-shadow:0 1.5px 2px rgba(0,0,0,.35)}
 .sings.hush{display:none}
 button.joker{line-height:1.25;padding-block:9px}button.joker svg{flex:none}button.joker span{text-wrap:balance}.jk .dim{text-wrap:balance}
-.bare>.joker{margin:0 0 10px;visibility:hidden}.bare>.joker.up{visibility:visible;animation:up .5s var(--ease) both}
+.bare>.joker{margin:28px 0 0;visibility:hidden}.bare>.joker.up{visibility:visible;animation:up .5s var(--ease) both}
 
 /* Thema's: de vier kleuren uit het logo, elk met een donkere en een dagversie */
 html[data-k=geel]{--accd:#ffc658;--m1:#ffe09a;--m2:#ffc04a;--m3:#f9ab2b;--mi:#2f1c00;--ms:0 1px 0 rgba(255,255,255,.35);--mw:rgba(255,244,200,.85);--mg:rgba(255,170,40,.32);--n1:#ad6200;--n2:#5e3203;--n0:#1a0d02;--pop:#4d2a05;--deep:#4a2600;--soft:#ffecc9;--dot:#8f7455;--b1:rgba(255,190,60,.34);--b2:rgba(255,100,70,.26);--b3:rgba(255,215,90,.22)}
@@ -392,7 +394,7 @@ async function halt(){const r=playable();r.at=Math.max(0,performance.now()-r.fro
 function controls(){
   const p=$('#play');if(!p||!S.round)return;
   const r=playable(),on=document.body.classList.contains('playing'),at=on?performance.now()-r.from:r.at||0;
-  p.setAttribute('aria-label',on?'Stop':r.played?'Fragment is al gespeeld':'Speel af');p.disabled=!!r.played;p.classList.toggle('op',!!r.played);
+  $('#ctl').classList.toggle('blind',S.round.sing!=null);p.setAttribute('aria-label',on?'Stop':r.played?'Fragment is al gespeeld':'Speel af');p.disabled=!!r.played;p.classList.toggle('op',!!r.played);
   if(jokerUp(S.round))$('#joker')?.classList.add('up');
   if($('.bare.hush')&&!early(S.round)){const b=$('.bare');b.classList.remove('hush');b.classList.add('show')}
   const secs=secsOf(r);
@@ -1681,7 +1683,7 @@ function question(){
   q.innerHTML=`<div class="${bare?`ask bare${early(r)?' hush':''}`:'card ask'}">${bare?'':(jokerX(r,r.turn)>1?`<i class="kr top" role="img" aria-label="Joker ingezet">${HAT}</i>`:'')+(r.step?`<p class="bonus"><span>Bonusvraag voor ${pt(st.pts*m)}</span></p>`:'')+`<h1>${missed?`Had ${esc(S.names[r.turn])} het wel goed?`:r.open&&!solo?`${r.step?'Werd het jaartal':'Werd artiest en/of titel'} goed geraden door ${esc(S.names[r.turn])}?`:st.ask}</h1>`}${missed?`<p class="dim mid">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:''}
   ${solo?`<form id="f">${r.step?`<input id="g" aria-label="Jaartal" autocomplete="off" enterkeyhint="done" type="number" inputmode="numeric">`:`<input id="g" aria-label="Artiest" placeholder="Artiest" autocomplete="off" autocapitalize="words" enterkeyhint="next"><input id="gt" aria-label="Titel" placeholder="Titel" autocomplete="off" autocapitalize="words" enterkeyhint="done" style="margin-top:10px">`}<button class="main wide" style="margin-top:12px" ${r.heard?'':'disabled'}>Controleer</button></form>`
   :r.open?`${r.step?`<p class="shown">${esc(st.get(t))}</p>`:bothShown(t)}<div class="row judge ${half?'three':''}"><button class="no" id="no"><i class="num">0</i>${r.step?'Fout':'Artiest en titel fout'}</button>${half?`<button class="near" id="near"><i class="num">${st.part*m}</i>${r.step?`Bijna<small>${nearYears(t.year)}</small>`:'Alleen artiest of alleen titel'}</button>`:''}<button class="yes" id="yes"><i class="num">${st.pts*m}</i>${r.step?'Goed':'Allebei goed'}</button></div>`
-  :`${jokerButton(r)}${checkBtn(r.turn,r.heard?'':'disabled')}${canDare(r)?`<button class="wide dare" id="dare" ${r.heard?'':'disabled'}>${others(r).length===1?esc(S.names[others(r)[0]])+': wij':'Wij'} weten het beter!</button>`:''}`}</div>`;
+  :`${checkBtn(r.turn,r.heard?'':'disabled')}${canDare(r)?`<button class="wide dare" id="dare" ${r.heard?'':'disabled'}>${others(r).length===1?esc(S.names[others(r)[0]])+': wij':'Wij'} weten het beter!</button>`:''}${jokerButton(r)}`}</div>`;
   fit();
   if(solo){$('#f').onsubmit=e=>{
     e.preventDefault();const g=$('#g').value.trim();
