@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-28.22">
+<meta name="version" content="2026-12-28.23">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -1600,7 +1600,8 @@ const turnBanner=(why,next)=>banner(`<em>${avaOf(S.round.turn)}</em><p>${esc(why
 const passBanner=()=>banner(`<em>${avaOf(S.round.turn)}</em><p>De beurt gaat naar</p><b>${esc(S.names[S.round.turn])}</b><p>${roundName()}</p>`,2400,true);
 const starts=()=>S.mode==='solo'?'':`<p class="tn beg">${avaOf(S.round.turn)}${esc(S.names[S.round.turn])} begint</p>`;
 /* ---------- Wij weten het beter ---------- */
-const canDare=r=>S.mode!=='solo'&&!extra(r)&&r.step===0&&!r.open&&!r.dare;
+// Niet als het team dat raadt een joker heeft ingezet: dat nummer is dan helemaal van hen.
+const canDare=r=>S.mode!=='solo'&&!extra(r)&&r.step===0&&!r.open&&!r.dare&&!r.joker;
 const others=r=>S.names.map((_,i)=>i).filter(i=>i!==r.turn);
 function pickDare(){
   const r=S.round,l=others(r),go=i=>{r.dare={p:i,ok:null};question()};
