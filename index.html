@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-27.22">
+<meta name="version" content="2026-12-28.1">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -162,7 +162,7 @@ table{width:100%;border-collapse:collapse}td{padding:11px 0;border-top:.5px soli
 em{font-style:normal}.over em{display:inline-grid;place-items:center;width:128px;height:128px;border-radius:50%;font-size:3.300rem;font-weight:800;letter-spacing:-.04em;color:#6b3a00;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,0) 50%),linear-gradient(#ffdf83,#e39a1b);box-shadow:inset 0 2px 1px rgba(255,255,255,.9),0 18px 60px rgba(255,170,40,.5)}.over p{color:var(--dim);margin:8px 24px 0;font-size:1.100rem;text-wrap:balance}.over em svg{width:68px;height:68px;stroke:#6b3a00;stroke-width:2.4;filter:none;animation:none}.over b{margin-left:20px;margin-right:20px;overflow-wrap:anywhere}.over em+p{margin-top:20px}.over .tn{color:var(--ink);font-size:1.5rem;font-weight:600;margin:0 24px 14px}
 .fin{padding:5px 14px 5px 6px;font-weight:600}.fin em{display:grid;place-items:center;min-width:34px;height:28px;border-radius:99px;font-size:.95rem;font-weight:800;color:#6b3a00;background:linear-gradient(#ffdf83,#e39a1b);box-shadow:inset 0 1px .5px rgba(255,255,255,.8)}
 .steps>p.x2{padding:0 0 6px}.two2{display:flex;justify-content:center;flex-wrap:wrap;gap:0 10px}.two2 button{min-height:40px;padding:6px 8px}.wide2{display:block;margin:4px auto -8px}
-.judge.three{gap:clamp(14px,6vw,48px)}.judge .near i{background:linear-gradient(#ffd36b,#f09a1c);box-shadow:inset 0 1.500px 1px rgba(255,255,255,.7),inset 0 -2px 3px rgba(130,60,0,.3),0 10px 24px rgba(255,160,40,.35)}.hint2{text-align:center;font-size:.86rem;margin:8px 0 0!important}
+.judge.three{gap:clamp(8px,2.5vw,24px)}.judge.three button{flex:1 1 0;max-width:150px;min-width:0;line-height:1.2}.judge .near i{background:linear-gradient(#ffd36b,#f09a1c);box-shadow:inset 0 1.500px 1px rgba(255,255,255,.7),inset 0 -2px 3px rgba(130,60,0,.3),0 10px 24px rgba(255,160,40,.35)}.hint2{text-align:center;font-size:.86rem;margin:8px 0 0!important}
 .stage.about>i{background:linear-gradient(#ffd36b,#f09a1c);box-shadow:inset 0 1px .5px rgba(255,255,255,.65),0 3px 8px rgba(15,0,7,.3)}
 .plate{position:relative;z-index:2;align-self:center;justify-self:center;max-width:100%;margin-top:-30px!important;padding:7px 24px 8px;border-radius:18px;text-align:center;color:#4a0f26;background:linear-gradient(#fff,#ffe6da);box-shadow:inset 0 1.500px 0 #fff,inset 0 -1.500px 1px rgba(150,60,60,.22),0 14px 30px rgba(15,0,7,.45)}
 .plate b{display:block;font-size:1.750rem;line-height:1.120;font-weight:700;letter-spacing:-.025em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plate span{display:block;font-size:.92rem;font-weight:500;opacity:.75;line-height:1.200}
@@ -1021,7 +1021,7 @@ const extra=r=>r.sing!=null||!!r.quiz;
 const skipped=(r,i)=>i===1&&!extra(r)&&(r.won[0]==null||!!r.half);
 const partly=(r,i)=>i===0?!!r.half:i===1&&!!r.near;
 const allBy=r=>r.won.length>1&&!r.near&&!r.half&&r.won[0]!==null&&r.won[0]===r.won[1];
-// In de slotronde telt alles dubbel, behalve de joker. Alleen de artiest goed is 2 punten, een jaartal dat er hooguit NEAR jaar naast zit 1 punt.
+// In de slotronde telt alles dubbel, behalve de joker. Alleen de artiest of alleen de titel goed is 2 punten, een jaartal dat er hooguit NEAR jaar naast zit 1 punt.
 const NEAR=2,mult=r=>r.finale&&r.dbl?2:1,stepPts=(r,i)=>{const s=stepsOf(r)[i];return s?(partly(r,i)?s.part:s.pts)*mult(r):0};
 const roundPts=(r,p)=>r.won.reduce((s,w,i)=>s+(w===p?stepPts(r,i):0),(allBy(r)&&r.won[0]===p?BONUS*mult(r):0)+(r.joker?.p===p?jokerPts(r.joker):0)-(r.dare?.p===p&&r.dare.ok===false?darePts(r):0));
 // 'Wij weten het beter': een ander team neemt de vraag over artiest en titel over. Klopt het niet, dan gaan die punten eraf.
@@ -1283,7 +1283,7 @@ function plate(i,text,joker){
   if(p.dataset.who!==i+text){p.dataset.who=i+text;p.innerHTML=html;p.classList.remove('new');void p.offsetWidth;p.classList.add('new')}
 }
 const chips=(r,t)=>{const l=stepsOf(r);return`<div class="card steps" style="--k:${l.length}">${l.map((x,i)=>{const done=i<r.step,w=r.won[i];return`<div class="stage ${done?(w===null?'miss':partly(r,i)?'about':'hit'):i===r.step?'now':''}"><i>${done?(w===null?CROSS:partly(r,i)?ABOUT:CHECK):i+1}</i><span>${x.name}</span>${done?`<b>${esc(x.get(t).replace('\n',': '))}</b>`:''}</div>`}).join('')}</div>`};
-// Legt een antwoord vast. part: alleen de artiest goed, of een jaartal dat er net naast zit.
+// Legt een antwoord vast. part: alleen de artiest of alleen de titel goed, of een jaartal dat er net naast zit.
 const snapshot=r=>r.undo.push({step:r.step,turn:r.turn,open:r.open,won:[...r.won],near:!!r.near,half:!!r.half,dare:r.dare&&{...r.dare}});
 function answer(ok,part=false){
   const r=S.round;
@@ -1333,14 +1333,14 @@ function question(){
   plate(r.turn,'is aan de beurt');scores(r.turn);
   q.innerHTML=`<div class="card ask">${BACK}<p class="dim">Voor ${pt(st.pts*m)}</p><h1>${missed?`Had ${esc(S.names[r.turn])} het wel goed?`:st.ask}</h1>${missed?`<p class="dim mid">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:''}
   ${solo?`<form id="f">${r.step?`<input id="g" aria-label="Jaartal" autocomplete="off" enterkeyhint="done" type="number" inputmode="numeric">`:`<input id="g" aria-label="Artiest" placeholder="Artiest" autocomplete="off" autocapitalize="words" enterkeyhint="next"><input id="gt" aria-label="Titel" placeholder="Titel" autocomplete="off" autocapitalize="words" enterkeyhint="done" style="margin-top:10px">`}<button class="main wide" style="margin-top:12px" ${r.heard?'':'disabled'}>Controleer</button></form>`
-  :r.open?`${r.step?`<p class="shown">${esc(st.get(t))}</p>`:bothShown(t)}<div class="row judge ${half?'three':''}"><button class="no" id="no"><i>${CROSS}</i>Fout</button>${half?`<button class="near" id="near"><i>${ABOUT}</i>${r.step?'Bijna':'Alleen artiest'}</button>`:''}<button class="yes" id="yes"><i>${CHECK}</i>${r.step?'Goed':'Allebei'}</button></div>${half?`<p class="dim hint2">${r.step?`Bijna: hooguit ${NEAR} jaar ernaast, ${pt(st.part*m)}`:`Alleen artiest ${pt(st.part*m)}, allebei ${pt(st.pts*m)}`}</p>`:''}`
+  :r.open?`${r.step?`<p class="shown">${esc(st.get(t))}</p>`:bothShown(t)}<div class="row judge ${half?'three':''}"><button class="no" id="no"><i>${CROSS}</i>${r.step?'Fout':'Artiest en titel fout'}</button>${half?`<button class="near" id="near"><i>${ABOUT}</i>${r.step?'Bijna':'Alleen artiest of alleen titel'}</button>`:''}<button class="yes" id="yes"><i>${CHECK}</i>${r.step?'Goed':'Allebei goed'}</button></div>${half?`<p class="dim hint2">${r.step?`Bijna: hooguit ${NEAR} jaar ernaast, ${pt(st.part*m)}`:`Een van de twee goed is ${pt(st.part*m)}, allebei goed ${pt(st.pts*m)}`}</p>`:''}`
   :`<button class="main wide" id="show" ${r.heard?'':'disabled'}>Toon het antwoord</button>${canDare(r)?`<button class="wide dare" id="dare" ${r.heard?'':'disabled'}>${others(r).length===1?esc(S.names[others(r)[0]])+': wij':'Wij'} weten het beter!</button>`:''}`}${jokerButton(r)}</div>
   ${chips(r,t)}`;
   fit();
   if(solo){$('#f').onsubmit=e=>{
     e.preventDefault();const g=$('#g').value.trim();
     if(r.step){const near=!!g&&!!t.year&&+g!==t.year&&Math.abs(+g-t.year)<=NEAR;answer(!!g&&+g===t.year||near,near)}
-    else{const a=!!g&&t.artists.some(x=>similar(g,x));answer(a,a&&!similar($('#gt').value.trim(),t.title))}
+    else{const a=!!g&&t.artists.some(x=>similar(g,x)),b=similar($('#gt').value.trim(),t.title);answer(a||b,a!==b)}
     $('#g')?.focus()}}
   else if(r.open){$('#yes').onclick=()=>answer(true);$('#no').onclick=()=>answer(false);if($('#near'))$('#near').onclick=()=>answer(true,true)}
   else $('#show').onclick=()=>{r.open=true;question()};
