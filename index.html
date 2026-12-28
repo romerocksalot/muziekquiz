@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deuntje"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=3"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png?v=2"><link rel="icon" href="apple-touch-icon.png?v=2">
-<meta name="version" content="2026-12-28.41">
+<meta name="version" content="2026-12-28.43">
 <title>Deuntje</title>
 <style>
 :root{color-scheme:dark;--bg:var(--n0);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--accd:#ff97a4;--acc:var(--accd);--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -324,6 +324,7 @@ async function reconnect(){
 // Zonder account speelt een gewoon geluidsfragment van iTunes.
 const free=()=>S.src!=='spotify',aud=new Audio();
 async function startClip(url,at,id){
+  aud.muted=false;aud.volume=1;
   if(aud.src!==url)aud.src=url;else aud.currentTime=at;
   let tm;
   try{await Promise.race([aud.play(),new Promise((_,no)=>tm=setTimeout(()=>no(Error('timeout')),12000))])}
@@ -578,7 +579,7 @@ function book(l,a){
     if(ft)ft[1].split(/\s*(?:,|&)\s*/).forEach(n=>{if(!who.some(w=>norm(w)===norm(n)))who.push(n)});
     const first=plain(x.artistName).toLowerCase().startsWith(plain(a).toLowerCase());
     const t={uri:x.previewUrl,ms:30000,title:tidy(x.trackName.replace(/\s*[\(\[](?:feat|ft)\.? [^\)\]]+[\)\]]/i,'')),artists:who,aid:first?String(x.artistId||''):'',album:tidy(x.collectionName.replace(/ - (Single|EP)$/,'')),
-      single:/ - Single$/.test(x.collectionName),comp:MIXED.test(x.collectionName)||!!by&&!credits(by,a),reissue:REISSUE.test(x.trackName+' '+x.collectionName),img:/^https:/.test(x.artworkUrl100||'')?x.artworkUrl100.replace(/100x100bb/,'600x600bb'):'',spYear:+(x.releaseDate||'').slice(0,4)||null,url:/^https:/.test(x.trackViewUrl||'')?x.trackViewUrl:''};
+      single:/ - Single$/.test(x.collectionName),comp:MIXED.test(x.collectionName)||!!by&&!credits(by,a),reissue:REISSUE.test(x.trackName+' '+x.collectionName),img:/^https:/.test(x.artworkUrl100||'')?x.artworkUrl100.replace(/100x100bb/,'600x600bb'):'',spYear:+(x.releaseDate||'').slice(0,4)||null};
     const k=norm(t.title),o=out.get(k),bad=t=>(t.comp?2:0)+(t.single?1:0);
     if(!o){out.set(k,t);continue}
     const y=Math.min(o.spYear||9999,t.spYear||9999);
@@ -5449,14 +5450,14 @@ function oddOne(l,ask,note){
   const x=topic(l),odd=wrong(x)[0],opts=shuffle([...byNew(shuffle(x.l),v=>v).slice(0,3),odd.v]);
   return{key:[x.n],ask:ask(x.n),opts:opts.map(n=>({n})),good:[opts.indexOf(odd.v)],note:note(odd.v,odd.of)};
 }
-// Zes antwoorden, waarvan er twee of drie kloppen. Dat aantal staat erbij en is in een ronde voor elk team hetzelfde.
-const howMany=()=>thisRound().find(r=>r.quiz.multi)?.quiz.good.length||(Math.random()<.5?2:3);
+// Zes antwoorden, waarvan er twee, drie of vier kloppen. Dat wordt per vraag geloot en staat er niet bij.
+const howMany=n=>Math.min(n,2+Math.floor(Math.random()*3));
 const multi=(key,ask,yes,no)=>{
   const opts=shuffle([...yes,...no]);
   return{key:[key],multi:true,ask,opts:opts.map(o=>typeof o==='string'?{n:o}:o),good:opts.flatMap((o,i)=>yes.includes(o)?[i]:[]),note:''};
 };
 function several(l,ask){
-  const x=topic(l),k=howMany();
+  const x=topic(l),k=howMany(x.l.length);
   return multi(x.n,ask(x.n),byNew(shuffle(x.l),v=>v).slice(0,k),wrong(x).slice(0,6-k).map(o=>o.v));
 }
 const KINDS={
@@ -5464,8 +5465,8 @@ const KINDS={
   liedjes:()=>several(songs(),n=>`Welke nummers zijn van ${n}?`),
   landen:()=>several(lands(),n=>`Wie komt er uit ${n}?`),
   jaren(){
-    const l=byNew(shuffle(hitPool()),v=>v.n),from=d=>l.filter(v=>v.year>=d&&v.year<d+10),k=howMany();
-    const d=byNew(fresh([1950,1960,1970,1980,1990,2000,2010,2020].filter(d=>from(d).length>2),v=>'jaren '+v),v=>'jaren '+v)[0];
+    const l=byNew(shuffle(hitPool()),v=>v.n),from=d=>l.filter(v=>v.year>=d&&v.year<d+10);
+    const d=byNew(fresh([1950,1960,1970,1980,1990,2000,2010,2020].filter(d=>from(d).length>2),v=>'jaren '+v),v=>'jaren '+v)[0],k=howMany(from(d).length);
     // Foute antwoorden liggen er minstens een paar jaar naast, anders wordt het gokken. Ze mogen buiten de gekozen periode vallen.
     const off=l=>l.filter(v=>v.year<d-2||v.year>d+12),g=off(genreHits()),far=(g.length>=6*S.names.length?g:off(hits())).sort((a,b)=>Math.abs(a.year-d-5)-Math.abs(b.year-d-5)).slice(0,18);
     return multi('jaren '+d,`Welke hits komen uit de jaren ${d<2000?String(d).slice(2):d}?`,from(d).slice(0,k),byNew(shuffle(far),v=>v.n).slice(0,6-k));
@@ -5497,8 +5498,8 @@ function quizDone(){
 function quizQuestion(){
   const r=S.round,q=r.quiz;
   plate(r.turn,'is aan de beurt');scores();$('#ctl').hidden=$('#swl').hidden=true;
-  const full=()=>q.pick.length===q.good.length;
-  $('#q').innerHTML=`<div class="card ask"><p class="dim">Voor ${pt(STEPS[3].pts)}</p><h1>${esc(q.ask)}</h1>${q.order?'<p class="dim mid">Tik eerst op het oudste nummer.</p>':q.multi?`<p class="dim mid">${q.good.length>1?`Kies de ${q.good.length} goede antwoorden.`:'Er is 1 antwoord goed.'}</p>`:''}
+  const full=()=>q.multi?q.pick.length>0:q.pick.length===q.good.length;
+  $('#q').innerHTML=`<div class="card ask"><p class="dim">Voor ${pt(STEPS[3].pts)}</p><h1>${esc(q.ask)}</h1>${q.order?'<p class="dim mid">Tik eerst op het oudste nummer.</p>':q.multi?'<p class="dim mid">Er zijn meerdere antwoorden goed.</p>':''}
   <div class="opts ${q.multi?'six':''}">${q.opts.map((o,i)=>`<button data-o="${i}"><i></i><span><b>${esc(o.n)}</b>${o.sub?`<small>${esc(o.sub)}</small>`:''}</span></button>`).join('')}</div><button class="main wide" id="qok">Dit is ons antwoord</button></div>`;
   const paint=()=>{document.querySelectorAll('[data-o]').forEach(b=>{const k=q.pick.indexOf(+b.dataset.o);b.setAttribute('aria-pressed',k>=0);b.firstChild.innerHTML=k<0?'':q.order?k+1:CHECK});$('#qok').disabled=!full()};
   document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
@@ -5751,13 +5752,25 @@ const sound=(()=>{
   const play=async(n,v)=>{if(!ac||document.hidden)return;if(ac.state!=='running')await Promise.race([ac.resume(),sleep(900)]).catch(()=>{});if(!ready())return;stop(n);const x=on[n]={v},t0=ac.currentTime;load(n).then(b=>{
     const late=ac.currentTime-t0;if(!b||x.off||late>3||!ready())return;
     x.s=ac.createBufferSource();x.g=ac.createGain();x.s.buffer=b;x.g.gain.value=v;x.s.connect(x.g).connect(ac.destination);x.s.start(0,late>.15?late:0)}).catch(()=>{})};
+  // Race- en slotmuziek gaan via de speler van de fragmenten: die mag op een iPhone al afspelen. Lukt dat niet, dan via de geluidsuitgang.
+  let tape=null;
+  const roll=n=>{
+    if(document.hidden)return;
+    tape=n;aud.muted=false;aud.volume=.8;const u=new URL(n+'.mp3',location.href).href;
+    if(aud.src!==u)aud.src=u;else aud.currentTime=0;
+    aud.play().catch(()=>{if(tape===n)play(n,.8)});
+  };
+  const cut=()=>{if(tape){tape=null;aud.pause()}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cut()});
   return{
     // Tijdens de race en het schavot speelt het geluid als muziek: dan is het er ook als de iPhone op stil staat. Daarna weer gewoon.
     loud(yes){try{if(navigator.audioSession)navigator.audioSession.type=yes?'playback':'auto'}catch{}},
     // Vanuit een tik een verse geluidsuitgang: na veel muziek of een andere luidspreker kan de oude stilgevallen zijn.
-    fresh(){try{const old=ac;this.loud(true);ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{});Object.keys(on).forEach(n=>delete on[n]);off=null;if(old)setTimeout(()=>old.close().catch(()=>{}),4000);this.ready()}catch{}},
+    fresh(){try{const old=ac;this.loud(true);ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{});Object.keys(on).forEach(n=>delete on[n]);off=null;if(old)setTimeout(()=>old.close().catch(()=>{}),4000);this.ready()}catch{}
+      // Even geluidloos starten binnen de tik, zodat de speler straks vanzelf mag spelen.
+      try{aud.pause();aud.muted=true;aud.src='race.mp3';const ok=()=>{if(!tape){aud.pause();aud.muted=false}};aud.play().then(ok,ok)}catch{}},
     ready(){if(ac)['race','slot','gejuich'].forEach(load)},
-    race(){play('race',.8)},slot(){play('slot',.8)},cheer(){play('gejuich',1)},still(d){stop('race',d);stop('slot',d)},quiet(){Object.keys(on).forEach(n=>stop(n))},
+    race(){roll('race')},slot(){roll('slot')},cheer(){play('gejuich',1)},still(d){cut();stop('race',d);stop('slot',d)},quiet(){cut();Object.keys(on).forEach(n=>stop(n))},
     tick:run((t,hi)=>{tone(hi?1500:1050,t,.05,.16,'triangle');noise(t,.03,.1,'highpass',3000)}),
     pass:run(t=>{[523,784].forEach((f,i)=>brass(f,t+i*.09,.14,.04))}),
     buzz:run(t=>{[196,147].forEach((f,i)=>tone(f,t+i*.2,.28,.22,'sawtooth',900))}),
@@ -5911,6 +5924,8 @@ function confetti(){
   }
   return shoot;
 }
+// Alleen nummers van Spotify krijgen een link.
+const spotLink=t=>{const id=/^spotify:track:(\w+)$/.exec(t.uri||'')?.[1],n=esc(t.title);return id?`<a href="https://open.spotify.com/track/${id}" target="_blank" rel="noopener">${n}</a>`:n};
 function end(raced){
   const rank=S.names.map((n,i)=>[n,total(i)]).sort((a,b)=>b[1]-a[1]),top=Math.max(0,rank[0][1]),still=calm();
   gameScreen(false);fit();playing(false);S.round=null;forget();
@@ -5930,7 +5945,7 @@ function end(raced){
   <button class="main wide" id="again">Nieuw spel</button></section>
   ${rest.length&&n?`<div class="card"><h2>Overige teams</h2><table>${rest.map(x=>`<tr><td class="fr">${place(x[1])}. ${face(x[0])}${esc(x[0])}</td><td>${x[1]}</td></tr>`).join('')}</table></div>`:''}
   ${top?`<div class="card" id="course"><h2>Verloop van het spel</h2><div class="rank" id="rank" style="--n:${S.names.length}"></div><p class="dim mid" style="font-size:.88rem;margin:12px 0 0">Houd je vinger op de grafiek om een eerdere stand te zien.</p>${still||S.log.length<2?'':'<button class="wide" id="rerun" style="margin-top:12px">Bekijk de race opnieuw</button>'}</div>`:''}
-  <div class="card"><h2>Gespeelde nummers</h2><table>${S.log.filter(r=>r.t).map(r=>`<tr><td>${r.t.url?`<a href="${esc(r.t.url)}" target="_blank" rel="noopener">${esc(r.t.title)}</a>`:esc(r.t.title)}<br><small>${esc(r.t.artists.join(', '))}</small></td><td>${r.t.sure===false?'':r.t.year||''}</td></tr>`).join('')}</table></div>
+  <div class="card"><h2>Gespeelde nummers</h2><table>${S.log.filter(r=>r.t).map(r=>`<tr><td>${spotLink(r.t)}<br><small>${esc(r.t.artists.join(', '))}</small></td><td>${r.t.sure===false?'':r.t.year||''}</td></tr>`).join('')}</table></div>
   ${n?'<div class="garland" aria-hidden="true"></div><canvas id="party" aria-hidden="true"></canvas>':''}`;
   scrollTo(0,0);on('#again',async()=>{sound.hush();sound.quiet();await home()});garland();
   if($('#rerun'))$('#rerun').onclick=()=>{sound.hush();sound.quiet();sound.fresh();race(()=>end(true))};
