@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-28.11">
+<meta name="version" content="2026-12-28.12">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -211,8 +211,12 @@ em{font-style:normal}.over em{display:inline-grid;place-items:center;width:128px
 .head .players:has(>:nth-child(3)) div{min-height:36px}.head .players:has(>:nth-child(3)) .ava{width:28px!important;height:28px!important}
 @media(max-height:700px){.head .players{gap:4px}.head .players div{min-height:32px!important;padding-block:2px!important}.head .players:has(>:nth-child(3)) div{min-height:27px!important}.head .players .ava{width:26px!important;height:26px!important}.head .players:has(>:nth-child(3)) .ava{width:22px!important;height:22px!important}.head .players span{font-size:.92rem}.head .players b{font-size:1.1rem}}
 .head{grid-template-columns:96px minmax(0,230px)!important;justify-content:space-between}@media(max-height:700px){.head{grid-template-columns:72px minmax(0,210px)!important}}.head .players span{color:var(--ink)}
-.bonus{text-align:center;margin:0 0 10px!important}.bonus span{display:inline-block;padding:5px 15px;border-radius:99px;font-weight:700;font-size:.95rem;color:#3b1c00;background:linear-gradient(#ffe08a,#f2a529);box-shadow:inset 0 1px .5px rgba(255,255,255,.8),0 6px 16px rgba(255,170,40,.28)}.why{margin:-4px 0 12px!important;text-wrap:balance}
+.bonus{text-align:center;margin:0 0 10px!important}.bonus span{display:inline-block;padding:5px 15px;border-radius:99px;font-weight:700;font-size:.95rem;color:#3b1c00;background:linear-gradient(#ffe08a,#f2a529);box-shadow:inset 0 1px .5px rgba(255,255,255,.8),0 6px 16px rgba(255,170,40,.28)}.plate.ext{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.plate.ext>.ava{grid-row:auto;margin-bottom:8px}.plate.ext b{max-width:100%}.plate.ext span{max-width:25em;color:var(--ink);opacity:.86;font-weight:500;line-height:1.35;text-wrap:balance}.plate.ext h1{margin:14px 0 0;font-size:clamp(1.5rem,6.4vw,2.1rem);line-height:1.15;color:var(--acc);text-wrap:balance}
+.bare .back:not([hidden]){position:static!important;margin:14px auto 0}.bare{display:flex;flex-direction:column}.bare .back{order:9}
 .bare{padding:10px 14px 0}.bare .main{margin-top:0}.bare.hush>*{visibility:hidden}.bare.show>*{animation:up .6s var(--ease) both}.bare.show>.dare{animation-delay:.1s}@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.judge small{display:block;margin-top:-4px;font-size:.92rem;font-weight:600;line-height:1.3;color:var(--ink);text-wrap:balance}
+.steps .stage>i.num{flex-basis:46px;width:46px;height:46px;font-size:1.45rem;font-weight:800;line-height:1;color:#fff;text-shadow:0 1.5px 2px rgba(0,0,0,.35)}
+.sings.hush{display:none}
 </style></head><body><main><div id="msg" role="alert"></div><div id="app"></div></main>
 <script>
 'use strict';
@@ -348,7 +352,7 @@ function controls(){
 // Eerst alleen de naam, de opdracht en de afspeelknop. Tien seconden na de start komen de knoppen in beeld; lukt afspelen niet, dan meteen.
 const QUIET=1e4;
 const early=r=>S.mode!=='solo'&&!extra(r)&&r.step===0&&!r.open&&(!r.heard||r.since!=null&&Date.now()-r.since<QUIET);
-function unlock(r){r.heard=true;if(playable()===r)document.querySelectorAll('#show,#f button,#dare').forEach(b=>b.disabled=false);controls()}
+function unlock(r){r.heard=true;if(playable()===r)document.querySelectorAll('#show,#f button,#dare').forEach(b=>b.disabled=false);if(r.sing&&$('.sings.hush')){$('.sings').classList.remove('hush');fit()}controls()}
 async function stop(){playing(false);run++;wantPlay=false;clearTimeout(timer);anim?.cancel();await pause()}
 async function pause(){
   if(free())return aud.pause();
@@ -1035,7 +1039,6 @@ function fit(){
 }
 addEventListener('resize',fit);
 // Twee vragen per nummer, samen 7 punten.
-const ABOUT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.200c1.700-1.600 3.300-1.600 5 0s3.300 1.600 5 0M7 14.800c1.700-1.600 3.300-1.600 5 0s3.300 1.600 5 0"/></svg>';
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.8 12.6 3.5 3.6 7-8.2"/></svg>',CROSS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8 8 8m0-8-8 8"/></svg>';
 // Avatars: vijftig voorwerpen in 3D, in de stijl van de grammofoon. Per avatar: bestandsnaam in de map avatars, naam en eventuele verwijzing.
 const AVATARS=`noot|Muzieknoot|
@@ -1112,6 +1115,8 @@ const stepsOf=r=>r.quiz?STEPS.slice(3):r.sing==null?STEPS.slice(0,2):STEPS.slice
 // Een extra vraag buiten de gewone rondes: doorzingen of een tussenvraag.
 const extra=r=>r.sing!=null||!!r.quiz;
 const skipped=(r,i)=>i===1&&!extra(r)&&(r.won[0]==null||!!r.half);
+// Welke jaartallen nog bijna goed zijn, bijvoorbeeld '1977, 1978, 1980 of 1981'.
+const nearYears=y=>{const l=[];for(let d=-NEAR;d<=NEAR;d++)if(d&&y+d<=new Date().getFullYear())l.push(y+d);return l.length>1?l.slice(0,-1).join(', ')+' of '+l.at(-1):String(l[0])};
 const partly=(r,i)=>i===0?!!r.half:i===1&&!!r.near;
 // In de slotronde telt alles dubbel, behalve de joker. Alleen de artiest of alleen de titel goed is 2 punten, een jaartal dat er hooguit NEAR jaar naast zit 1 punt.
 const NEAR=2,mult=r=>r.finale&&r.dbl?2:1,stepPts=(r,i)=>{const s=stepsOf(r)[i];return s?(partly(r,i)?s.part:s.pts)*mult(r):0};
@@ -1343,12 +1348,12 @@ function newRound(){S.log.push(S.round);if(!extra(S.round))readyJoker(S.round);s
 // Het speelscherm: grammofoon, statusregel, afspeelknop en daaronder de vraag.
 function stage(title,joker){
   gameScreen(true);
-  const f=S.round.finale,badge=joker?'':extra(S.round)?`<span class="clock fin">${S.round.quiz?'Tussenvraag':'Doorzingen'}</span>`:f?`<span class="clock fin">${S.round.dbl?'<em>×2</em>Slotronde':'Laatste ronde'}</span>`:'';
+  const f=S.round.finale,badge=joker?'':S.round.sing!=null?'':S.round.quiz?`<span class="clock fin">Tussenvraag</span>`:f?`<span class="clock fin">${S.round.dbl?'<em>×2</em>Slotronde':'Laatste ronde'}</span>`:'';
   app.innerHTML=`<div class="head">${hero('small')}<div class="players" id="scores" aria-label="Stand"></div></div><div class="status"><span id="ttl">${title}</span>${badge}</div><div class="plate" id="turn" role="status" hidden></div>
   <div class="ctl" id="ctl"><button id="play" aria-label="Speel af"><svg class="ringy" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="39"/><circle id="ring" cx="42" cy="42" r="39" pathLength="1"/></svg><svg class="ic pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.200 5.300v13.400L19 12z"/></svg><svg class="ic st" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.500" y="6.500" width="11" height="11" rx="1.500"/></svg></button></div>
   <label id="swl" hidden><span>Geluid via</span><select id="swd"></select></label><div id="q"></div>`;
   // Alleen als afspelen mislukt, kun je hier een ander apparaat kiezen.
-  const start=async()=>{const r=playable();if(r.played)return;try{await play()}catch(e){wantPlay=false;unlock(r);await offerDevices().catch(()=>{});throw e}};
+  const start=async()=>{const r=playable();if(r.played)return;try{await play()}catch(e){wantPlay=false;unlock(r);if(r.check&&!S.round.back)$('#ctl').hidden=false;await offerDevices().catch(()=>{});throw e}};
   on('#play',()=>document.body.classList.contains('playing')?halt():start());controls();
   $('#swd').onchange=async e=>{const v=e.target.value;await stop().catch(()=>{});S.device=v};
   scrollTo(0,0);
@@ -1365,9 +1370,9 @@ function scores(turn){
   b.innerHTML=S.names.map((n,i)=>`<div class="${i===turn?'turn':''}">${avaOf(i)}<span>${esc(n)}</span>${J?`<em role="img" aria-label="Nog ${jokersLeft(i)} van ${J} jokers">${Array.from({length:J},(_,k)=>`<i class="${k<J-jokersLeft(i)?'used':''}">${HAT}</i>`).join('')}</em>`:''}<b>${total(i)}</b></div>`).join('');
 }
 // Naamplaatje op de voet van de stolp: wie is er aan de beurt?
-function plate(i,text,joker){
+function plate(i,text,joker,ask){
   const p=$('#turn');if(!p||S.mode==='solo')return;
-  const html=`${avaOf(i)}<b>${esc(S.names[i])}</b><span>${text}</span>`;p.hidden=false;p.classList.toggle('jok',!!joker);
+  const html=`${avaOf(i)}<b>${esc(S.names[i])}${ask?',':''}</b><span>${text}</span>${ask?`<h1>${ask}</h1>`:''}`;p.hidden=false;p.classList.toggle('ext',!!ask);p.classList.toggle('jok',!!joker);
   if(p.dataset.who!==i+text){p.dataset.who=i+text;p.innerHTML=html;p.classList.remove('new');void p.offsetWidth;p.classList.add('new')}
 }
 // Legt een antwoord vast. part: alleen de artiest of alleen de titel goed, of een jaartal dat er net naast zit.
@@ -1423,11 +1428,17 @@ function question(){
   if(r.step===0&&r.dare&&r.dare.ok===null)return dareQuestion();
   if(r.sing!=null)return singQuestion();
   const m=mult(r),half=r.step===0||t.year,missed=r.step===0&&r.open&&r.dare?.ok===false;
-  const bare=!solo&&!r.step&&!r.open;
-  plate(r.turn,bare?'raad de titel en artiest':'is aan de beurt');scores(r.turn);
-  q.innerHTML=`<div class="${bare?`ask bare${early(r)?' hush':''}`:'card ask'}">${BACK}${bare?'':(r.step?`<p class="bonus"><span>Bonusvraag voor ${pt(st.pts*m)}</span></p>`:`<p class="dim">Voor ${pt(st.pts*m)}</p>`)+`<h1>${missed?`Had ${esc(S.names[r.turn])} het wel goed?`:r.open&&!solo?`${r.step?'Werd het jaartal':'Werd artiest en/of titel'} goed geraden door ${esc(S.names[r.turn])}?`:st.ask}</h1>`}${r.step&&!r.open?`<p class="dim mid why">${solo?'Je had':esc(S.names[r.turn])+' had'} artiest én titel goed. Daarom krijg${solo?' je':'t '+esc(S.names[r.turn])} deze extra vraag.</p>`:''}${missed?`<p class="dim mid">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:''}
+  const bare=!solo&&!r.open;
+  if(bare&&r.step)plate(r.turn,`jullie hadden zowel artiest als titel goed. Daarom deze bonusvraag voor ${pt(st.pts*m)}.`,false,'Uit welk jaartal kwam dit nummer?');
+  else plate(r.turn,bare?'raad de titel en artiest':'is aan de beurt');
+  // Bij het beoordelen staat de naam al in de vraag.
+  if(r.open)$('#turn').hidden=true;
+  scores(r.turn);
+  // Bij de bonusvraag en het beoordelen is de afspeelknop niet nodig; muziek die nog loopt, speelt gewoon uit.
+  if(!solo&&(r.step||r.open))$('#ctl').hidden=true;
+  q.innerHTML=`<div class="${bare?`ask bare${early(r)?' hush':''}`:'card ask'}">${BACK}${bare?'':(r.step?`<p class="bonus"><span>Bonusvraag voor ${pt(st.pts*m)}</span></p>`:'')+`<h1>${missed?`Had ${esc(S.names[r.turn])} het wel goed?`:r.open&&!solo?`${r.step?'Werd het jaartal':'Werd artiest en/of titel'} goed geraden door ${esc(S.names[r.turn])}?`:st.ask}</h1>`}${missed?`<p class="dim mid">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:''}
   ${solo?`<form id="f">${r.step?`<input id="g" aria-label="Jaartal" autocomplete="off" enterkeyhint="done" type="number" inputmode="numeric">`:`<input id="g" aria-label="Artiest" placeholder="Artiest" autocomplete="off" autocapitalize="words" enterkeyhint="next"><input id="gt" aria-label="Titel" placeholder="Titel" autocomplete="off" autocapitalize="words" enterkeyhint="done" style="margin-top:10px">`}<button class="main wide" style="margin-top:12px" ${r.heard?'':'disabled'}>Controleer</button></form>`
-  :r.open?`${r.step?`<p class="shown">${esc(st.get(t))}</p>`:bothShown(t)}<div class="row judge ${half?'three':''}"><button class="no" id="no"><i class="num">0</i>${r.step?'Fout':'Artiest en titel fout'}</button>${half?`<button class="near" id="near"><i class="num">${st.part*m}</i>${r.step?'Bijna':'Alleen artiest of alleen titel'}</button>`:''}<button class="yes" id="yes"><i class="num">${st.pts*m}</i>${r.step?'Goed':'Allebei goed'}</button></div>`
+  :r.open?`${r.step?`<p class="shown">${esc(st.get(t))}</p>`:bothShown(t)}<div class="row judge ${half?'three':''}"><button class="no" id="no"><i class="num">0</i>${r.step?'Fout':'Artiest en titel fout'}</button>${half?`<button class="near" id="near"><i class="num">${st.part*m}</i>${r.step?`Bijna<small>${nearYears(t.year)}</small>`:'Alleen artiest of alleen titel'}</button>`:''}<button class="yes" id="yes"><i class="num">${st.pts*m}</i>${r.step?'Goed':'Allebei goed'}</button></div>`
   :`<button class="main wide" id="show" ${r.heard?'':'disabled'}>Toon het antwoord</button>${canDare(r)?`<button class="wide dare" id="dare" ${r.heard?'':'disabled'}>${others(r).length===1?esc(S.names[others(r)[0]])+': wij':'Wij'} weten het beter!</button>`:''}`}${jokerButton(r)}</div>`;
   fit();
   if(solo){$('#f').onsubmit=e=>{
@@ -1448,13 +1459,16 @@ function cutSong(t,old){
   return{t,sing:true,pos,secs:len/1000,at:0,heard:false};
 }
 const songLine=t=>`<b>${esc(clean(t.title))}</b> van ${esc(t.artists.join(', '))}`;
-function singNow(){const h=$('#sh'),p=$('#song'),r=S.round;if(h){if(p&&r.t){r.named=true;p.innerHTML=songLine(r.t);p.hidden=false;fit();save()}h.textContent='Nu zingen!';h.classList.add('pop1')}}
+function singNow(){const r=S.round;if(!r?.t||!$('#sh'))return;r.named=true;singQuestion();$('#sh').classList.add('pop1')}
 function singQuestion(){
   const r=S.round,sg=r.sg||=cutSong(r.t),m=mult(r),solo=S.mode==='solo';
-  plate(r.sing,'zingt door');scores(r.sing);controls();
-  $('#q').innerHTML=`<div class="card ask"><p class="dim">Voor ${pt(STEPS[2].pts*m)}</p><p class="song" id="song" ${r.named?'':'hidden'}>${r.named?songLine(r.t):''}</p><h1 id="sh">${sg.check?'Werd er goed meegezongen?':sg.heard?'Nu zingen!':'Zing het liedje door!'}</h1>
-  ${sg.check?`<div class="row judge"><button class="no" id="no"><i>${CROSS}</i>Fout</button><button class="yes" id="yes"><i>${CHECK}</i>Goed</button></div>`
-  :`<p class="dim mid">De muziek stopt ineens. ${solo?'Zing dan zelf':`Dan zingt ${esc(S.names[r.sing])}`} het volgende stukje.</p><button class="main wide" id="show" style="margin-top:12px" ${sg.heard?'':'disabled'}>Verder</button><div class="two2"><button class="link" id="cut">Ander stukje</button></div>`}</div>`;
+  // Eerst alleen de uitleg en de afspeelknop; het vak komt pas als de muziek gestopt is.
+  if(sg.heard)plate(r.sing,'zingt door');else plate(r.sing,`de muziek stopt ineens. Zing dan zelf verder, voor ${pt(STEPS[2].pts*m)}.`,false,'Zing het liedje door!');
+  if(sg.check)$('#turn').hidden=true;
+  scores(r.sing);controls();$('#ctl').hidden=!!(sg.heard&&sg.played);
+  $('#q').innerHTML=`<div class="card ask sings ${sg.heard?'':'hush'}"><p class="song" id="song" ${r.named?'':'hidden'}>${r.named?songLine(r.t):''}</p><h1 id="sh">${sg.check?`Werd er ${solo?'':`door ${esc(S.names[r.sing])} `}goed meegezongen?`:sg.heard?'Nu zingen!':'Zing het liedje door!'}</h1>
+  ${sg.check?`<div class="row judge"><button class="no" id="no"><i class="num">0</i>Fout</button><button class="yes" id="yes"><i class="num">${STEPS[2].pts*m}</i>Goed</button></div>`
+  :`<button class="main wide" id="show" style="margin-top:12px" ${sg.heard?'':'disabled'}>Verder</button><div class="two2"><button class="link" id="cut">Ander stukje</button></div>`}</div>`;
   noReplay();fit();
   const quiet=()=>wantPlay?stop().catch(()=>{}):null;
   if(sg.check){
@@ -1462,7 +1476,7 @@ function singQuestion(){
     $('#yes').onclick=()=>done(true);$('#no').onclick=()=>done(false);
   }else{
     // Het vervolg start meteen in dezelfde tik; anders houdt een iPhone het geluid tegen.
-    $('#show').onclick=()=>{r.sg={t:r.t,sing:true,check:true,pos:sg.pos+sg.secs*1000,secs:8,at:0,heard:true};singQuestion();$('#play').click()};
+    $('#show').onclick=()=>{r.sg={t:r.t,sing:true,check:true,pos:sg.pos+sg.secs*1000,secs:8,at:0,heard:true};singQuestion();$('#play').click();$('#ctl').hidden=true;fit()};
     $('#cut').onclick=()=>{quiet();r.sg=cutSong(r.t,sg.pos);singQuestion()};
   }
   save();
@@ -1862,7 +1876,7 @@ function reveal(){
   const askedYear=r.sing==null&&!skipped(r,1),done=stepsOf(r).filter((_,i)=>!skipped(r,i));
   app.innerHTML=`${topBar()}<div class="media" id="media">${t.img?`<img class="big" src="${esc(t.img)}" alt="Albumhoes van ${esc(t.album)}">`:''}</div>
   <div class="info mid" id="info">${t.img?`<img src="${esc(t.img)}" alt="">`:''}<div>${askedYear?`<div class="year">${t.year||'Jaar onbekend'}</div>`:''}<h1>${esc(t.title)}</h1><p>${esc(t.artists.join(', '))}</p><p class="dim">${esc(t.album)}</p>${t.url?`<p class="dim credit" id="from">Fragment van iTunes, <a href="${esc(t.url)}" target="_blank" rel="noopener">beluister bij Apple</a></p>`:''}</div></div>
-  <div class="card steps right ask" style="--k:${done.length}">${BACK}${mult(r)>1?'<p class="x2">Slotronde: dubbele punten</p>':''}${done.map((x,i)=>{const w=r.won[i];return`<div class="stage ${w===null?'miss':partly(r,i)?'about':'hit'}"><i>${w===null?CROSS:partly(r,i)?ABOUT:CHECK}</i><span>${x.name}</span><b class="who">${w===null?'Fout':`${solo?'':esc(S.names[w])+' '}+${stepPts(r,i)}`}</b></div>`}).join('')}${r.dare?.ok===false?`<p style="color:#ffb3aa">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:r.dare?.ok?`<p>${esc(S.names[r.dare.p])} wist het beter!</p>`:''}${solo?`<p>Totaal: ${pt(total(0))}</p>`:''}${r.joker?`<p>${HAT} Joker${solo?'':' '+esc(S.names[r.joker.p])}: +${jokerPts(r.joker)}</p>`:''}</div>
+  <div class="card steps right ask" style="--k:${done.length}">${BACK}${mult(r)>1?'<p class="x2">Slotronde: dubbele punten</p>':''}${done.map((x,i)=>{const w=r.won[i];return`<div class="stage ${w===null?'miss':partly(r,i)?'about':'hit'}"><i class="num">${w===null?0:stepPts(r,i)}</i><span>${x.name}</span><b class="who">${w===null?'Fout':partly(r,i)?(i?'Bijna goed':'Een van de twee goed'):'Goed'}</b></div>`}).join('')}${r.dare?.ok===false?`<p style="color:#ffb3aa">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:r.dare?.ok?`<p>${esc(S.names[r.dare.p])} wist het beter!</p>`:''}${solo?`<p>Totaal: ${pt(total(0))}</p>`:''}${r.joker?`<p>${HAT} Joker${solo?'':' '+esc(S.names[r.joker.p])}: +${jokerPts(r.joker)}</p>`:''}</div>
   ${nextButtons(final)}`;
   scrollTo(0,0);
   r.media.then(m=>{if(S.round===r)showMedia(m)});
