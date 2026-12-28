@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-28.3">
+<meta name="version" content="2026-12-28.4">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -87,11 +87,14 @@ summary::after{content:"";width:8px;height:8px;border:solid var(--dim);border-wi
 .status{display:flex;justify-content:center;align-items:center;gap:14px;color:var(--dim)}.clock{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 7px;border-radius:99px;background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:inset 0 1px .5px rgba(255,255,255,.4),0 5px 14px rgba(15,0,7,.25);color:var(--ink)}
 /* Spelschermen passen altijd precies in beeld, zonder scrollen */
 html.game,html.game body{overflow:hidden;height:100%;overscroll-behavior:none}html.game body{position:fixed;inset:0;min-height:0}
+@media(min-width:700px) and (min-height:900px){html.game main{max-width:780px}}
 html.game main{height:100dvh;display:flex;flex-direction:column;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 html.game #app{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;justify-content:center}html.game #app>*{flex:none;margin-top:0;margin-bottom:0}
 html.game #msg{position:fixed;left:16px;right:16px;max-width:588px;margin:auto}
 html.game .card{margin:0;padding:16px}html.game p{margin-bottom:0}
-html.game #app>.show{flex:1 1 0;max-height:max(47dvh,320px);display:flex;flex-direction:column;align-items:center}.show .hero{flex:1 1 0;width:100%;aspect-ratio:auto;min-height:84px;margin:0}
+/* Kop: logo linksboven, de ronde in het midden. De beurt, het afspelen en de vraag staan samen in de ruimte eronder. */
+.head{display:grid;grid-template-columns:76px 1fr 76px;align-items:center}.head .hero{width:76px;margin:0;filter:drop-shadow(0 8px 10px rgba(20,0,8,.45))}
+html.game #app>.plate,html.game #app>.plate[hidden]+.ctl,html.game #app>.plate[hidden]+.ctl[hidden]~#q{margin-top:auto}html.game #app>#q{margin-bottom:auto}
 .status{align-self:stretch;flex-wrap:wrap;gap:4px 10px!important;}#ttl{font-weight:800;color:var(--ink);font-size:clamp(1.8rem,8vw,2.7rem);line-height:1.1;letter-spacing:-.025em;text-align:center}
 .ctl{display:grid;justify-items:center}
 #play{width:76px;height:76px;padding:0;border-radius:50%;color:#2f1c00;background:radial-gradient(100% 80% at 50% 112%,rgba(255,244,200,.85),transparent 62%),linear-gradient(#ffe09a,#ffc04a 50%,#f9ab2b);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.9),inset 0 -1.5px 1px rgba(160,84,0,.35),0 12px 28px rgba(255,170,40,.32),0 3px 8px rgba(15,0,7,.3)}#play:disabled{opacity:1}
@@ -134,7 +137,7 @@ button.dare{margin-top:10px;font-weight:600;overflow:hidden;text-overflow:ellips
 /* Telefoon op zijn kant: twee kolommen */
 @media(orientation:landscape) and (max-height:560px){html.game main{max-width:940px}
 html.game #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:auto;column-gap:20px;align-content:center}html.game #app>*{grid-column:1}html.game #app>#q,html.game #app>.right{grid-column:2}html.game #app>#q{grid-row:1/span 6;align-self:center}
-html.game #app>.show{height:36dvh;max-height:none;min-height:0}html.game #app>.top{grid-row:1}#ttl{font-size:1.6rem}html.game #app>.media{height:36dvh;grid-row:2/span 2}html.game #app>.info{grid-row:4/span 2}html.game #app>.steps{grid-row:1/span 2;align-self:start}html.game #app>button.right{align-self:center}}
+html.game #app>:is(.plate,.ctl,#q){margin-block:0!important}html.game #app>.top{grid-row:1}#ttl{font-size:1.6rem}html.game #app>.media{height:36dvh;grid-row:2/span 2}html.game #app>.info{grid-row:4/span 2}html.game #app>.steps{grid-row:1/span 2;align-self:start}html.game #app>button.right{align-self:center}}
 /* Beurten en stappen */
 .players .turn{background:linear-gradient(#fff,#ffe6da);color:#4a0f26}.players .turn span{color:inherit;font-weight:600}
 .ask{text-align:center}.ask p{margin-bottom:4px}.ask h1{font-size:1.75rem;margin-bottom:16px}.ask input{text-align:center;font-size:1.15rem}
@@ -164,10 +167,10 @@ em{font-style:normal}.over em{display:inline-grid;place-items:center;width:128px
 .steps>p.x2{padding:0 0 6px}.two2{display:flex;justify-content:center;flex-wrap:wrap;gap:0 10px}.two2 button{min-height:40px;padding:6px 8px}.wide2{display:block;margin:4px auto -8px}
 .judge.three{gap:clamp(8px,2.5vw,24px)}.judge.three button{flex:1 1 0;max-width:150px;min-width:0;line-height:1.2}.judge .near i{background:linear-gradient(#ffd36b,#f09a1c);box-shadow:inset 0 1.500px 1px rgba(255,255,255,.7),inset 0 -2px 3px rgba(130,60,0,.3),0 10px 24px rgba(255,160,40,.35)}.hint2{text-align:center;font-size:.86rem;margin:8px 0 0!important}
 .stage.about>i{background:linear-gradient(#ffd36b,#f09a1c);box-shadow:inset 0 1px .5px rgba(255,255,255,.65),0 3px 8px rgba(15,0,7,.3)}
-.plate{position:relative;z-index:2;align-self:center;justify-self:center;max-width:100%;margin-top:-30px!important;padding:7px 24px 8px;border-radius:18px;text-align:center;color:#4a0f26;background:linear-gradient(#fff,#ffe6da);box-shadow:inset 0 1.500px 0 #fff,inset 0 -1.500px 1px rgba(150,60,60,.22),0 14px 30px rgba(15,0,7,.45)}
-.plate b{display:block;font-size:1.750rem;line-height:1.120;font-weight:700;letter-spacing:-.025em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plate span{display:block;font-size:.92rem;font-weight:500;opacity:.75;line-height:1.200}
+.plate{position:relative;padding:12px 18px 14px;border-radius:24px;text-align:center;color:#4a0f26;background:linear-gradient(#fff,#ffe6da);box-shadow:inset 0 1.500px 0 #fff,inset 0 -1.500px 1px rgba(150,60,60,.22),0 14px 30px rgba(15,0,7,.45)}
+.plate b{display:block;font-size:clamp(2.1rem,9vw,3.2rem);line-height:1.1;font-weight:700;letter-spacing:-.025em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plate span{display:block;font-size:1.2rem;font-weight:600;opacity:.8;line-height:1.2}
 .plate.jok{color:#fff;background:linear-gradient(#a767f2,#6a2bc4);box-shadow:inset 0 1.500px 1px rgba(255,255,255,.6),0 14px 30px rgba(60,10,130,.5)}#app>.plate.new{animation:flip .6s var(--ease) both}@keyframes flip{from{opacity:0;transform:perspective(500px) rotateX(-85deg) scale(.9)}}
-@media(max-height:700px){.plate b{font-size:1.450rem}.plate{padding:5px 20px 6px;margin-top:-22px!important}}
+@media(max-height:700px){.plate b{font-size:1.8rem}.plate span{font-size:1rem}.plate{padding:7px 16px 9px}.head{grid-template-columns:56px 1fr 56px}.head .hero{width:56px}}
 /* Schavot */
 #party,.garland,.fest{position:fixed;inset:0;pointer-events:none;animation:none!important}#party{width:100%;height:100%;z-index:6}
 .garland{bottom:auto;z-index:3}.garland svg{display:block;filter:drop-shadow(0 8px 10px rgba(20,0,8,.4));animation:drop 1.300s cubic-bezier(.3,1.500,.5,1) both}@keyframes drop{from{transform:translateY(-105%)}}
@@ -994,7 +997,9 @@ const gameScreen=v=>document.documentElement.classList.toggle('game',v);
 // Past er op een klein scherm toch iets niet, dan wordt het geheel iets kleiner.
 function fit(){
   app.style.zoom='';if(!document.documentElement.classList.contains('game'))return;
-  for(let n=0,z=1;n<4;n++){
+  // Op een tablet is er ruimte over: daar begint alles groter.
+  let z=innerWidth>=700&&innerHeight>=900?1.35:1;if(z>1)app.style.zoom=z;
+  for(let n=0;n<4;n++){
     const k=[...app.children].filter(e=>!e.hidden&&getComputedStyle(e).position!=='absolute');if(!k.length)return;
     const need=Math.max(...k.map(e=>e.offsetTop+e.offsetHeight))-Math.min(...k.map(e=>e.offsetTop)),have=app.clientHeight;
     if(need<=have+1)return;
@@ -1116,8 +1121,9 @@ async function home(){
     if(app.querySelectorAll('[data-name]').length!==n)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<input data-name aria-label="Naam team ${i+1}" autocomplete="off" maxlength="30" autocapitalize="words" enterkeyhint="done" placeholder="Naam team ${i+1}" value="${esc(names[i]??'')}">`).join('');
     $('#cnt').textContent=n;app.querySelector('[data-d="-1"]').disabled=n<2;app.querySelector('[data-d="1"]').disabled=n>3;
     const c=conf(),rd=+$('#rounds').value,mins=5*Math.max(1,Math.round(rd*n*roundSecs(c.secs,solo?'solo':'group',n)*1.15/300));
-    const long=c.secs?c.secs+' seconden per fragment':'helemaal afgespeeld';
-    $('#est').textContent=`${solo?`${rd} nummers`:`In elke ronde krijgt elk team een nummer, samen ${rd*n} nummers`}, ${long}. Dat duurt ongeveer ${mins<60?mins+' minuten':(m=>`${Math.floor(m/60)} uur${m%60?` en ${m%60} minuten`:''}`)(15*Math.round(mins/15))}. ${solo?'Je hebt':'Elk team heeft'} ${jokersFor(rd)>1?'2 jokers':'1 joker'}.`;check()};
+    // Meezingen is een keer per team; tussenvragen komen om de twee ronden, alleen in je eentje om de vier nummers.
+    const asks=solo?Math.floor(rd/4):Math.floor(rd/2-1)*n;
+    $('#est').textContent=`${solo?'':`${rd} ronden met ${n} teams: `}${rd*n} nummers${c.secs?` van ${c.secs} seconden`:', helemaal afgespeeld'}, ${n} keer meezingen en ${asks} tussenvragen. Dat duurt ongeveer ${mins<60?mins+' minuten':(m=>`${Math.floor(m/60)} uur${m%60?` en ${m%60} minuten`:''}`)(15*Math.round(mins/15))}. ${solo?'Je hebt':'Elk team heeft'} ${jokersFor(rd)>1?'2 jokers':'1 joker'}.`;check()};
   $('#names').oninput=()=>check();
   app.querySelectorAll('select').forEach(x=>x.addEventListener('change',sync));sync();
   // Alleen als er echt een ander apparaat te kiezen valt, verschijnt de keuze. Sonos hoort daar nooit bij: dat staat Spotify niet toe.
@@ -1230,7 +1236,7 @@ function newRound(){S.log.push(S.round);if(!extra(S.round))readyJoker(S.round);s
 function stage(title,joker){
   gameScreen(true);
   const f=S.round.finale,badge=joker||extra(S.round)?'':f?`<span class="clock fin">${S.round.dbl?'<em>×2</em>Slotronde':'Laatste ronde'}</span>`:'';
-  app.innerHTML=`<div class="status"><span id="ttl">${title}</span>${badge}</div><div class="players" id="scores" aria-label="Stand"></div><div class="show">${hero('small')}<div class="plate" id="turn" role="status" hidden></div></div>
+  app.innerHTML=`<div class="head">${hero('small')}<div class="status"><span id="ttl">${title}</span>${badge}</div></div><div class="players" id="scores" aria-label="Stand"></div><div class="plate" id="turn" role="status" hidden></div>
   <div class="ctl" id="ctl"><button id="play" aria-label="Speel af"><svg class="ringy" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="39"/><circle id="ring" cx="42" cy="42" r="39" pathLength="1"/></svg><svg class="ic pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.200 5.300v13.400L19 12z"/></svg><svg class="ic st" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.500" y="6.500" width="11" height="11" rx="1.500"/></svg></button></div>
   <label id="swl" hidden><span>Geluid via</span><select id="swd"></select></label><div id="q"></div>`;
   // Alleen als afspelen mislukt, kun je hier een ander apparaat kiezen.
