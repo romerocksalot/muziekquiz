@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-28.9">
+<meta name="version" content="2026-12-28.10">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -212,6 +212,7 @@ em{font-style:normal}.over em{display:inline-grid;place-items:center;width:128px
 @media(max-height:700px){.head .players{gap:4px}.head .players div{min-height:32px!important;padding-block:2px!important}.head .players:has(>:nth-child(3)) div{min-height:27px!important}.head .players .ava{width:26px!important;height:26px!important}.head .players:has(>:nth-child(3)) .ava{width:22px!important;height:22px!important}.head .players span{font-size:.92rem}.head .players b{font-size:1.1rem}}
 .head{grid-template-columns:96px minmax(0,230px)!important;justify-content:space-between}@media(max-height:700px){.head{grid-template-columns:72px minmax(0,210px)!important}}.head .players span{color:var(--ink)}
 .bonus{text-align:center;margin:0 0 10px!important}.bonus span{display:inline-block;padding:5px 15px;border-radius:99px;font-weight:700;font-size:.95rem;color:#3b1c00;background:linear-gradient(#ffe08a,#f2a529);box-shadow:inset 0 1px .5px rgba(255,255,255,.8),0 6px 16px rgba(255,170,40,.28)}.why{margin:-4px 0 12px!important;text-wrap:balance}
+.bare{padding:10px 14px 0}.bare .main{margin-top:0}.bare.hush>*{visibility:hidden}.bare.show>*{animation:up .6s var(--ease) both}.bare.show>.dare{animation-delay:.1s}@keyframes up{from{opacity:0;transform:translateY(18px)}}
 </style></head><body><main><div id="msg" role="alert"></div><div id="app"></div></main>
 <script>
 'use strict';
@@ -324,7 +325,7 @@ async function play(){
   const slow=setTimeout(()=>box?.classList.add('wait'),400);
   try{await(free()?startClip(t.uri,(r.pos+at)/1000,id):startTrack({uris:[t.uri],position_ms:Math.floor(r.pos+at)},id))}finally{clearTimeout(slow);box?.classList.remove('wait')}
   if(id!==run){if(!wantPlay)await pause();return}
-  r.at=at;r.from=performance.now()-at;if(!r.sing)unlock(r);playing(true);
+  r.at=at;r.from=performance.now()-at;if(!r.sing){r.since??=Date.now();unlock(r)}playing(true);
   const secs=secsOf(r);
   if(secs){
     const all=secs*1000,ring=$('#ring');
@@ -339,10 +340,14 @@ function controls(){
   const p=$('#play');if(!p||!S.round)return;
   const r=playable(),on=document.body.classList.contains('playing'),at=on?performance.now()-r.from:r.at||0;
   p.setAttribute('aria-label',on?'Stop':r.played?'Fragment is al gespeeld':'Speel af');p.disabled=!!r.played||!!S.round.back;p.classList.toggle('op',!!r.played);
+  if($('.bare.hush')&&!early(S.round)){const b=$('.bare');b.classList.remove('hush');b.classList.add('show')}
   const secs=secsOf(r);
   $('#ring').style.strokeDashoffset=secs?1-Math.min(1,at/1000/secs):1;
 }
 // Het antwoord mag in beeld zodra het nummer speelt.
+// Eerst alleen de naam, de opdracht en de afspeelknop. Tien seconden na de start komen de knoppen in beeld; lukt afspelen niet, dan meteen.
+const QUIET=1e4;
+const early=r=>S.mode!=='solo'&&!extra(r)&&r.step===0&&!r.open&&(!r.heard||r.since!=null&&Date.now()-r.since<QUIET);
 function unlock(r){r.heard=true;if(playable()===r)document.querySelectorAll('#show,#f button,#dare').forEach(b=>b.disabled=false);controls()}
 async function stop(){playing(false);run++;wantPlay=false;clearTimeout(timer);anim?.cancel();await pause()}
 async function pause(){
@@ -1417,8 +1422,9 @@ function question(){
   if(r.step===0&&r.dare&&r.dare.ok===null)return dareQuestion();
   if(r.sing!=null)return singQuestion();
   const m=mult(r),half=r.step===0||t.year,missed=r.step===0&&r.open&&r.dare?.ok===false;
-  plate(r.turn,'is aan de beurt');scores(r.turn);
-  q.innerHTML=`<div class="card ask">${BACK}${r.step?`<p class="bonus"><span>Bonusvraag voor ${pt(st.pts*m)}</span></p>`:`<p class="dim">Voor ${pt(st.pts*m)}</p>`}<h1>${missed?`Had ${esc(S.names[r.turn])} het wel goed?`:r.open&&!solo?`${r.step?'Werd het jaartal':'Werd artiest en/of titel'} goed geraden door ${esc(S.names[r.turn])}?`:st.ask}</h1>${r.step&&!r.open?`<p class="dim mid why">${solo?'Je had':esc(S.names[r.turn])+' had'} artiest én titel goed. Daarom krijg${solo?' je':'t '+esc(S.names[r.turn])} deze extra vraag.</p>`:''}${missed?`<p class="dim mid">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:''}
+  const bare=!solo&&!r.step&&!r.open;
+  plate(r.turn,bare?'raad de titel en artiest':'is aan de beurt');scores(r.turn);
+  q.innerHTML=`<div class="${bare?`ask bare${early(r)?' hush':''}`:'card ask'}">${BACK}${bare?'':(r.step?`<p class="bonus"><span>Bonusvraag voor ${pt(st.pts*m)}</span></p>`:`<p class="dim">Voor ${pt(st.pts*m)}</p>`)+`<h1>${missed?`Had ${esc(S.names[r.turn])} het wel goed?`:r.open&&!solo?`${r.step?'Werd het jaartal':'Werd artiest en/of titel'} goed geraden door ${esc(S.names[r.turn])}?`:st.ask}</h1>`}${r.step&&!r.open?`<p class="dim mid why">${solo?'Je had':esc(S.names[r.turn])+' had'} artiest én titel goed. Daarom krijg${solo?' je':'t '+esc(S.names[r.turn])} deze extra vraag.</p>`:''}${missed?`<p class="dim mid">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:''}
   ${solo?`<form id="f">${r.step?`<input id="g" aria-label="Jaartal" autocomplete="off" enterkeyhint="done" type="number" inputmode="numeric">`:`<input id="g" aria-label="Artiest" placeholder="Artiest" autocomplete="off" autocapitalize="words" enterkeyhint="next"><input id="gt" aria-label="Titel" placeholder="Titel" autocomplete="off" autocapitalize="words" enterkeyhint="done" style="margin-top:10px">`}<button class="main wide" style="margin-top:12px" ${r.heard?'':'disabled'}>Controleer</button></form>`
   :r.open?`${r.step?`<p class="shown">${esc(st.get(t))}</p>`:bothShown(t)}<div class="row judge ${half?'three':''}"><button class="no" id="no"><i class="num">0</i>${r.step?'Fout':'Artiest en titel fout'}</button>${half?`<button class="near" id="near"><i class="num">${st.part*m}</i>${r.step?'Bijna':'Alleen artiest of alleen titel'}</button>`:''}<button class="yes" id="yes"><i class="num">${st.pts*m}</i>${r.step?'Goed':'Allebei goed'}</button></div>`
   :`<button class="main wide" id="show" ${r.heard?'':'disabled'}>Toon het antwoord</button>${canDare(r)?`<button class="wide dare" id="dare" ${r.heard?'':'disabled'}>${others(r).length===1?esc(S.names[others(r)[0]])+': wij':'Wij'} weten het beter!</button>`:''}`}${jokerButton(r)}</div>`;
