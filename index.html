@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deuntje"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=3"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png?v=2"><link rel="icon" href="apple-touch-icon.png?v=2">
-<meta name="version" content="2026-12-28.38">
+<meta name="version" content="2026-12-28.39">
 <title>Deuntje</title>
 <style>
 :root{color-scheme:dark;--bg:var(--n0);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--accd:#ff97a4;--acc:var(--accd);--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -1036,7 +1036,7 @@ async function findMedia(t){
   const video=async()=>{
     let v=mine(await itunes({term:t.artists[0]+' '+clean(t.title)})).find(x=>similar(x.trackName,t.title));
     v||=mine(await itunes({term:t.artists[0],attribute:'artistTerm'}))[0];
-    if(v)m.video={src:v.previewUrl,title:v.trackName,artist:v.artistName,url:/^https:/.test(v.trackViewUrl||'')?v.trackViewUrl:''}};
+    if(v)m.video={src:v.previewUrl,title:v.trackName}};
   const photo=async()=>{if(t.aid&&!free())m.photo=(await api('/artists/'+t.aid)).images?.[0]?.url};
   await Promise.allSettled([video(),photo()]);return m;
 }
@@ -1050,8 +1050,10 @@ function showMedia(m){
   // De muziek stopt, zodat die niet door de video heen speelt.
   stop().catch(()=>{});
   d.innerHTML=`<video src="${esc(m.video.src)}" autoplay muted loop playsinline></video><button type="button" id="snd" aria-label="Geluid aan">${SPK(true)}</button>`;
-  const v=clipVideo=d.querySelector('video'),c=document.createElement('p');v.muted=true;c.className='dim credit';$('#from')?.remove();
-  const same=similar(m.video.title,S.round.t.title);c.innerHTML=`${same?'':`Video: ${esc(m.video.title)}`}${m.video.url?`${same?'':', '}<a href="${esc(m.video.url)}" target="_blank" rel="noopener">${same?'Bekijk':'bekijk'} bij Apple</a>`:''}`;info.lastElementChild.append(c);fit();
+  const v=clipVideo=d.querySelector('video');v.muted=true;
+  // Is het de video van een ander nummer, dan staat dat erbij.
+  const c=document.createElement('p');c.className='dim credit';
+  if(!similar(m.video.title,S.round.t.title)){c.textContent='Video: '+m.video.title;info.lastElementChild.append(c);fit()}
   v.onerror=()=>{c.remove();photo()};v.play()?.catch(()=>{});
   d.querySelector('button').onclick=e=>{v.muted=!v.muted;const b=e.currentTarget;b.innerHTML=SPK(v.muted);b.setAttribute('aria-label',v.muted?'Geluid aan':'Geluid uit');v.play()?.catch(()=>{})};
 }
@@ -2160,7 +2162,7 @@ function reveal(){
   // Het jaartal hoort alleen bij de uitslag als ernaar gevraagd is.
   const askedYear=r.sing==null&&!skipped(r,1),done=stepsOf(r).filter((_,i)=>!skipped(r,i));
   app.innerHTML=`${topBar()}<div class="card res"><div class="media" id="media">${t.img?`<img class="big" src="${esc(t.img)}" alt="Albumhoes van ${esc(t.album)}">`:''}</div>
-  <div class="info mid" id="info">${t.img?`<img src="${esc(t.img)}" alt="">`:''}<div>${askedYear?`<div class="year">${t.year||'Jaar onbekend'}</div>`:''}<h1>${esc(t.title)}</h1><p>${esc(t.artists.join(', '))}</p><p class="dim">${esc(t.album)}</p>${t.url?`<p class="dim credit" id="from">Fragment van iTunes, <a href="${esc(t.url)}" target="_blank" rel="noopener">beluister bij Apple</a></p>`:''}</div></div>
+  <div class="info mid" id="info">${t.img?`<img src="${esc(t.img)}" alt="">`:''}<div>${askedYear?`<div class="year">${t.year||'Jaar onbekend'}</div>`:''}<h1>${esc(t.title)}</h1><p>${esc(t.artists.join(', '))}</p><p class="dim">${esc(t.album)}</p></div></div>
   <div class="steps ask${done.length+jk.length>2?' many':''}" style="--k:${done.length+jk.length}">${mult(r)>1?`<p class="x2">Slotronde: punten keer ${mult(r)}</p>`:''}${done.map((x,i)=>{const w=r.won[i];return`<div class="stage ${w===null?'miss':partly(r,i)?'about':'hit'}"><i>${w===null?0:stepPts(r,i)}</i><span>${x.name}</span><b class="who">${w===null?'Fout':partly(r,i)?(i?'Bijna goed':'Een van de twee goed'):'Goed'}</b></div>`}).join('')}${jk.map((ok,i)=>`<div class="stage ${ok?'hit':'miss'}"><i>${ok?JOKER_PTS:0}</i><span>Joker ${i+1}</span><b class="who">${ok?'Goed':'Fout'}</b></div>`).join('')}${r.dare?.ok===false?`<p style="color:#ffb3aa">${esc(S.names[r.dare.p])} wist het niet beter: −${darePts(r)}</p>`:r.dare?.ok?`<p>${esc(S.names[r.dare.p])} wist het beter!</p>`:''}${r.joker?`<p>${HAT} Joker was ingezet</p>`:''}</div></div>
   ${nextButton(timeUp())}`;
   scrollTo(0,0);
