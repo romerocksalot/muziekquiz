@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grijsgedraaid"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<meta name="version" content="2026-12-28.19">
+<meta name="version" content="2026-12-28.20">
 <title>Grijsgedraaid</title>
 <style>
 :root{color-scheme:dark;--bg:#1a060f;--card:rgba(255,240,245,.085);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--acc:#ffc658;--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -1480,7 +1480,7 @@ function singQuestion(){
   scores(r.sing);controls();$('#ctl').hidden=!!(sg.heard&&sg.played);
   $('#q').innerHTML=`<div class="card ask sings ${sg.heard?'':'hush'}"><p class="song" id="song" ${r.named?'':'hidden'}>${r.named?songLine(r.t):''}</p><h1 id="sh">${sg.check?`Werd er ${solo?'':`door ${esc(S.names[r.sing])} `}goed meegezongen?`:sg.heard?'Nu zingen!':'Zing het liedje door!'}</h1>
   ${sg.check?`<div class="row judge"><button class="no" id="no"><i class="num">0</i>Fout</button><button class="yes" id="yes"><i class="num">${STEPS[2].pts*m}</i>Goed</button></div>`
-  :`<button class="main wide" id="show" style="margin-top:12px" ${sg.heard?'':'disabled'}>Verder</button><div class="two2"><button class="link" id="cut">Ander stukje</button></div>`}</div>`;
+  :`<button class="main wide" id="show" style="margin-top:12px" ${sg.heard?'':'disabled'}>Uitgezongen?</button><div class="two2"><button class="link" id="cut">Ander stukje</button></div>`}</div>`;
   noReplay();fit();
   const quiet=()=>wantPlay?stop().catch(()=>{}):null;
   if(sg.check){
