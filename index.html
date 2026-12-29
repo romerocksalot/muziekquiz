@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deuntje"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=3"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png?v=2"><link rel="icon" href="apple-touch-icon.png?v=2">
-<meta name="version" content="2026-12-29.52">
+<meta name="version" content="2026-12-29.53">
 <title>Deuntje</title>
 <style>
 :root{color-scheme:dark;--bg:var(--n0);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--accd:#ff97a4;--acc:var(--accd);--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -56,6 +56,8 @@ code{background:var(--fill);padding:3px 8px;border-radius:7px;word-break:break-a
 .ah{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 10px 10px 20px;background:var(--pop)}.ah h2{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ah button{flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;margin:0;border-radius:50%;background:rgba(255,255,255,.14);box-shadow:inset 0 1px .5px rgba(255,255,255,.35)}.ah svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #colofonknop{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 2px);right:calc(env(safe-area-inset-right) + 4px);width:44px;height:44px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;background:none;box-shadow:none;color:var(--dim)}#colofonknop svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round}#colofonknop .dot{fill:currentColor;stroke:none}
 .colofon{width:min(420px,calc(100vw - 24px));padding-bottom:18px}.colofon p{margin:10px 20px}.colofon .r{padding:0;min-height:0;display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}.colofon .main{position:relative;min-height:50px;padding:11px 20px;border-radius:99px;display:grid;place-items:center;margin:16px 18px 4px;text-decoration:none;text-align:center}.colofon .all{display:grid;place-items:center;min-height:44px;margin:0 18px;color:inherit}
+.dank{width:min(380px,calc(100vw - 32px));max-width:none;max-height:none;margin:auto;padding:22px;border:0;border-radius:28px;text-align:center;color:var(--ink);background:var(--pop);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px .5px rgba(255,255,255,.35);overflow:visible;animation:dankpop .6s var(--ease) both}.dank::backdrop{background:rgba(20,0,12,.7)}.dank img{display:block;object-position:50% 20%;width:min(100%,42dvh*var(--r));height:auto;aspect-ratio:var(--r);object-fit:cover;margin:0 auto;border-radius:20px;box-shadow:0 16px 40px rgba(0,0,0,.45)}.dank small{display:block;margin-top:12px;font-size:.72rem;color:var(--dim)}.dank a{color:inherit}.dank h2{margin:18px 0;font-size:1.4rem;line-height:1.25;text-wrap:balance}@keyframes dankpop{from{opacity:0;transform:scale(.4) rotate(-12deg)}60%{opacity:1;transform:scale(1.06) rotate(2deg)}}
+.zuig{position:fixed;inset:0;z-index:90;overflow:hidden}.zuig>*{position:absolute;left:0;top:0;will-change:transform}.zuig img{object-fit:cover;box-shadow:0 16px 40px rgba(0,0,0,.45)}.kolk{width:170px;height:170px;border-radius:50%;opacity:0;background:repeating-conic-gradient(var(--acc) 0 4%,transparent 14%,#fff 20% 22%,transparent 33.333%);-webkit-mask:radial-gradient(closest-side,transparent 38%,#000 46%,#000 70%,transparent);mask:radial-gradient(closest-side,transparent 38%,#000 46%,#000 70%,transparent)}.avb.hap{animation:hap .85s var(--ease);z-index:3}@keyframes hap{0%{transform:scale(.5)}35%{transform:scale(1.7) rotate(8deg);box-shadow:0 0 0 10px var(--mg),0 0 50px var(--acc)}60%{transform:scale(.88) rotate(-4deg)}80%{transform:scale(1.1)}}
 .avas h3{margin:14px 16px 6px;font-size:1.02rem;color:var(--zin)}.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;padding:0 12px 10px}.ag button{min-width:0;min-height:0;padding:4px;border-radius:16%;background:none;box-shadow:none;aspect-ratio:1}.ag [aria-pressed=true]{box-shadow:0 0 0 3px var(--acc)}.ag :disabled{opacity:.25}
 .stack{display:block;padding:12px 18px 14px}.stack>span{display:block;margin-bottom:9px}
 .step{margin-left:auto;display:flex;align-items:center;gap:4px;padding-right:6px}.step b{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
@@ -1327,7 +1329,47 @@ parklife|Parklife|Blur|Music126/v4/8a/71/66/8a71664b-3baa-537b-e008-b32d86da27bc
 horses|Horses|Patti Smith|Music211/v4/0b/cd/a8/0bcda80a-0046-aa13-1416-71d844dfb711/886445500394.jpg|rock`.split('\n').map(l=>{const[id,name,by,art,g]=l.split('|');return{id,name,by,art,g:g.split(',')}});
 // Welke hoezen passen bij de gekozen genres? Zonder keuze doen ze allemaal mee.
 const coversFor=genres=>genres.length?AVATARS.filter(a=>a.g.some(g=>genres.includes(g))):AVATARS;
-const AVA=Object.fromEntries(AVATARS.map(a=>[a.id,a])),coverOf=id=>`https://is1-ssl.mzstatic.com/image/thumb/${AVA[id].art}/300x300bb.jpg`,avatarImg=(id,lazy)=>`<img class="ava" ${lazy?'loading="lazy"':''} src="${coverOf(id)}" alt="" draggable="false">`;
+const AVA=Object.fromEntries(AVATARS.map(a=>[a.id,a])),coverOf=id=>AVA[id].src||`https://is1-ssl.mzstatic.com/image/thumb/${AVA[id].art}/300x300bb.jpg`,avatarImg=(id,lazy)=>`<img class="ava" ${lazy?'loading="lazy"':''} src="${coverOf(id)}" alt="" draggable="false">`;
+// Verrassing voor de testers: heet een team Miran of Rulof, dan verschijnt een auto met een bedankje, en die wordt daarna hun avatar.
+Object.assign(AVA,{
+  mini:{id:'mini',name:'Mini Cooper',src:'fotos/mini.webp',ratio:1.229,file:'Rover Mini Cooper 40th Anniversary Edition Front rechts 2025-06-28.jpg',by:'Strubbl',li:'CC BY-SA 4.0'},
+  defender:{id:'defender',name:'Land Rover Defender',src:'fotos/defender.webp',ratio:1.338,file:'Land Rover Defender (TC51 RTC) - 7 June 2026.jpg',by:'Aethonatic',li:'CC0'}});
+const tester=n=>({miran:'mini',rulof:'defender'})[/(?:^|[^\p{L}])(miran|rulof)(?!\p{L})/iu.exec(n||'')?.[1].toLowerCase()];
+const ease=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+// Toont het bedankje. Bij het sluiten wordt de foto in de avatar gezogen; swap wisselt daar het plaatje.
+function thanks(car,target,swap){
+  return new Promise(done=>{
+    const d=document.createElement('dialog');d.className='dank';d.style.setProperty('--r',car.ratio);d.setAttribute('aria-labelledby','dankt');
+    d.innerHTML=`<img src="${car.src}" alt="${esc(car.name)}" draggable="false"><h2 id="dankt">Ontzettend bedankt voor al jullie test-werk!</h2><button type="button" class="main wide">Graag gedaan!</button><small>Foto: <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(car.file.replace(/ /g,'_'))}" target="_blank" rel="noopener">${esc(car.by)}</a>, ${esc(car.li)}, bijgesneden</small>`;
+    document.body.append(d);d.onclick=e=>{if(e.target===d||e.target.closest('button'))d.close()};
+    d.onclose=async()=>{const from=shotOf;d.remove();await suck(car,from,target(),swap);done()};
+    // De plek van de foto onthouden we vlak voor het sluiten, want daarna is hij weg.
+    let shotOf=null;const close=d.close.bind(d);d.close=()=>{shotOf=d.querySelector('img').getBoundingClientRect();close()};
+    d.oncancel=e=>{e.preventDefault();d.close()};
+    d.showModal();sound.sting();
+  });
+}
+async function suck(car,a,el,swap){
+  if(!el||calm()||!a?.width){swap();return}
+  el.scrollIntoView({block:'center'});
+  const w=document.createElement('div');w.className='zuig';w.innerHTML=`<i class="kolk"></i>${[.16,.11,.055,0].map(g=>`<img src="${car.src}" alt="" data-g="${g}">`).join('')}`;
+  document.body.append(w);sound.slurp();
+  const kolk=w.firstChild,l=[...w.querySelectorAll('img')],T=1900,t0=performance.now();
+  // Eerst zwelt de foto even op, dan trekt de draaikolk hem in een bocht naar de avatar. De schimmen volgen iets later.
+  await new Promise(ok=>{const end=setTimeout(ok,T+1500);const step=now=>{
+    const p=Math.min(1,(now-t0)/T),b=el.getBoundingClientRect(),bx=b.left+b.width/2,by=b.top+b.height/2,ax=a.left+a.width/2,ay=a.top+a.height/2,k=ease(0,.25,p)*(1-ease(.9,1,p));
+    kolk.style.transform=`translate(${bx}px,${by}px) translate(-50%,-50%) scale(${.2+k*.8}) rotate(${p*1400}deg)`;kolk.style.opacity=k;
+    for(const m of l){
+      const g=+m.dataset.g,q=Math.min(1,Math.max(0,(p-g*(p<1)-.22)/.72)),e=q**2.2,grow=1+.09*Math.sin(Math.min(1,p/.22)*Math.PI),shake=p<.24?Math.sin(p*170)*5*ease(.05,.2,p):0;
+      const x=ax+(bx-ax)*e+Math.sin(e*Math.PI)*Math.min(110,innerWidth*.22),y=ay+(by-ay)*e,z=(1+(.12*b.width/a.width-1)*e)*(q?1:grow);
+      m.style.width=a.width+'px';m.style.height=a.height+'px';
+      m.style.transform=`translate(${x+shake}px,${y}px) translate(-50%,-50%) rotate(${e*540}deg) scale(${z*(1-.45*Math.sin(e*Math.PI))},${z*(1+.35*Math.sin(e*Math.PI))})`;
+      m.style.borderRadius=8+42*e+'%';m.style.opacity=g?(q>0&&q<1?.4-g*1.6:0):1-ease(.97,1,q);
+    }
+    if(p<1&&w.isConnected&&el.isConnected)requestAnimationFrame(step);else{clearTimeout(end);ok()}
+  };requestAnimationFrame(step)});
+  w.remove();swap();el.classList.remove('hap');void el.offsetWidth;el.classList.add('hap');await sleep(900);el.classList.remove('hap');
+}
 // Laadt een hoes niet, toon dan het logo.
 document.addEventListener('error',e=>{const m=e.target;if(m.matches?.('img.ava')&&!m.dataset.alt){m.dataset.alt=1;m.src='deuntje-512.png'}},true);
 // De avatar van een team. Bestaat die hoes niet meer, dan krijgt het team een vaste.
@@ -1428,7 +1470,8 @@ async function home(){
   const names=Array.isArray(o.names)&&o.names.length?o.names.slice(0,4):['',''];
   while(names.length<2)names.push('');
   // Elk team begint met een eigen avatar: die van de vorige keer, en anders een willekeurige.
-  const avatars=[];for(let i=0;i<4;i++){const a=o.avatars?.[i];avatars.push(AVA[a]&&!avatars.includes(a)?a:shuffle(AVATARS.map(x=>x.id).filter(x=>!avatars.includes(x)&&!o.avatars?.includes(x)))[0])}
+  const avatars=[];for(let i=0;i<4;i++){const a=o.avatars?.[i];avatars.push(AVA[a]?.src?tester(names[i])===a&&a:AVA[a]&&!avatars.includes(a)?a:shuffle(AVATARS.map(x=>x.id).filter(x=>!avatars.includes(x)&&!o.avatars?.includes(x)))[0])}
+  avatars.forEach((a,i)=>{if(!a)avatars[i]=shuffle(AVATARS.map(x=>x.id).filter(x=>!avatars.includes(x)))[0]});
   const opt=(v,t,c)=>`<option value="${esc(v)}" ${String(v)===String(c)?'selected':''}>${esc(t)}</option>`;
   // Een bewaard spel dat niet meer te lezen is, telt niet mee.
   let g=saved(),pts;
@@ -1467,9 +1510,22 @@ async function home(){
   const active=()=>$('#list')?.value==='random'?genres:[];
   const fitCovers=()=>{
     const pool=coversFor(active()).map(a=>a.id);
-    avatars.forEach((a,i)=>{if(pool.includes(a))return;
-      avatars[i]=shuffle(pool.filter(x=>!avatars.includes(x)))[0];
-      const b=app.querySelector(`[data-av="${i}"]`);if(b){b.innerHTML=avatarImg(avatars[i]);b.setAttribute('aria-label',`Avatar van team ${i+1} kiezen: ${AVA[avatars[i]].name}`)}})};
+    avatars.forEach((a,i)=>{if(pool.includes(a)||AVA[a].src)return;setAvatar(i,shuffle(pool.filter(x=>!avatars.includes(x)))[0])})};
+  const setAvatar=(i,a)=>{avatars[i]=a;const b=app.querySelector(`[data-av="${i}"]`);if(b){b.innerHTML=avatarImg(a);b.setAttribute('aria-label',`Avatar van team ${i+1} kiezen: ${AVA[a].name}`)}};
+  // Is er een tester bij? Een team dat niet meer zo heet, krijgt weer een gewone avatar. Per naam komt het bedankje een keer.
+  const greeted=new Set();let greeting=null;
+  const greet=()=>greeting||=(async()=>{
+    for(let i=0;i<4;i++){
+      const f=()=>app.querySelectorAll('[data-name]')[i],n=f()?nameOf(f()):'';
+      const car=tester(n);
+      if(car===avatars[i])continue;
+      if(AVA[avatars[i]].src&&f())setAvatar(i,shuffle(coversFor(active()).map(x=>x.id).filter(x=>!avatars.includes(x)))[0]);
+      if(!car||greeted.has(i+n.toLowerCase()))continue;
+      greeted.add(i+n.toLowerCase());document.activeElement?.blur?.();
+      await thanks(AVA[car],()=>app.querySelector(`[data-av="${i}"]`),()=>{setAvatar(i,car);store.set('opts',{...store.get('opts',{}),avatars})});
+      // Intussen kan er nog een naam zijn veranderd, dus we beginnen weer vooraan.
+      i=-1;
+    }})().finally(()=>greeting=null);
   const toggle=(l,v)=>!v?[]:l.includes(v)?l.filter(x=>x!==v):[...l,v];
   app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{genres=toggle(genres,b.dataset.g);paint()});
   app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{decades=toggle(decades,b.dataset.p);paint()});
@@ -1495,12 +1551,13 @@ async function home(){
     const c=conf(),rd=+$('#rounds').value,p=plan(rd),songs=p.c*n,asks=p.a*n*ASKS,mins=5*Math.max(1,Math.round((songs*roundSecs(c.secs,n)+n*75+asks*45)/300));
     $('#est').textContent=`${rd} ronden met ${n} teams: ${songs} nummers${c.secs?` van ${c.secs} seconden`:', helemaal afgespeeld'}, ${n} keer meezingen en ${asks} vragen zonder muziek. Dat duurt ongeveer ${mins<60?mins+' minuten':(m=>`${Math.floor(m/60)} uur${m%60?` en ${m%60} minuten`:''}`)(15*Math.round(mins/15))}. Elk team heeft ${jokersFor(rd)>1?'2 jokers':'1 joker'}.`;check()};
   $('#names').oninput=()=>check();
+  $('#names').onchange=()=>greet();
   setTimeout(()=>coversFor(active()).slice(0,24).forEach(x=>{new Image().src=coverOf(x.id)}),1200);
   $('#names').onclick=e=>{
     const b=e.target.closest('[data-av]');if(!b)return;const i=+b.dataset.av,n=+$('#count').value;
     pickAvatar(avatars[i],avatars.filter((_,k)=>k!==i&&k<n),nameOf(b.nextElementSibling)||`team ${i+1}`,active(),a=>{
       // Een team dat nu niet meedoet, staat zijn avatar af.
-      const k=avatars.indexOf(a);if(k>=0)avatars[k]=avatars[i];avatars[i]=a;
+      const k=avatars.indexOf(a);if(k>=0)avatars[k]=AVA[avatars[i]].src?shuffle(AVATARS.map(x=>x.id).filter(x=>!avatars.includes(x)))[0]:avatars[i];avatars[i]=a;
       b.innerHTML=avatarImg(a);b.setAttribute('aria-label',`Avatar van team ${i+1} kiezen: ${AVA[a].name}`);
       store.set('opts',{...store.get('opts',{}),avatars})})};
   app.querySelectorAll('select').forEach(x=>x.addEventListener('change',sync));sync();
@@ -1516,6 +1573,8 @@ async function home(){
   on('#conn',()=>{keep();setup()});
   on('#go',async()=>{
     if(!check())return;
+    if(sp&&$('#dev').value==='browser')player?.activateElement?.();
+    await greet();if(!check())return;
     const v=keep(),entered=[...app.querySelectorAll('[data-name]')].map(nameOf);
     const device=$('#dev').value,c=conf();
     if(sp&&device==='browser')player?.activateElement?.();
@@ -5848,6 +5907,7 @@ const sound=(()=>{
     tick:run((t,hi)=>{tone(hi?1500:1050,t,.05,.16,'triangle');noise(t,.03,.1,'highpass',3000)}),
     pass:run(t=>{[523,784].forEach((f,i)=>brass(f,t+i*.09,.14,.04))}),
     buzz:run(t=>{[196,147].forEach((f,i)=>tone(f,t+i*.2,.28,.22,'sawtooth',900))}),
+    slurp:run(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(160,t+.4);o.frequency.exponentialRampToValueAtTime(1500,t+1.8);env(g,t+.4,.12,1.2,.25);o.connect(g).connect(ac.destination);o.start(t+.4);o.stop(t+2);noise(t+.4,1.4,.1,'bandpass',900);tone(520,t+1.9,.16,.3,'triangle')}),
     sting:run(t=>{[392,523,659,784].forEach((f,i)=>brass(f,t+i*.11,i===3?.9:.12,.045));noise(t+.33,1.1,.12,'highpass',5500)}),
     // Zachtjes beginnend geroffel dat aanzwelt tot de winnaar verschijnt.
     roll:run((t,d)=>{off=ac.createGain();off.connect(ac.destination);const n=Math.floor(d*23);for(let i=0;i<n;i++){const k=i/n,x=t+i/23+Math.random()*.008,v=.12+.5*k*k;noise(x,.07,v,'bandpass',900,off);tone(170,x,.06,v*.6,'triangle',0,off)}}),
