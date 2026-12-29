@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deuntje"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=3"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png?v=2"><link rel="icon" href="apple-touch-icon.png?v=2">
-<meta name="version" content="2026-12-29.46">
+<meta name="version" content="2026-12-29.47">
 <title>Deuntje</title>
 <style>
 :root{color-scheme:dark;--bg:var(--n0);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--accd:#ff97a4;--acc:var(--accd);--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -151,7 +151,7 @@ html.game #app>:is(.plate,.ctl,#q){margin-block:0!important}html.game #app>.top{
 .wacht>*{opacity:0}.all svg{animation:wipe 1.8s cubic-bezier(.4,0,.3,1) both}.all .tm{animation:fade .5s 1.5s both}@keyframes wipe{from{clip-path:inset(-20px 100% -20px 0)}to{clip-path:inset(-20px -20px -20px 0)}}
 .tm{position:absolute;right:0;display:flex;align-items:center;gap:10px;height:32px;margin-top:-16px}.tm u{position:relative;flex:0 0 28px;height:28px;border-radius:50%;text-decoration:none;box-shadow:0 0 0 2.5px var(--c)}.tm i{position:absolute;right:-6px;bottom:-5px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.68rem;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);background:var(--c)}.tm em{flex:1;min-width:0;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm>b{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums}
 #tip{position:absolute;top:0;z-index:2;margin:0;padding:8px 12px;border-radius:14px;background:rgba(40,12,30,.94);box-shadow:inset 0 1px .5px rgba(255,255,255,.3),0 8px 22px rgba(0,0,0,.4);font-size:.84rem;pointer-events:none;white-space:nowrap}#tip span{display:block}#tip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
-table{width:100%;border-collapse:collapse}td{padding:11px 0;border-top:.5px solid var(--line)}tr:first-child td{border-top:0}td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.yr{display:flex;align-items:center;justify-content:flex-end;gap:14px}.sp{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink)}a.sp{background:var(--fill);box-shadow:inset 0 1px .5px rgba(255,255,255,.25)}.sp .ic{width:22px;height:22px;fill:currentColor}
+table{width:100%;border-collapse:collapse}td{padding:11px 0;border-top:.5px solid var(--line)}tr:first-child td{border-top:0}td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.yr{display:flex;align-items:center;justify-content:flex-end;gap:14px}.sp{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink)}button.sp{position:relative;padding:0;min-height:0;background:var(--fill);box-shadow:inset 0 1px .5px rgba(255,255,255,.25)}.sp:not(.on):not(.wait) .s,.sp:is(.on,.wait) .p{display:none}.sp.on{color:var(--mi);background:linear-gradient(var(--m1),var(--m2) 50%,var(--m3))}.sp.wait::after{content:'';position:absolute;inset:2px;border-radius:50%;border:2px solid transparent;border-top-color:currentColor;animation:spin1 1s linear infinite}#sperr:empty{display:none}.sp .ic{width:22px;height:22px;fill:currentColor}
 .over{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(20,0,12,.62);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);animation:fade .3s both}@keyframes fade{from{opacity:0}}
 .over div{text-align:center;animation:slam .7s var(--ease) both}@keyframes slam{from{opacity:0;transform:scale(2.2)}}.over b{display:block;margin:10px 20px 0;padding:0 20px;font-size:2.5rem;font-weight:700;letter-spacing:-.03em;line-height:1.1;overflow-wrap:anywhere;text-wrap:balance}
 .over svg{width:128px;height:128px;fill:none;stroke:var(--accd);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 10px 26px var(--mg));animation:ring .13s linear .5s 10 alternate}@keyframes ring{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
@@ -5668,7 +5668,7 @@ const crumbs=()=>{const now=roundNow(),all=lastRound();return`<div class="crumbs
 const topBar=()=>`<div class="top"><div class="players" id="scores" aria-label="Stand"></div>${crumbs()}</div>`;
 const nextButton=final=>`<button class="main wide right" id="next">${final?'Naar de uitslag':'Volgende vraag'}</button>`;
 function bindNext(){
-  on('#next',async()=>{if(timeUp())sound.fresh();await stop().catch(()=>{});if(timeUp())return end();
+  on('#next',async()=>{const done=timeUp(),off=stop().catch(()=>{});if(done)sound.fresh();await off;if(done)return end();
     await nextRound();
     // Een nieuwe soort ronde heeft al een eigen aankondiging, met de naam van wie begint.
     if($('#q')&&!$('.over'))passBanner()});
@@ -5758,16 +5758,26 @@ const sound=(()=>{
   const load=n=>files[n]??=fetch(n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no)?.catch?.(()=>{}))).catch(()=>{delete files[n]});
   const stop=(n,d=.4)=>{const x=on[n];if(!x)return;delete on[n];x.off=true;try{const t=ac.currentTime;x.g.gain.cancelScheduledValues(t);x.g.gain.setValueAtTime(x.v,t);x.g.gain.linearRampToValueAtTime(0,t+d);x.s.stop(t+d+.05)}catch{}};
   // Is het geluid net door de iPhone stilgezet, dan proberen we het eerst weer aan te krijgen.
-  const play=async(n,v)=>{if(!ac||document.hidden)return;if(ac.state!=='running')await Promise.race([ac.resume(),sleep(900)]).catch(()=>{});if(!ready())return;stop(n);const x=on[n]={v},t0=ac.currentTime;load(n).then(b=>{
+  const play=async(n,v,at=0)=>{if(!ac||document.hidden)return;if(ac.state!=='running')await Promise.race([ac.resume(),sleep(900)]).catch(()=>{});if(!ready())return;stop(n);const x=on[n]={v},t0=ac.currentTime;load(n).then(b=>{
     const late=ac.currentTime-t0;if(!b||x.off||late>3||!ready())return;
-    x.s=ac.createBufferSource();x.g=ac.createGain();x.s.buffer=b;x.g.gain.value=v;x.s.connect(x.g).connect(ac.destination);x.s.start(0,late>.15?late:0)}).catch(()=>{})};
+    x.s=ac.createBufferSource();x.g=ac.createGain();x.s.buffer=b;x.g.gain.value=v;x.s.connect(x.g).connect(ac.destination);x.s.start(0,at+(late>.15?late:0))}).catch(()=>{})};
   // De race en de finish (bel, gejuich en slotmuziek ineen) gaan via de speler van de fragmenten: die mag op een iPhone al afspelen. Lukt dat niet, dan via de geluidsuitgang.
-  let tape=null;const crowd=new Audio();crowd.preload='none';
-  const roll=n=>{
+  // race.mp3 begint met tweeënhalve seconde stilte: zo kan hij al starten binnen de tik, en springt hij bij 'Start!' naar de muziek.
+  const crowd=new Audio(),LEAD_IN={race:2.5};crowd.preload='none';let tape=null,spare=false;
+  const put=(a,n,at)=>{a.muted=false;a.volume=.8;const u=new URL(n+'.mp3',location.href).href;if(a.src!==u)a.src=u;if(Math.abs(a.currentTime-at)>.15)a.currentTime=at;return a.play().catch(()=>{})};
+  const roll=async n=>{
     if(document.hidden)return;
-    tape=n;aud.muted=false;aud.volume=.8;const u=new URL(n+'.mp3',location.href).href;
-    if(aud.src!==u)aud.src=u;else aud.currentTime=0;
-    aud.play().catch(()=>{if(tape===n)play(n,.8)});
+    const mine=tape={n},at=LEAD_IN[n]||0,t0=performance.now(),el=()=>spare?crowd:aud;
+    put(el(),n,at);
+    // Loopt de muziek echt? Zo niet, dan nog een keer, dan met de tweede speler en als laatste via de geluidsuitgang.
+    for(let k=0;k<4;k++){
+      await sleep(350);if(tape!==mine)return;
+      const a=el(),was=a.currentTime;await sleep(150);if(tape!==mine||a.ended)return;
+      if(!a.paused&&a.currentTime>was)return;
+      if(k===3){a.pause();return play(n,.8,at)}
+      if(k===1){a.pause();spare=!spare}
+      put(el(),n,at+(performance.now()-t0)/1000);
+    }
   };
   const cut=()=>{if(tape){tape=null;aud.pause()}crowd.pause()};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cut()});
@@ -5776,10 +5786,11 @@ const sound=(()=>{
     loud(yes){try{if(navigator.audioSession)navigator.audioSession.type=yes?'playback':'auto'}catch{}},
     // Vanuit een tik een verse geluidsuitgang: na veel muziek of een andere luidspreker kan de oude stilgevallen zijn.
     fresh(){try{const old=ac;this.loud(true);ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{});Object.keys(on).forEach(n=>delete on[n]);off=null;if(old)setTimeout(()=>old.close().catch(()=>{}),4000);this.ready()}catch{}
-      // Even geluidloos starten binnen de tik, zodat de speler straks vanzelf mag spelen.
-      for(const[a,n]of[[aud,'race'],[crowd,'gejuich']])try{a.pause();a.muted=true;a.src=n+'.mp3';const ok=()=>{if(a.muted){a.pause();a.muted=false}};a.play().then(ok,ok)}catch{}},
+      // Binnen de tik: de race start alvast met zijn stilte, en het gejuich speelt even geluidloos. Dan mogen ze straks vanzelf klinken.
+      spare=false;tape={n:'race'};put(aud,'race',0);
+      try{crowd.pause();crowd.muted=true;crowd.src='gejuich.mp3';const ok=()=>{if(crowd.muted){crowd.pause();crowd.muted=false}};crowd.play().then(ok,ok)}catch{}},
     ready(){if(ac)['race','finish','gejuich'].forEach(load)},
-    race(){roll('race')},finish(){stop('race',.25);roll('finish')},cheer(){if(document.hidden)return;crowd.muted=false;if(crowd.src)crowd.currentTime=0;else crowd.src='gejuich.mp3';crowd.play().catch(e=>{if(e.name!=='AbortError')play('gejuich',1)})},still(d){cut();stop('race',d);stop('finish',d)},quiet(){cut();Object.keys(on).forEach(n=>stop(n))},
+    race(){roll('race')},finish(){stop('race',.25);roll('finish')},cheer(){if(document.hidden)return;crowd.muted=false;if(crowd.src.endsWith('gejuich.mp3'))crowd.currentTime=0;else{if(spare&&tape)return;crowd.src='gejuich.mp3'}crowd.play().catch(e=>{if(e.name!=='AbortError')play('gejuich',1)})},still(d){cut();stop('race',d);stop('finish',d)},quiet(){cut();Object.keys(on).forEach(n=>stop(n))},
     tick:run((t,hi)=>{tone(hi?1500:1050,t,.05,.16,'triangle');noise(t,.03,.1,'highpass',3000)}),
     pass:run(t=>{[523,784].forEach((f,i)=>brass(f,t+i*.09,.14,.04))}),
     buzz:run(t=>{[196,147].forEach((f,i)=>tone(f,t+i*.2,.28,.22,'sawtooth',900))}),
@@ -5932,8 +5943,29 @@ function confetti(){
   }
   return shoot;
 }
-// Een afspeelknopje dat het hele nummer in Spotify opent.
-const spotButton=(uri,title)=>`<a class="sp" href="https://open.spotify.com/track/${esc(uri.split(':')[2])}" target="_blank" rel="noopener" aria-label="Speel ${esc(title)} in Spotify"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.200 5.300v13.400L19 12z"/></svg></a>`;
+// Een afspeelknopje dat het hele nummer hier laat horen; nog een tik stopt het.
+const spotButton=(t,title)=>`<button class="sp" data-u="${esc(t.uri)}" data-ms="${+t.ms||0}" data-t="${esc(title)}" aria-label="Speel ${esc(title)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M8.200 5.300v13.400L19 12z"/><rect class="s" x="6.500" y="6.500" width="11" height="11" rx="1.500"/></svg></button>`;
+let songOn=null;
+function songOff(){const b=songOn;songOn=null;if(!b)return false;b.classList.remove('on','wait');b.setAttribute('aria-label','Speel '+b.dataset.t);return true}
+const songStop=()=>songOff()?stop().catch(()=>{}):null;
+async function playSong(b){
+  $('#sperr').innerHTML='';
+  if(songOn===b)return songStop();
+  songOff();clearTimeout(timer);sound.hush();sound.quiet();
+  // Na een spel met iTunes gaat het afspelen hier alsnog via Spotify.
+  if(free()){S.src='spotify';S.device='browser'}
+  if(S.device==='browser')player?.activateElement?.();
+  songOn=b;b.classList.add('wait');b.setAttribute('aria-label','Stop '+b.dataset.t);
+  const id=++run;wantPlay=true;
+  try{
+    await startTrack({uris:[b.dataset.u],position_ms:0},id);
+    if(id!==run){if(!songOn)await pause();return}
+    b.classList.replace('wait','on');if(+b.dataset.ms)timer=setTimeout(songStop,+b.dataset.ms);
+  }catch(e){
+    if(id!==run)return;songOff();wantPlay=false;
+    if($('#sperr'))$('#sperr').innerHTML=`‘${esc(b.dataset.t)}’ speelt hier niet af. Probeer het nog eens, of <a href="https://open.spotify.com/track/${esc(b.dataset.u.split(':')[2])}" target="_blank" rel="noopener">open het in Spotify</a>.`;
+  }
+}
 // Is er met iTunes gespeeld maar is Spotify wel gekoppeld, dan zoeken we de nummers daar op. Wat er niet is, krijgt geen knopje.
 async function findOnSpotify(){
   let miss=0;
@@ -5942,16 +5974,17 @@ async function findOnSpotify(){
     const t=S.log[+b.dataset.n].t,a=t.artists[0];
     try{
       const l=(await search(`track:"${clean(t.title).replace(/"/g,'')}" artist:"${a}"`)).filter(x=>isBy(x,a)&&!NOISE.test(x.title)&&bare(x.title)===bare(t.title)),hit=l.find(x=>!x.comp)||l[0];
-      miss=0;if(hit)b.outerHTML=spotButton(hit.uri,t.title);
+      miss=0;if(hit)b.outerHTML=spotButton(hit,t.title);
     }catch{miss++}
   }
   // Niets gevonden: dan ook geen lege plek achter de jaartallen.
-  if(!$('a.sp'))document.querySelectorAll('span.sp').forEach(b=>b.remove());
+  if(!$('button.sp'))document.querySelectorAll('span.sp').forEach(b=>b.remove());
 }
 function end(raced){
   const rank=S.names.map((n,i)=>[n,total(i)]).sort((a,b)=>b[1]-a[1]),top=Math.max(0,rank[0][1]),still=calm();
   gameScreen(false);fit();playing(false);S.round=null;forget();
   if(!raced&&top&&S.log.length>1&&!still)return race(()=>end(true));
+  if(!raced)sound.still(0);
   // Gelijke stand deelt een trede: de hoogste score is goud, de volgende zilver, dan brons.
   const steps=top?[...new Set(rank.map(x=>x[1]))].slice(0,3).map((pts,i)=>({pts,i,names:rank.filter(x=>x[1]===pts).map(x=>x[0])})):[];
   const win=steps[0]?.names||[];
@@ -5967,11 +6000,12 @@ function end(raced){
   <button class="main wide" id="again">Nieuw spel</button></section>
   ${rest.length&&n?`<div class="card"><h2>Overige teams</h2><table>${rest.map(x=>`<tr><td class="fr">${place(x[1])}. ${face(x[0])}${esc(x[0])}</td><td>${x[1]}</td></tr>`).join('')}</table></div>`:''}
   ${top?`<div class="card" id="course"><h2>Verloop van het spel</h2><div class="rank" id="rank" style="--n:${S.names.length}"></div><p class="dim mid" style="font-size:.88rem;margin:12px 0 0">Houd je vinger op de grafiek om een eerdere stand te zien.</p>${still||S.log.length<2?'':'<button class="wide" id="rerun" style="margin-top:12px">Bekijk de race opnieuw</button>'}</div>`:''}
-  <div class="card"><h2>Gespeelde nummers</h2><table>${S.log.map((r,i)=>r.t&&`<tr><td>${esc(r.t.title)}<br><small>${esc(r.t.artists.join(', '))}</small></td><td><div class="yr">${r.t.sure===false?'':r.t.year||''}${!free()?spotButton(r.t.uri,r.t.title):store.get('token')?`<span class="sp" data-n="${i}"></span>`:''}</div></td></tr>`).filter(Boolean).join('')}</table></div>
+  <div class="card"><h2>Gespeelde nummers</h2><p class="dim" id="sperr" role="status"></p><table id="songs">${S.log.map((r,i)=>r.t&&`<tr><td>${esc(r.t.title)}<br><small>${esc(r.t.artists.join(', '))}</small></td><td><div class="yr">${r.t.sure===false?'':r.t.year||''}${!free()?spotButton(r.t,r.t.title):store.get('token')?`<span class="sp" data-n="${i}"></span>`:''}</div></td></tr>`).filter(Boolean).join('')}</table></div>
   ${n?'<div class="garland" aria-hidden="true"></div><canvas id="party" aria-hidden="true"></canvas>':''}`;
-  if(free())findOnSpotify();
-  scrollTo(0,0);on('#again',async()=>{sound.hush();sound.quiet();await home()});garland();
-  if($('#rerun'))$('#rerun').onclick=()=>{sound.hush();sound.quiet();sound.fresh();race(()=>end(true))};
+  songOn=null;$('#songs').onclick=e=>{const b=e.target.closest('button.sp');if(b)playSong(b)};
+  if(free()&&store.get('token')){loadSdk();findOnSpotify()}
+  scrollTo(0,0);on('#again',async()=>{songStop();sound.hush();sound.quiet();await home()});garland();
+  if($('#rerun'))$('#rerun').onclick=()=>{songStop();sound.hush();sound.quiet();sound.fresh();race(()=>end(true))};
   if(top)standings(n<2?300:peak*1000);
   if(!n)return;
   const w=$('#win'),shoot=confetti();
