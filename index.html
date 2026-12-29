@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deuntje"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=3"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png?v=2"><link rel="icon" href="apple-touch-icon.png?v=2">
-<meta name="version" content="2026-12-29.50">
+<meta name="version" content="2026-12-29.51">
 <title>Deuntje</title>
 <style>
 :root{color-scheme:dark;--bg:var(--n0);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--accd:#ff97a4;--acc:var(--accd);--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -54,8 +54,8 @@ code{background:var(--fill);padding:3px 8px;border-radius:7px;word-break:break-a
 .ava{display:block;width:100%;height:100%;flex:none;border-radius:14%;object-fit:cover;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .avas{width:min(760px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:auto;padding:0;border:0;border-radius:28px;color:var(--ink);background:var(--pop);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px .5px rgba(255,255,255,.35);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.avas::backdrop{background:rgba(20,0,12,.7)}
 .ah{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 10px 10px 20px;background:var(--pop)}.ah h2{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ah button{flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;margin:0;border-radius:50%;background:rgba(255,255,255,.14);box-shadow:inset 0 1px .5px rgba(255,255,255,.35)}.ah svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#info{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 2px);right:calc(env(safe-area-inset-right) + 4px);width:44px;height:44px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;background:none;box-shadow:none;color:var(--dim)}#info svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round}#info .dot{fill:currentColor;stroke:none}
-.about{width:min(420px,calc(100vw - 24px));padding-bottom:18px}.about p{margin:10px 20px}.about .r{padding:0;min-height:0;display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}.about .main{position:relative;min-height:50px;padding:11px 20px;border-radius:99px;display:grid;place-items:center;margin:16px 18px 4px;text-decoration:none;text-align:center}.about .all{display:grid;place-items:center;min-height:44px;margin:0 18px;color:inherit}
+#colofonknop{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 2px);right:calc(env(safe-area-inset-right) + 4px);width:44px;height:44px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;background:none;box-shadow:none;color:var(--dim)}#colofonknop svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round}#colofonknop .dot{fill:currentColor;stroke:none}
+.colofon{width:min(420px,calc(100vw - 24px));padding-bottom:18px}.colofon p{margin:10px 20px}.colofon .r{padding:0;min-height:0;display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}.colofon .main{position:relative;min-height:50px;padding:11px 20px;border-radius:99px;display:grid;place-items:center;margin:16px 18px 4px;text-decoration:none;text-align:center}.colofon .all{display:grid;place-items:center;min-height:44px;margin:0 18px;color:inherit}
 .avas h3{margin:14px 16px 6px;font-size:1.02rem;color:var(--zin)}.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;padding:0 12px 10px}.ag button{min-width:0;min-height:0;padding:4px;border-radius:16%;background:none;box-shadow:none;aspect-ratio:1}.ag [aria-pressed=true]{box-shadow:0 0 0 3px var(--acc)}.ag :disabled{opacity:.25}
 .stack{display:block;padding:12px 18px 14px}.stack>span{display:block;margin-bottom:9px}
 .step{margin-left:auto;display:flex;align-items:center;gap:4px;padding-right:6px}.step b{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
@@ -1342,7 +1342,7 @@ function pickAvatar(now,taken,who,genres,done){
 // Achter het i-tje: het versienummer en waar je een probleem of idee kwijt kunt.
 const ISSUES='https://github.com/romerocksalot/muziekquiz/issues';
 function about(){
-  const d=document.createElement('dialog');d.className='avas about';d.setAttribute('aria-labelledby','abt');
+  const d=document.createElement('dialog');d.className='avas colofon';d.setAttribute('aria-labelledby','abt');
   d.innerHTML=`<div class="ah"><h2 id="abt">Over Deuntje</h2><button type="button" id="aclose" aria-label="Sluiten">${CROSS}</button></div>
   <p class="r"><span>Versie</span><b>${esc(VERSION)}</b></p>
   <p>Werkt er iets niet, of heb je een idee? Meld het op GitHub. Je hebt daar een gratis account voor nodig.</p>
@@ -1431,7 +1431,7 @@ async function home(){
   let g=saved(),pts;
   if(g)try{S={log:g.log,names:g.names,round:null};pts=g.names.map((n,i)=>[n,total(i)]).sort((a,b)=>b[1]-a[1])}catch{g=null;S={};forget()}
   if(g&&g.src!=='free')loadSdk();
-  app.innerHTML=`<h1 class="wm" aria-label="Deuntje">${hero('idle')}</h1><button type="button" id="info" aria-label="Over Deuntje"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 11v5.500"/><circle class="dot" cx="12" cy="7.600" r="1.300"/></svg></button>${g?`<div class="card" id="saved"><h2>Verder met jullie spel?</h2><p class="dim">Ronde ${Math.ceil(g.log.length/g.names.length)}${g.log.at(-1).finale?', de laatste':` van ${g.rounds}`}. ${esc(pts.map(x=>x.join(' ')).join(', '))}</p><button class="main wide" id="goon">Verder spelen</button><button class="link wide2" id="drop">Nieuw spel starten</button></div>`:''}
+  app.innerHTML=`<h1 class="wm" aria-label="Deuntje">${hero('idle')}</h1><button type="button" id="colofonknop" aria-label="Over Deuntje"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 11v5.500"/><circle class="dot" cx="12" cy="7.600" r="1.300"/></svg></button>${g?`<div class="card" id="saved"><h2>Verder met jullie spel?</h2><p class="dim">Ronde ${Math.ceil(g.log.length/g.names.length)}${g.log.at(-1).finale?', de laatste':` van ${g.rounds}`}. ${esc(pts.map(x=>x.join(' ')).join(', '))}</p><button class="main wide" id="goon">Verder spelen</button><button class="link wide2" id="drop">Nieuw spel starten</button></div>`:''}
   <div class="card list"><div class="r stack"><span>Speel met</span><div class="chips" role="group" aria-label="Speel met"><button type="button" data-s="free" aria-pressed="${!sp}">Zonder account</button><button type="button" data-s="spotify" aria-pressed="${sp}">Spotify Premium</button></div><p class="sub">${sp?'Met je eigen afspeellijsten of een verrassing. <button type="button" class="text" id="conn">Koppeling en sleutel</button>':'Gratis en meteen spelen, met fragmenten van iTunes van maximaal 30 seconden.'}</p></div>
   <label class="r" ${sp?'':'hidden'}><span>Muziek uit</span><select id="list">${opt('random','Verrassing, zonder afspeellijst',sp?o.list:'random')}${sp?`<optgroup label="Jouw afspeellijsten">${lists.map(l=>opt(l.id,l.name,o.list)).join('')}</optgroup>`:''}</select></label>
   <div class="r stack" id="decl"><span>Periode</span><div class="chips" role="group" aria-label="Periode"><button type="button" data-p="">Alles</button>${Object.keys(ARTISTS).map(d=>`<button type="button" data-p="${d}">${d==='1950'?'Voor 1960':'Jaren '+d.slice(2)}</button>`).join('')}</div></div>
@@ -1471,7 +1471,7 @@ async function home(){
   app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{genres=toggle(genres,b.dataset.g);paint()});
   app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{decades=toggle(decades,b.dataset.p);paint()});
   app.querySelectorAll('.kl [data-k]').forEach(b=>b.onclick=()=>{look({k:b.dataset.k});app.querySelectorAll('.kl [data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-  $('#info').onclick=about;
+  $('#colofonknop').onclick=about;
   $('#dark').onchange=e=>look({dag:!e.target.checked});
   const choose=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('change'))};
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>choose('#rounds',b.dataset.m));
