@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deuntje"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=3"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png?v=2"><link rel="icon" href="apple-touch-icon.png?v=2">
-<meta name="version" content="2026-12-29.57">
+<meta name="version" content="2026-12-29.58">
 <title>Deuntje</title>
 <style>
 :root{color-scheme:dark;--bg:var(--n0);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--accd:#ff97a4;--acc:var(--accd);--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -1341,7 +1341,7 @@ const ease=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 function thanks(car,target,swap){
   return new Promise(done=>{
     const d=document.createElement('dialog');d.className='dank';d.style.setProperty('--r',car.ratio);d.setAttribute('aria-labelledby','dankt');
-    d.innerHTML=`<figure><img src="${car.src}" alt="${esc(car.name)}" draggable="false">${car.by?`<figcaption><a href="${esc(car.link)}" target="_blank" rel="noopener">Foto: ${esc(car.by)}</a></figcaption>`:''}</figure><h2 id="dankt">Ontzettend bedankt voor al jullie test-werk!</h2><button type="button" class="main wide">Sluiten</button>`;
+    d.innerHTML=`<figure><img src="${car.src}" alt="${esc(car.name)}" draggable="false">${car.by?`<figcaption><a href="${esc(car.link)}" target="_blank" rel="noopener">Foto: ${esc(car.by)}</a></figcaption>`:''}</figure><h2 id="dankt">Ontzettend bedankt voor al jullie test-werk!</h2><button type="button" class="main wide" autofocus>Sluiten</button>`;
     document.body.append(d);d.onclick=e=>{if(e.target===d||e.target.closest('button'))d.close()};
     d.onclose=async()=>{const from=shotOf;d.remove();await suck(car,from,target(),swap);done()};
     // De plek van de foto onthouden we vlak voor het sluiten, want daarna is hij weg.
