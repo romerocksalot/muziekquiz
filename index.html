@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deuntje"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=3"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png?v=2"><link rel="icon" href="apple-touch-icon.png?v=2">
-<meta name="version" content="2026-12-29.45">
+<meta name="version" content="2026-12-29.46">
 <title>Deuntje</title>
 <style>
 :root{color-scheme:dark;--bg:var(--n0);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--accd:#ff97a4;--acc:var(--accd);--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -38,6 +38,7 @@ button.main:disabled{background:var(--fill);color:var(--dim);text-shadow:none;bo
 button.link{background:none;box-shadow:none;color:var(--zin);padding:11px 8px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+a.btn,button.btn{display:inline-block;margin:8px 0 4px;padding:10px 18px;min-height:44px;border-radius:99px;background:var(--fill);color:var(--ink);font-weight:600;text-decoration:none;box-shadow:inset 0 1px .5px rgba(255,255,255,.25)}a.btn+small{display:block;margin-top:4px}label+.btn{margin:0 0 12px}
 code{background:var(--fill);padding:3px 8px;border-radius:7px;word-break:break-all;font-size:.88em}li{margin-bottom:8px}ol{padding-left:22px}
 .sub{margin:11px 0 0;font-size:.86rem;color:var(--dim)}
 .r select:focus-visible,.r input:focus-visible{outline:none;background-color:rgba(255,255,255,.08)}
@@ -1366,21 +1367,27 @@ const total=p=>S.log.reduce((s,r)=>s+roundPts(r,p),0),teams=()=>S.names.map((_,i
 const HERE=/iPad/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1?'deze iPad':/iPhone/.test(navigator.userAgent)?'deze iPhone':'dit apparaat';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="10" rx="2.800"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3"/></svg>';
 const source=()=>store.get('src')==='spotify'&&store.get('token')?'spotify':'free';
+// Vanaf het beginscherm van een iPhone of iPad opent een gewone link over het spel heen. Met x-safari- ervoor opent hij in Safari zelf, zodat je heen en weer kunt om te kopiëren.
+const DASH='https://developer.spotify.com/dashboard';
 function setup(){
   gameScreen(false);fit();seekDevices=null;
   const linked=!!store.get('token'),had=store.get('client','');
   playing(false);app.innerHTML=`<button class="link" id="back">‹ Terug</button><h1 class="mid">Spelen met Spotify Premium</h1><p class="dim mid">Met je eigen afspeellijsten en langere fragmenten.</p>
   <div class="card safe"><i>${LOCK}</i><h2>Je sleutel blijft op ${HERE}</h2><p>De sleutel wordt <b>alleen op ${HERE}</b> bewaard. Hij gaat alleen naar Spotify, om je in te loggen. Verder krijgt niemand hem te zien, ook de maker van dit spel niet.</p><p class="dim">Speel je ook op een ander apparaat? Dan vul je hem daar een keer opnieuw in.</p>${had?`<button class="link wide2" id="wipe">${linked?'Uitloggen en sleutel wissen':'Wis de sleutel'} van ${HERE}</button>`:''}</div>
   ${linked?`<div class="card"><h2>Spotify is gekoppeld</h2><p class="dim">Je hoeft hier niets meer te doen.</p><button class="main wide" id="use">Spelen met Spotify</button><button class="link wide2" id="out">Alleen uitloggen</button></div>`:`<div class="card"><h2>Eenmalig koppelen</h2><ol>
-  <li>Ga naar <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, log in en maak een app aan.</li>
-  <li>Vul bij Redirect URI precies dit in:<br><code>${esc(REDIRECT)}</code></li>
+  <li>Open de site van Spotify, log in en maak een app aan. Kom daarna hier terug voor de volgende stap.<br>${navigator.standalone?`<a class="btn dash" href="x-safari-${DASH}">Open Spotify in Safari</a><small>Gebeurt er niets? <a class="dash" href="${DASH}" target="_blank" rel="noopener">Open de site hier</a>.</small>`:`<a class="btn dash" href="${DASH}" target="_blank" rel="noopener">Open de site van Spotify</a>`}</li>
+  <li>Vul bij Redirect URI precies dit in:<br><code>${esc(REDIRECT)}</code><br><button class="btn" id="copy">Kopieer dit adres</button></li>
   <li>Vink <b>Web API</b> en <b>Web Playback SDK</b> aan en sla op.</li>
   <li>Kopieer de Client ID en plak hem hieronder. Dat is je sleutel. De Client Secret heb je niet nodig, vul die nergens in.</li></ol>
-  <label><span>Client ID</span><input id="cid" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="keep" value="${esc(had)}"></label>
+  <label><span>Client ID</span><input id="cid" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="keep" value="${esc(had)}"></label>${navigator.clipboard?.readText?'<button class="btn" id="paste">Plak de Client ID</button>':''}
   <p class="keep" id="keep">${LOCK}Wordt alleen op ${HERE} bewaard</p>
   <button class="main wide" id="go">Inloggen met Spotify</button></div>`}`;
   scrollTo(0,0);
   const away=()=>{store.set('token',null);store.set('src','free');player?.disconnect();browserDevice=null};
+  // Sluit het toestel de app intussen af, dan komt dit scherm bij het openen terug.
+  document.querySelectorAll('.dash').forEach(a=>a.addEventListener('click',()=>store.set('koppel',Date.now())));
+  if($('#copy'))$('#copy').onclick=async()=>{const b=$('#copy');try{await navigator.clipboard.writeText(REDIRECT);b.textContent='Gekopieerd';setTimeout(()=>b.textContent='Kopieer dit adres',2500)}catch{getSelection().selectAllChildren($('code'));b.textContent='Kopieer het met de hand'}};
+  if($('#paste'))$('#paste').onclick=async()=>{const v=(await navigator.clipboard.readText().catch(()=>'')).trim();if(v)$('#cid').value=v;else $('#cid').focus()};
   on('#back',()=>openHome(source()));on('#use',()=>openHome('spotify'));
   on('#out',()=>{away();setup()});on('#wipe',()=>{away();store.set('client','');setup();msg('De sleutel is gewist van '+HERE+'.')});
   on('#go',async()=>{const v=$('#cid').value.trim();if(!/^[0-9a-f]{32}$/i.test(v))throw Error('Dat is geen geldige Client ID. Het zijn 32 letters en cijfers.');store.set('client',v);await login()});
@@ -1388,7 +1395,7 @@ function setup(){
 // Opent het beginscherm met de gekozen muziek. Is Spotify nog niet gekoppeld of lukt het niet, dan komt het koppelscherm.
 async function openHome(src){
   if(src==='spotify'&&!store.get('token'))return setup();
-  store.set('src',src);
+  store.set('src',src);store.set('koppel',null);
   try{await home()}catch(e){if(src!=='spotify')throw e;setup();throw e}
 }
 async function home(){
@@ -6013,7 +6020,7 @@ if(!navigator.onLine)showOff();
       if(!p||p.state!==q.get('state'))throw Error('Het inloggen klopte niet. Probeer het opnieuw.');
       await tokenCall({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,code_verifier:p.verifier});store.set('src','spotify');
     }
-    back=false;await openHome(source());
+    back=false;if(!store.get('token')&&Date.now()-store.get('koppel',0)<18e5)setup();else await openHome(source());
   }catch(e){if(back)setup();msg(e.message)}
   if(await checkNet())started=true;
   update();
