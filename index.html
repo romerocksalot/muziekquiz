@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deuntje"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=3"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png?v=2"><link rel="icon" href="apple-touch-icon.png?v=2">
-<meta name="version" content="2026-12-29.58">
+<meta name="version" content="2026-12-29.59">
 <title>Deuntje</title>
 <style>
 :root{color-scheme:dark;--bg:var(--n0);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--accd:#ff97a4;--acc:var(--accd);--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -1330,12 +1330,12 @@ horses|Horses|Patti Smith|Music211/v4/0b/cd/a8/0bcda80a-0046-aa13-1416-71d844dfb
 // Welke hoezen passen bij de gekozen genres? Zonder keuze doen ze allemaal mee.
 const coversFor=genres=>genres.length?AVATARS.filter(a=>a.g.some(g=>genres.includes(g))):AVATARS;
 const AVA=Object.fromEntries(AVATARS.map(a=>[a.id,a])),coverOf=id=>AVA[id].src||`https://is1-ssl.mzstatic.com/image/thumb/${AVA[id].art}/300x300bb.jpg`,avatarImg=(id,lazy)=>`<img class="ava" ${lazy?'loading="lazy"':''} src="${coverOf(id)}" ${AVA[id].pos?`style="object-position:${AVA[id].pos}"`:''} alt="" draggable="false">`;
-// Verrassing voor de testers: heet een team Miran of Rulof, dan verschijnt een auto met een bedankje, en die wordt daarna hun avatar.
+// Verrassing voor de testers: heet een team Miran of Ruloff (met een f mag ook), dan verschijnt een auto met een bedankje, en die wordt daarna hun avatar.
 Object.assign(AVA,{
   mini:{id:'mini',name:'Mini Cooper',src:'fotos/mini-klassiek.webp',ratio:1.496,pos:'14%',link:'https://commons.wikimedia.org/wiki/File:1997_Rover_Mini_Cooper_1275cc.jpg',by:'DieselFordMondeo, CC BY-SA 4.0'},
   // Foto van Aethonatic op Wikimedia Commons, rechtenvrij (CC0), dus zonder naamsvermelding in beeld.
   defender:{id:'defender',name:'Land Rover Defender',src:'fotos/defender.webp',ratio:1.338}});
-const tester=n=>({miran:'mini',rulof:'defender'})[/(?:^|[^\p{L}])(miran|rulof)(?!\p{L})/iu.exec(n||'')?.[1].toLowerCase()];
+const tester=n=>({miran:'mini',ruloff:'defender',rulof:'defender'})[/(?:^|[^\p{L}])(miran|ruloff?)(?!\p{L})/iu.exec(n||'')?.[1].toLowerCase()];
 const ease=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 // Toont het bedankje. Bij het sluiten wordt de foto in de avatar gezogen; swap wisselt daar het plaatje.
 function thanks(car,target,swap){
