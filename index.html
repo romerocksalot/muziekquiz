@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deuntje"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=3"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png?v=2"><link rel="icon" href="apple-touch-icon.png?v=2">
-<meta name="version" content="2026-12-29.59">
+<meta name="version" content="2026-12-29.60">
 <title>Deuntje</title>
 <style>
 :root{color-scheme:dark;--bg:var(--n0);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--accd:#ff97a4;--acc:var(--accd);--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -57,6 +57,7 @@ code{background:var(--fill);padding:3px 8px;border-radius:7px;word-break:break-a
 #colofonknop{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 2px);right:calc(env(safe-area-inset-right) + 4px);width:44px;height:44px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;background:none;box-shadow:none;color:var(--dim)}#colofonknop svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round}#colofonknop .dot{fill:currentColor;stroke:none}
 .colofon{width:min(420px,calc(100vw - 24px));padding-bottom:18px}.colofon p{margin:10px 20px}.colofon .r{padding:0;min-height:0;display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}.colofon .main{position:relative;min-height:50px;padding:11px 20px;border-radius:99px;display:grid;place-items:center;margin:16px 18px 4px;text-decoration:none;text-align:center}.colofon .all{display:grid;place-items:center;min-height:44px;margin:0 18px;color:inherit}
 .dank{width:min(380px,calc(100vw - 32px));max-width:none;max-height:none;margin:auto;padding:22px;border:0;border-radius:28px;text-align:center;color:var(--ink);background:var(--pop);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px .5px rgba(255,255,255,.35);overflow:visible;animation:dankpop .6s var(--ease) both}.dank::backdrop{background:rgba(20,0,12,.7)}.dank img{display:block;object-position:50% 20%;width:100%;height:auto;aspect-ratio:var(--r);object-fit:cover}.dank figure{position:relative;width:min(100%,42dvh*var(--r));margin:0 auto;border-radius:20px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.45)}.dank figcaption a{color:inherit;text-decoration:none}.dank figcaption{position:absolute;inset:auto 0 0;padding:26px 12px 8px;font-size:.82rem;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);background:linear-gradient(transparent,rgba(0,0,0,.6))}.dank h2{margin:18px 0;font-size:1.4rem;line-height:1.25;text-wrap:balance}@keyframes dankpop{from{opacity:0;transform:scale(.4) rotate(-12deg)}60%{opacity:1;transform:scale(1.06) rotate(2deg)}}
+.nm input.typt{box-shadow:0 0 0 2.5px var(--acc),0 0 26px var(--mg);transition:box-shadow .3s}
 .zuig{position:fixed;inset:0;z-index:90;overflow:hidden}.zuig>*{position:absolute;left:0;top:0;will-change:transform}.zuig img{object-fit:cover;box-shadow:0 16px 40px rgba(0,0,0,.45)}.kolk{width:170px;height:170px;border-radius:50%;opacity:0;background:repeating-conic-gradient(var(--acc) 0 4%,transparent 14%,#fff 20% 22%,transparent 33.333%);-webkit-mask:radial-gradient(closest-side,transparent 38%,#000 46%,#000 70%,transparent);mask:radial-gradient(closest-side,transparent 38%,#000 46%,#000 70%,transparent)}.avb.hap{animation:hap .85s var(--ease);z-index:3}@keyframes hap{0%{transform:scale(.5)}35%{transform:scale(1.7) rotate(8deg);box-shadow:0 0 0 10px var(--mg),0 0 50px var(--acc)}60%{transform:scale(.88) rotate(-4deg)}80%{transform:scale(1.1)}}
 .avas h3{margin:14px 16px 6px;font-size:1.02rem;color:var(--zin)}.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;padding:0 12px 10px}.ag button{min-width:0;min-height:0;padding:4px;border-radius:16%;background:none;box-shadow:none;aspect-ratio:1}.ag [aria-pressed=true]{box-shadow:0 0 0 3px var(--acc)}.ag :disabled{opacity:.25}
 .stack{display:block;padding:12px 18px 14px}.stack>span{display:block;margin-bottom:9px}
@@ -1336,6 +1337,23 @@ Object.assign(AVA,{
   // Foto van Aethonatic op Wikimedia Commons, rechtenvrij (CC0), dus zonder naamsvermelding in beeld.
   defender:{id:'defender',name:'Land Rover Defender',src:'fotos/defender.webp',ratio:1.338}});
 const tester=n=>({miran:'mini',ruloff:'defender',rulof:'defender'})[/(?:^|[^\p{L}])(miran|ruloff?)(?!\p{L})/iu.exec(n||'')?.[1].toLowerCase()];
+// Ruloff heet daarna Grote roerganger; die houdt de auto, maar krijgt het bedankje niet nog eens.
+const TITLE='Grote roerganger',carOf=n=>tester(n)||(/grote roerganger/i.test(n||'')?'defender':undefined);
+const retitle=n=>n.replace(/(^|[^\p{L}])ruloff?(?!\p{L})/iu,(_,p)=>p+TITLE);
+// Haalt de oude naam letter voor letter weg en typt de nieuwe.
+async function retype(x,name){
+  if(!x||x.value===name)return;
+  if(!calm()){
+    x.readOnly=true;x.classList.add('typt');
+    try{
+      for(let v=x.value;v;){v=v.slice(0,-1);x.value=v;await sleep(55)}
+      await sleep(180);
+      for(let k=1;k<=name.length;k++){x.value=name.slice(0,k);await sleep(70)}
+      await sleep(500);
+    }finally{x.readOnly=false;x.classList.remove('typt')}
+  }
+  x.value=name;
+}
 const ease=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 // Toont het bedankje. Bij het sluiten wordt de foto in de avatar gezogen; swap wisselt daar het plaatje.
 function thanks(car,target,swap){
@@ -1471,7 +1489,7 @@ async function home(){
   const names=Array.isArray(o.names)&&o.names.length?o.names.slice(0,4):['',''];
   while(names.length<2)names.push('');
   // Elk team begint met een eigen avatar: die van de vorige keer, en anders een willekeurige.
-  const avatars=[];for(let i=0;i<4;i++){const a=o.avatars?.[i];avatars.push(AVA[a]?.src?tester(names[i])===a&&a:AVA[a]&&!avatars.includes(a)?a:shuffle(AVATARS.map(x=>x.id).filter(x=>!avatars.includes(x)&&!o.avatars?.includes(x)))[0])}
+  const avatars=[];for(let i=0;i<4;i++){const a=o.avatars?.[i];avatars.push(AVA[a]?.src?carOf(names[i])===a&&a:AVA[a]&&!avatars.includes(a)?a:shuffle(AVATARS.map(x=>x.id).filter(x=>!avatars.includes(x)&&!o.avatars?.includes(x)))[0])}
   avatars.forEach((a,i)=>{if(!a)avatars[i]=shuffle(AVATARS.map(x=>x.id).filter(x=>!avatars.includes(x)))[0]});
   const opt=(v,t,c)=>`<option value="${esc(v)}" ${String(v)===String(c)?'selected':''}>${esc(t)}</option>`;
   // Een bewaard spel dat niet meer te lezen is, telt niet mee.
@@ -1519,11 +1537,12 @@ async function home(){
     for(let i=0;i<4;i++){
       const f=()=>app.querySelectorAll('[data-name]')[i],n=f()?nameOf(f()):'';
       const car=tester(n);
-      if(car===avatars[i])continue;
+      if(carOf(n)===avatars[i]){if(car&&retitle(n)!==n){await retype(f(),retitle(n));check()}continue}
       if(AVA[avatars[i]].src&&f())setAvatar(i,shuffle(coversFor(active()).map(x=>x.id).filter(x=>!avatars.includes(x)))[0]);
       if(!car||greeted.has(i+n.toLowerCase()))continue;
       greeted.add(i+n.toLowerCase());document.activeElement?.blur?.();
       await thanks(AVA[car],()=>app.querySelector(`[data-av="${i}"]`),()=>{setAvatar(i,car);store.set('opts',{...store.get('opts',{}),avatars})});
+      if(retitle(n)!==n){await retype(f(),retitle(n));check()}
       // Intussen kan er nog een naam zijn veranderd, dus we beginnen weer vooraan.
       i=-1;
     }})().finally(()=>greeting=null);
