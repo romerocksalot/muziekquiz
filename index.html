@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deuntje"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=3"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png?v=2"><link rel="icon" href="apple-touch-icon.png?v=2">
-<meta name="version" content="2026-12-29.51">
+<meta name="version" content="2026-12-29.52">
 <title>Deuntje</title>
 <style>
 :root{color-scheme:dark;--bg:var(--n0);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--accd:#ff97a4;--acc:var(--accd);--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -429,6 +429,9 @@ function similar(a,b){
   return 1-p[b.length]/Math.max(a.length,b.length)>=.8;
 }
 const key=(t,a)=>norm(t)+'|'+norm(a);
+// Hetzelfde nummer komt per spel maar een keer voor, ook niet in een andere uitvoering of van een andere artiest. Daarvoor telt alleen de kale titel: zonder haakjes, toevoegingen en leestekens.
+const nameKey=t=>'='+bare(t.title);
+const used=t=>S.usedKeys.has(key(t.title,t.artists[0]))||S.usedKeys.has(nameKey(t)),use=t=>{S.usedKeys.add(key(t.title,t.artists[0]));S.usedKeys.add(nameKey(t))};
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 async function pages(path){const out=[];while(path){const p=await api(path);out.push(...p.items);path=p.next}return out}
 const usable=t=>t?.type==='track'&&t.id&&!t.is_local&&t.is_playable!==false;
@@ -440,7 +443,7 @@ async function tracks(id){
     try{list=await pages(`/playlists/${id}/tracks?limit=50`)}catch(e2){throw Error('Deze lijst mag de app niet lezen. Kopieer hem in Spotify naar een eigen afspeellijst en probeer die. ('+e2.message+')')}}
   const seen=new Set();
   return list.map(x=>x.item||x.track).filter(usable).map(toTrack)
-    .filter(t=>{const k=key(t.title,t.artists[0]);return !seen.has(k)&&seen.add(k)});
+    .filter(t=>{const k=nameKey(t);return !seen.has(k)&&seen.add(k)});
 }
 // Zoekt nummers bij Spotify, tien per keer.
 const search=async(q,offset=0)=>((await api('/search?'+new URLSearchParams({q,type:'track',limit:10,offset}))).tracks?.items||[]).filter(usable).map(toTrack);
@@ -603,9 +606,9 @@ async function randomTrack(level=S.level){
     if(!names.length){pool.forEach(a=>S.usedArtists.delete(a));names=pool}
     const a=names[Math.floor(Math.random()*names.length)];S.usedArtists.add(a);
     const find=free()?async off=>{
-      let l=(await songsOf(a)).filter(t=>!S.usedKeys.has(key(t.title,t.artists[0])));
+      let l=(await songsOf(a)).filter(t=>!used(t));
       if(S.decades.length)l=l.filter(t=>{const y=knownYear(t)||t.spYear;return y&&S.decades.some(p=>inPeriod(y,p))});
-      return l.slice(off,off?40:12)}:async off=>(await search(`artist:"${a}"`,off)).filter(t=>isBy(t,a)&&!NOISE.test(t.title)&&!S.usedKeys.has(key(t.title,t.artists[0])));
+      return l.slice(off,off?40:12)}:async off=>(await search(`artist:"${a}"`,off)).filter(t=>isBy(t,a)&&!NOISE.test(t.title)&&!used(t));
     let l;
     try{l=await find(level==='hard'?10:0);if(!l.length&&level==='hard')l=await find(0)}catch(e){if(e.status===401||e.status===403)throw e;err=e;if(free()){err=Error('Er komen nu geen fragmenten binnen. Controleer je internet, wacht een halve minuut en probeer het opnieuw.');if(n>2)break;await sleep(1500*(n+1))}continue}
     if(!l.length)continue;
@@ -623,7 +626,7 @@ async function randomTrack(level=S.level){
     if(n>2)break;
   }
   if(!spare)throw err||Error('Ik kon geen nummer vinden. Probeer het nog eens.');
-  S.usedKeys.add(key(spare.title,spare.artists[0]));return spare;
+  use(spare);return spare;
 }
 // Voor het doorzingen: alleen nummers die iedereen kan meezingen. Soort, jaar, titel, artiest.
 const SINGS=`pop|1956|Que Sera, Sera|Doris Day
@@ -1010,7 +1013,7 @@ async function singHit(h){
   return t&&{...t,title:h.title,year:h.year,sure:true};
 }
 async function singTrack(){
-  const all=SINGS.split('\n').map(x=>{const[g,y,title,a]=x.split('|');return{g,year:+y,title,artists:[a]}}).filter(h=>!S.usedKeys.has(key(h.title,h.artists[0])));
+  const all=SINGS.split('\n').map(x=>{const[g,y,title,a]=x.split('|');return{g,year:+y,title,artists:[a]}}).filter(h=>!used(h));
   // Liefst uit de gekozen periode en genres, anders alleen uit de periode, anders maakt het niet uit. Bij een eigen afspeellijst telt dat niet.
   if(S.queue)return firstHit(freshFirst(shuffle(all)));
   const per=all.filter(h=>!S.decades.length||S.decades.some(p=>inPeriod(h.year,p))),both=per.filter(h=>!S.genres.length||S.genres.includes(h.g));
@@ -1024,7 +1027,7 @@ async function firstHit(list){
     if(++n>8||err>3)break;
     // Antwoordt de muziekbron even niet, dan wachten we even en proberen we een ander nummer.
     const t=await singHit(h).catch(()=>sleep(1000*++err));
-    if(t){S.usedKeys.add(key(h.title,h.artists[0]));S.usedKeys.add(key(t.title,t.artists[0]));return t}
+    if(t){use(h);use(t);return t}
   }
 }
 // Nummers die pas gespeeld zijn, ook in eerdere spellen, komen achteraan of worden overgeslagen.
@@ -1036,13 +1039,13 @@ async function pick(){
   // Doorzingen gaat altijd met een bekende meezinger. Staat die ook in de afspeellijst, dan komt hij daar niet nog eens.
   if(toSing()){
     const t=await singTrack();
-    if(t){const k=key(t.title,t.artists[0]);S.queue=S.queue.filter(x=>key(x.title,x.artists[0])!==k);return t}
+    if(t){S.queue=S.queue.filter(x=>!used(x));return t}
   }
   // Een nummer waarvan het jaar onzeker is, schuift naar achteren in de rij.
   for(let n=0;;n++){
     const t=S.queue.shift();if(!t)return null;
     S.pending=t;await findYear(t);
-    if(t.sure||n===3||!S.queue.length)return t;
+    if(t.sure||n===3||!S.queue.length){use(t);return t}
     S.queue.push(t);
   }
 }
@@ -1532,14 +1535,16 @@ function save(){
   if(!S.round||!S.log?.length)return;
   const{names,avatars,src,device,secs,start,level,decades,genres,rounds,i,last,kinds,trio,log}=S;
   try{store.set('game',JSON.parse(JSON.stringify({v:3,at:Date.now(),names,avatars,src,device,secs,start,level,decades,genres,rounds,i,last,kinds,trio,log,
-    queue:S.queue&&[...(S.pending?[S.pending]:[]),...S.queue].slice(0,400),usedArtists:[...S.usedArtists],usedKeys:[...S.usedKeys]},(k,v)=>k==='media'||k==='ready'?undefined:v)))}catch{}
+    queue:S.queue&&[...(S.pending?[S.pending]:[]),...S.queue].slice(0,400),usedArtists:[...S.usedArtists]},(k,v)=>k==='media'||k==='ready'?undefined:v)))}catch{}
 }
 const forget=()=>store.set('game',null);
 const saved=()=>{const g=store.get('game',null);return g?.v===3&&g.log?.length&&Date.now()-g.at<48*36e5&&(g.src==='free'||store.get('token'))?g:null};
 function resume(g){
   sound.loud(false);
   const{v,at,...x}=g;
-  S={...x,usedArtists:new Set(g.usedArtists),usedKeys:new Set(g.usedKeys)};
+  S={...x,usedArtists:new Set(g.usedArtists),usedKeys:new Set()};
+  for(const r of S.log)if(r.t)use(r.t);
+  if(S.queue)S.queue=S.queue.filter(x=>!used(x));
   const r=S.round=S.log.at(-1),busy=!!r.joker&&!r.joker.done&&r.step>=stepsOf(r).length;
   lookAhead();
   if(r.t)r.media=findMedia(r.t);
