@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deuntje"><meta name="theme-color" content="#8f173b">
 <link rel="manifest" href="manifest.json?v=3"><link rel="apple-touch-icon" sizes="180x180" href="https://romerocksalot.github.io/muziekquiz/apple-touch-icon.png?v=2"><link rel="icon" href="apple-touch-icon.png?v=2">
-<meta name="version" content="2026-12-29.48">
+<meta name="version" content="2026-12-29.49">
 <title>Deuntje</title>
 <style>
 :root{color-scheme:dark;--bg:var(--n0);--fill:rgba(255,240,245,.11);--line:rgba(255,235,242,.13);--ink:#fff8f5;--dim:rgba(255,232,240,.66);--accd:#ff97a4;--acc:var(--accd);--vio:#c9a0ff;--pt:#fff;--zin:#fff;--deep:#4a0f26;--soft:#ffe6da;--pop:#4a1230;--dot:#8d6170;--m1:#f7566a;--m2:#dc2743;--m3:#c91a37;--mi:#fff;--ms:0 1px 1px rgba(40,0,10,.3);--mw:rgba(255,170,170,.35);--mg:rgba(255,60,90,.34);--n1:#a11a43;--n2:#5d1030;--n0:#1a060f;--t1:var(--n1);--t2:var(--n2);--b1:rgba(255,110,90,.34);--b2:rgba(180,60,220,.3);--b3:rgba(255,170,70,.2);--ok:#5fdc9f;--bad:#ff9a8a;--ease:cubic-bezier(.2,.9,.25,1)}
@@ -1343,9 +1343,11 @@ const STEPS=[
   {name:'Artiest en titel',pts:5,part:2},
   {name:'Jaartal',pts:2,part:1},
   {name:'Doorzingen',pts:3},
-  {name:'Vraag',pts:3}];
+  {name:'Vraag',pts:2}];
+// Zonder muziek krijgt elk team zoveel vragen achter elkaar. r.quiz is de huidige vraag, r.old de vorige van dezelfde beurt.
+const ASKS=3,askNo=r=>r.old?.length||0;
 // Doorzingen is een aparte vraag met een eigen nummer; r.sing is dan het team dat zingt.
-const stepsOf=r=>r.quiz?STEPS.slice(3):r.sing==null?STEPS.slice(0,2):STEPS.slice(2,3);
+const stepsOf=r=>r.quiz?Array(ASKS).fill(STEPS[3]):r.sing==null?STEPS.slice(0,2):STEPS.slice(2,3);
 // Een extra vraag buiten de gewone rondes: doorzingen of een tussenvraag.
 const extra=r=>r.sing!=null||!!r.quiz;
 // De jaarvraag vervalt als artiest en titel niet allebei goed zijn, of als het jaar niet zeker is.
@@ -1471,8 +1473,8 @@ async function home(){
     app.querySelectorAll('[data-name]').forEach((x,i)=>names[i]=x.value);
     if(app.querySelectorAll('[data-name]').length!==n)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<div class="nm"><button type="button" class="avb" data-av="${i}" aria-label="Avatar van team ${i+1} kiezen: ${esc(AVA[avatars[i]].name)}">${avatarImg(avatars[i])}</button><input data-name aria-label="Naam team ${i+1}" autocomplete="off" maxlength="30" autocapitalize="words" enterkeyhint="done" placeholder="Naam team ${i+1}" value="${esc(names[i]??'')}"></div>`).join('');
     $('#cnt').textContent=n;app.querySelector('[data-d="-1"]').disabled=n<3;app.querySelector('[data-d="1"]').disabled=n>3;
-    const c=conf(),rd=+$('#rounds').value,p=plan(rd),songs=p.c*n,asks=p.a*n,mins=5*Math.max(1,Math.round((songs*roundSecs(c.secs,n)+n*75+asks*45)/300));
-    $('#est').textContent=`${rd} ronden met ${n} teams: ${songs} nummers${c.secs?` van ${c.secs} seconden`:', helemaal afgespeeld'}, ${n} keer meezingen en ${asks} vra${asks===1?'ag':'gen'} zonder muziek. Dat duurt ongeveer ${mins<60?mins+' minuten':(m=>`${Math.floor(m/60)} uur${m%60?` en ${m%60} minuten`:''}`)(15*Math.round(mins/15))}. Elk team heeft ${jokersFor(rd)>1?'2 jokers':'1 joker'}.`;check()};
+    const c=conf(),rd=+$('#rounds').value,p=plan(rd),songs=p.c*n,asks=p.a*n*ASKS,mins=5*Math.max(1,Math.round((songs*roundSecs(c.secs,n)+n*75+asks*45)/300));
+    $('#est').textContent=`${rd} ronden met ${n} teams: ${songs} nummers${c.secs?` van ${c.secs} seconden`:', helemaal afgespeeld'}, ${n} keer meezingen en ${asks} vragen zonder muziek. Dat duurt ongeveer ${mins<60?mins+' minuten':(m=>`${Math.floor(m/60)} uur${m%60?` en ${m%60} minuten`:''}`)(15*Math.round(mins/15))}. Elk team heeft ${jokersFor(rd)>1?'2 jokers':'1 joker'}.`;check()};
   $('#names').oninput=()=>check();
   setTimeout(()=>coversFor(active()).slice(0,24).forEach(x=>{new Image().src=coverOf(x.id)}),1200);
   $('#names').onclick=e=>{
@@ -1512,8 +1514,8 @@ async function home(){
 // Na elke stap wordt het spel op dit apparaat bewaard, zodat je verder kunt als de app is afgesloten.
 function save(){
   if(!S.round||!S.log?.length)return;
-  const{names,avatars,src,device,secs,start,level,decades,genres,rounds,i,last,kinds,kind,log}=S;
-  try{store.set('game',JSON.parse(JSON.stringify({v:3,at:Date.now(),names,avatars,src,device,secs,start,level,decades,genres,rounds,i,last,kinds,kind,log,
+  const{names,avatars,src,device,secs,start,level,decades,genres,rounds,i,last,kinds,trio,log}=S;
+  try{store.set('game',JSON.parse(JSON.stringify({v:3,at:Date.now(),names,avatars,src,device,secs,start,level,decades,genres,rounds,i,last,kinds,trio,log,
     queue:S.queue&&[...(S.pending?[S.pending]:[]),...S.queue].slice(0,400),usedArtists:[...S.usedArtists],usedKeys:[...S.usedKeys]},(k,v)=>k==='media'||k==='ready'?undefined:v)))}catch{}
 }
 const forget=()=>store.set('game',null);
@@ -1562,10 +1564,16 @@ const toAsk=()=>{
 };
 function askRound(){
   const n=S.names.length,c=S.log.filter(r=>r.quiz).length,first=c%n===0;
-  // Alle teams krijgen dezelfde soort vraag, dat is het eerlijkst.
-  if(first){S.kinds=S.kinds?.length?S.kinds:kindOrder();S.kind=S.kinds.shift()}
-  S.round={t:null,quiz:makeQuiz(S.kind),step:0,turn:c%n,won:[],finale:0,sing:null};newRound();
-  if(first){sound.sting();banner(`<em>?</em><b>Nu zonder muziek!</b><p>Elk team krijgt een vraag.</p>${starts()}`,3200)}
+  // Alle teams krijgen dezelfde drie soorten vragen, dat is het eerlijkst.
+  if(first||!S.trio)S.trio=drawKinds();
+  S.round={t:null,quiz:makeQuiz(S.trio[0]),old:[],step:0,turn:c%n,won:[],finale:0,sing:null};newRound();
+  if(first){sound.sting();banner(`<em>?</em><b>Nu zonder muziek!</b><p>Elk team krijgt drie vragen achter elkaar. Elke vraag is ${pt(STEPS[3].pts)} waard.</p>${starts()}`,3200)}
+}
+// De volgende vraag voor hetzelfde team.
+function askMore(){
+  const r=S.round;S.trio||=drawKinds();
+  r.old=[...r.old||[],r.quiz];r.quiz=makeQuiz(S.trio[askNo(r)]);
+  stage(roundName());question();
 }
 // Het volgende nummer wordt alvast opgezocht terwijl jullie spelen.
 function lookAhead(){if(!timeUp()){S.next=pick();S.next.catch(()=>{})}}
@@ -1704,8 +1712,8 @@ const bothShown=t=>`<div class="shown both">${t.img?`<img src="${esc(t.img)}" al
 // Kiest het scherm dat bij deze stap hoort.
 function question(){
   const r=S.round;
-  if(!stepsOf(r)[r.step])return r.joker&&!r.joker.done?jokerQuestion():r.quiz?quizReveal():reveal();
-  if(r.quiz)return quizQuestion();
+  if(r.quiz)return r.step>askNo(r)?quizReveal():quizQuestion();
+  if(!stepsOf(r)[r.step])return r.joker&&!r.joker.done?jokerQuestion():reveal();
   if(r.sing!=null)return singQuestion();
   if(r.step===0&&r.dare?.ok===null)return dareQuestion();
   scores();
@@ -5418,10 +5426,10 @@ const groups=x=>x.split('\n\n').map(g=>rows(g).map(l=>{const[n,m]=l.split(': '),
 // Wat pas gevraagd is, komt voorlopig niet terug.
 const asked=()=>store.get('asked',[]),fresh=(l,name)=>{const a=asked(),x=l.filter(v=>!a.includes(name(v)));return shuffle(x.length?x:l)};
 // Eerlijk voor elk team: namen die al in beeld waren, zeker bij het vorige team in deze ronde, komen pas terug als het niet anders kan.
-const quizLog=()=>(S.log||[]).filter(r=>r.quiz),thisRound=()=>{const l=quizLog(),c=l.length%(S.names?.length||1);return c?l.slice(-c):[]};
+const quizLog=()=>(S.log||[]).filter(r=>r.quiz),thisRound=()=>{const l=quizLog(),n=S.names?.length||1,c=l.length%n||(l.length&&l.at(-1)===S.round&&S.round.step<ASKS?n:0);return c?l.slice(-c):[]};
 function byNew(l,names){
   const m=new Map(),now=new Set(thisRound());
-  for(const r of quizLog())for(const v of[...r.quiz.opts.map(o=>o.n),...r.quiz.key])m.set(v,now.has(r)?100:Math.max(1,m.get(v)||0));
+  for(const r of quizLog())for(const q of[...r.old||[],r.quiz])for(const v of[...q.opts.map(o=>o.n),...q.key])m.set(v,now.has(r)?100:Math.max(1,m.get(v)||0));
   const w=x=>[names(x)].flat().reduce((t,v)=>t+(m.get(v)||0),0);
   return l.map(x=>[w(x),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 }
@@ -5514,16 +5522,24 @@ function kindOrder(){
   const o=l.flatMap((_,i)=>[a[i],b[i]]).filter(k=>k&&k!=='foto');if(l.includes('foto'))o.splice(Math.floor(Math.random()*2),0,'foto');
   return o;
 }
+// Drie soorten voor een ronde. Soorten die op elkaar lijken komen niet samen, want dan verklapt de ene vraag de andere.
+const TWIN={leden:'band',band:'leden',liedjes:'nummer',nummer:'liedjes',landen:'land',land:'landen'};
+function drawKinds(){
+  const o=[];S.kinds||=[];
+  const take=()=>{const i=S.kinds.findIndex(k=>!o.includes(k)&&!o.includes(TWIN[k]));if(i<0)return false;o.push(...S.kinds.splice(i,1));return true};
+  while(o.length<ASKS)if(!take()){S.kinds.push(...kindOrder().filter(k=>!S.kinds.includes(k)));if(!take())o.push(o.includes('jaren')?'volgorde':'jaren')}
+  return o;
+}
 function makeQuiz(kind){const q=KINDS[kind]();store.set('asked',[...asked(),...q.key].slice(-400));return{...q,pick:[]}}
 function quizDone(){
-  const r=S.round,q=r.quiz;if(r.step)return;
-  r.won.push(q.pick.length===q.good.length&&q.good.every((v,i)=>q.multi?q.pick.includes(v):q.pick[i]===v)?r.turn:null);r.step=1;question();
+  const r=S.round,q=r.quiz;if(r.step>askNo(r))return;
+  r.won.push(q.pick.length===q.good.length&&q.good.every((v,i)=>q.multi?q.pick.includes(v):q.pick[i]===v)?r.turn:null);r.step++;question();
 }
 function quizQuestion(){
   const r=S.round,q=r.quiz;
   plate(r.turn,'is aan de beurt');scores();$('#ctl').hidden=$('#swl').hidden=true;
   const full=()=>q.multi?q.pick.length>0:q.pick.length===q.good.length;
-  $('#q').innerHTML=`<div class="card ask"><p class="dim">Voor ${pt(STEPS[3].pts)}</p><h1>${esc(q.ask)}</h1>${photoOf(q)}${q.order?'<p class="dim mid">Tik eerst op het oudste nummer.</p>':q.multi?'<p class="dim mid">Er zijn meerdere antwoorden goed.</p>':''}
+  $('#q').innerHTML=`<div class="card ask"><p class="dim">Vraag ${askNo(r)+1} van ${ASKS}, voor ${pt(STEPS[3].pts)}</p><h1>${esc(q.ask)}</h1>${photoOf(q)}${q.order?'<p class="dim mid">Tik eerst op het oudste nummer.</p>':q.multi?'<p class="dim mid">Er zijn meerdere antwoorden goed.</p>':''}
   <div class="opts ${q.multi?'six':''}">${q.opts.map((o,i)=>`<button data-o="${i}"><i></i><span><b>${esc(o.n)}</b>${o.sub?`<small>${esc(o.sub)}</small>`:''}</span></button>`).join('')}</div><button class="main wide" id="qok">Dit is ons antwoord</button></div>`;
   const paint=()=>{document.querySelectorAll('[data-o]').forEach(b=>{const k=q.pick.indexOf(+b.dataset.o);b.setAttribute('aria-pressed',k>=0);b.firstChild.innerHTML=k<0?'':q.order?k+1:CHECK});$('#qok').disabled=!full()};
   document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
@@ -5532,15 +5548,15 @@ function quizQuestion(){
     paint();save()});
   $('#qok').onclick=()=>quizDone();paint();
   // Laadt de foto niet, dan komt er een andere vraag.
-  const im=$('.pic img');if(im)im.onerror=()=>{if(S.round===r&&!r.step){r.quiz=makeQuiz('volgorde');quizQuestion()}};
+  const im=$('.pic img');if(im)im.onerror=()=>{if(S.round===r&&r.quiz===q&&r.step===askNo(r)){r.quiz=makeQuiz('volgorde');quizQuestion()}};
   fit();save();
 }
 function quizReveal(){
-  const r=S.round,q=r.quiz,ok=r.won[0]!==null,l=q.order?q.good:q.opts.map((_,i)=>i);
+  const r=S.round,q=r.quiz,no=askNo(r),ok=r.won[no]!==null,done=no+1>=ASKS,right=r.won.filter(w=>w!==null).length,l=q.order?q.good:q.opts.map((_,i)=>i);
   gameScreen(true);
-  app.innerHTML=`${topBar()}<div class="card ask"><div class="bighat ${ok?'ok':'bad'}"><b>${ok?stepPts(r,0):0}</b></div><h1>${ok?`Goed, ${esc(S.names[r.turn])}!`:'Helaas, fout'}</h1><p class="dim mid">${esc(q.order?'Dit is de goede volgorde:':q.ask)}</p>${photoOf(q,true)}
-  <div class="opts done ${q.multi?'six':''}">${l.map((i,k)=>{const o=q.opts[i],hit=q.order?q.pick[k]===i:q.good.includes(i),bad=q.order?!hit:q.pick.includes(i)&&!hit,lost=q.multi&&hit&&!q.pick.includes(i);return`<div class="${hit?'hit':bad?'miss':''}"><i>${q.order?k+1:hit?CHECK:bad?CROSS:''}</i><span><b>${esc(o.n)}</b>${o.sub?`<small>${esc(o.sub)}</small>`:''}${lost?'<small class="lost">Gemist</small>':''}</span>${o.year?`<em>${o.year}</em>`:''}</div>`}).join('')}</div>${q.note?`<p class="mid" id="note">${esc(q.note)}</p>`:''}</div>
-  ${nextButton(timeUp())}`;
+  app.innerHTML=`${topBar()}<div class="card ask"><div class="bighat ${ok?'ok':'bad'}"><b>${ok?stepPts(r,no):0}</b></div><h1>${ok?`Goed, ${esc(S.names[r.turn])}!`:'Helaas, fout'}</h1><p class="dim mid">${esc(q.order?'Dit is de goede volgorde:':q.ask)}</p>${photoOf(q,true)}
+  <div class="opts done ${q.multi?'six':''}">${l.map((i,k)=>{const o=q.opts[i],hit=q.order?q.pick[k]===i:q.good.includes(i),bad=q.order?!hit:q.pick.includes(i)&&!hit,lost=q.multi&&hit&&!q.pick.includes(i);return`<div class="${hit?'hit':bad?'miss':''}"><i>${q.order?k+1:hit?CHECK:bad?CROSS:''}</i><span><b>${esc(o.n)}</b>${o.sub?`<small>${esc(o.sub)}</small>`:''}${lost?'<small class="lost">Gemist</small>':''}</span>${o.year?`<em>${o.year}</em>`:''}</div>`}).join('')}</div>${q.note?`<p class="mid" id="note">${esc(q.note)}</p>`:''}<p class="dim mid" id="tel">${done?`${right?`${right} van de ${ASKS}`:'Geen enkele'} goed: samen ${pt(roundPts(r,r.turn))}.`:`Dit was vraag ${no+1} van ${ASKS}.`}</p></div>
+  ${nextButton(done&&timeUp())}`;
   scrollTo(0,0);scores();fit();save();bindNext();
 }
 /* ---------- Joker ---------- */
@@ -5685,7 +5701,7 @@ const crumbs=()=>{const now=roundNow(),all=lastRound();return`<div class="crumbs
 const topBar=()=>`<div class="top"><div class="players" id="scores" aria-label="Stand"></div>${crumbs()}</div>`;
 const nextButton=final=>`<button class="main wide right" id="next">${final?'Naar de uitslag':'Volgende vraag'}</button>`;
 function bindNext(){
-  on('#next',async()=>{const done=timeUp(),off=stop().catch(()=>{});if(done)sound.fresh();await off;if(done)return end();
+  on('#next',async()=>{if(S.round.quiz&&S.round.step<ASKS)return askMore();const done=timeUp(),off=stop().catch(()=>{});if(done)sound.fresh();await off;if(done)return end();
     await nextRound();
     // Een nieuwe soort ronde heeft al een eigen aankondiging, met de naam van wie begint.
     if($('#q')&&!$('.over'))passBanner()});
